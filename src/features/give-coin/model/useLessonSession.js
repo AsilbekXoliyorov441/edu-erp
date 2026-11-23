@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { COIN_CATEGORY_LIST } from '@/shared/config/constants'
 import { useLessonStore } from '@/entities/lesson/model/store'
+import { watchPdpSync } from '@/features/pdp-sync/model'
 
 const ATTENDED = new Set(['present', 'late'])
 
@@ -17,6 +18,8 @@ function emptyDraft(students) {
     attendance: Object.fromEntries(students.map((s) => [s.id, null])),
     // Q&A cells each student has lit, e.g. { [studentId]: [2, 4] } — every lit cell is 1 coin.
     qaSlots: {},
+    // Why an absent student missed the lesson; also written to PDP's "Sabab" field.
+    reasons: {},
   }
 }
 
@@ -41,7 +44,12 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
 
   const update = (fn) =>
     setDraft((prev) =>
-      fn({ scores: { ...prev.scores }, attendance: { ...prev.attendance }, qaSlots: { ...(prev.qaSlots ?? {}) } }),
+      fn({
+        scores: { ...prev.scores },
+        attendance: { ...prev.attendance },
+        qaSlots: { ...(prev.qaSlots ?? {}) },
+        reasons: { ...(prev.reasons ?? {}) },
+      }),
     )
 
   const fullSlots = () => Array.from({ length: QA_CATEGORY.max }, (_, i) => i + 1)
@@ -68,10 +76,18 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
   const setAttendance = (studentId, status) =>
     update((next) => {
       next.attendance[studentId] = status
+      if (status !== 'absent') delete next.reasons[studentId]
       if (status === 'absent') {
         next.scores[studentId] = nullScores()
         delete next.qaSlots[studentId]
       }
+      return next
+    })
+
+  const setReason = (studentId, text) =>
+    update((next) => {
+      if (next.attendance[studentId] !== 'absent') return next
+      next.reasons[studentId] = text
       return next
     })
 
@@ -186,16 +202,18 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
         scoreList.push({ studentId: student.id, category: category.key, value })
       })
     })
-    const attendanceList = students.map((student) => ({
-      studentId: student.id,
-      status: snapshot.attendance[student.id] ?? 'present',
-    }))
+    const attendanceList = students.map((student) => {
+      const status = snapshot.attendance[student.id] ?? 'present'
+      const reason = status === 'absent' ? (snapshot.reasons?.[student.id] ?? '').trim() : ''
+      return { studentId: student.id, status, ...(reason ? { reason } : {}) }
+    })
 
     try {
       const result = await saveSession(group.id, scoreList, attendanceList, date)
       setBaseline(snapshot)
       setSavedOnce(true)
       toast.success(`✅ ${result.lessonNumber}-dars saqlandi — ${result.coinsGiven} coin, ${result.entriesCount} ta yozuv qo'shildi`)
+      if (result.pdpQueued) watchPdpSync(result.lessonId)
       return result
     } finally {
       setSaving(false)
@@ -208,6 +226,8 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
     attendance,
     setScore,
     setAttendance,
+    reasons: draft.reasons ?? {},
+    setReason,
     qaSlots,
     toggleQaSlot,
     applyQuizResults,

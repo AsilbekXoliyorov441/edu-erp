@@ -5,6 +5,7 @@ import { COIN_CATEGORY_LIST, LESSONS_PER_MONTH } from '../src/shared/config/cons
 import { getDayKey } from '../src/shared/lib/stats/monthlyGoal.js'
 import { refreshStudentStats } from './lib/studentStats'
 import { removeHomeworkOfLessons } from './homework'
+import { queuePdpSync } from './pdpSync'
 
 const CATEGORY_MAX = Object.fromEntries(COIN_CATEGORY_LIST.map((c) => [c.key, c.max]))
 
@@ -25,7 +26,11 @@ export const saveSession = mutation({
     groupId: v.id('groups'),
     scores: v.array(v.object({ studentId: v.id('students'), category: v.string(), value: v.number() })),
     attendance: v.array(
-      v.object({ studentId: v.id('students'), status: v.union(v.literal('present'), v.literal('late'), v.literal('absent')) })
+      v.object({
+        studentId: v.id('students'),
+        status: v.union(v.literal('present'), v.literal('late'), v.literal('absent')),
+        reason: v.optional(v.string()),
+      })
     ),
     date: v.string(),
   },
@@ -78,7 +83,13 @@ export const saveSession = mutation({
     let absentCount = 0
 
     for (const record of attendance) {
-      await ctx.db.insert('attendance', { lessonId, studentId: record.studentId, status: record.status })
+      const reason = record.status === 'absent' ? record.reason?.trim().slice(0, 300) : undefined
+      await ctx.db.insert('attendance', {
+        lessonId,
+        studentId: record.studentId,
+        status: record.status,
+        ...(reason ? { reason } : {}),
+      })
       if (record.status === 'present') presentCount += 1
       else if (record.status === 'late') lateCount += 1
       else if (record.status === 'absent') absentCount += 1
@@ -86,7 +97,9 @@ export const saveSession = mutation({
 
     await refreshStudentStats(ctx, scores.map((s) => s.studentId))
 
-    return { lessonId, lessonNumber, monthIndex, entriesCount, coinsGiven, presentCount, lateCount, absentCount }
+    const pdpQueued = await queuePdpSync(ctx, { lessonId, groupId })
+
+    return { lessonId, lessonNumber, monthIndex, entriesCount, coinsGiven, presentCount, lateCount, absentCount, pdpQueued }
   },
 })
 
@@ -115,10 +128,13 @@ export const removeCascade = mutation({
     const transactionsToDelete = studentTransactions.filter((t) => t.relatedEntryId && entryIdSet.has(t.relatedEntryId))
 
     const attendanceToDelete = await byLesson('attendance')
+    // PDP itself is left alone: a lesson finished there can't be undone from here.
+    const pdpSyncsToDelete = await byLesson('pdpSyncs')
 
     for (const txn of transactionsToDelete) await ctx.db.delete(txn._id)
     for (const entry of entriesToDelete) await ctx.db.delete(entry._id)
     for (const record of attendanceToDelete) await ctx.db.delete(record._id)
+    for (const row of pdpSyncsToDelete) await ctx.db.delete(row._id)
     await removeHomeworkOfLessons(ctx, ids)
     for (const lessonId of ids) await ctx.db.delete(lessonId)
     await refreshStudentStats(ctx, [...affectedStudentIds])

@@ -43,6 +43,7 @@ import type * as lib_studentStats from "../lib/studentStats.js";
 import type * as migrations from "../migrations.js";
 import type * as monthlyGoal from "../monthlyGoal.js";
 import type * as notifications from "../notifications.js";
+import type * as pdpSync from "../pdpSync.js";
 import type * as quiz from "../quiz.js";
 import type * as studentStats from "../studentStats.js";
 import type * as students from "../students.js";
@@ -97,6 +98,7 @@ declare const fullApi: ApiFromModules<{
   migrations: typeof migrations;
   monthlyGoal: typeof monthlyGoal;
   notifications: typeof notifications;
+  pdpSync: typeof pdpSync;
   quiz: typeof quiz;
   studentStats: typeof studentStats;
   students: typeof students;

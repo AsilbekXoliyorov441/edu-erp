@@ -9,6 +9,7 @@ import { Toaster } from '@/shared/ui/sonner'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { AppRouter } from '@/app/router/AppRouter'
 import { SessionBoundary } from '@/app/SessionBoundary'
+import { PdpSyncToasts } from '@/features/pdp-sync/PdpSyncToasts'
 
 function SplashScreen() {
   const hydrateError = useAuthStore((s) => s.hydrateError)
@@ -82,6 +83,7 @@ const App = () => {
               <AppRouter />
             </SessionBoundary>
             <Toaster theme={theme} />
+            <PdpSyncToasts />
           </TooltipProvider>
         </BrowserRouter>
       )}

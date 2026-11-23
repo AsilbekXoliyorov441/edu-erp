@@ -363,34 +363,48 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
         })}
       </div>
 
-      {COIN_CATEGORY_LIST.map((category) => (
-        <div key={category.key} role="cell">
-          {category.key === session.locked ? (
-            <span
-              title="Bu guruhda uy vazifasini AI tekshiradi — coin o'quvchi topshirganda darhol tushadi. Tuzatish: Uy vazifalari bo'limida."
-              className="inline-flex h-[46px] items-center gap-[6px] rounded-[11px] border border-dashed border-[var(--cs-border-input)] px-[12px] text-[13px] font-semibold text-[var(--cs-muted)]"
-            >
-              <Bot size={16} aria-hidden="true" /> AI qo'yadi
-            </span>
-          ) : category.input === 'cells' ? (
-            <ScoreCells
-              studentName={name}
-              category={category}
-              slots={session.qaSlots[student.id] ?? []}
-              disabled={isAbsent}
-              onToggle={(n) => session.toggleQaSlot(student.id, n)}
-            />
-          ) : (
-            <ScoreSegment
-              studentName={name}
-              category={category}
-              value={scores?.[category.key] ?? null}
-              disabled={isAbsent}
-              onChange={(value) => session.setScore(student.id, category.key, value)}
-            />
-          )}
+      {isAbsent ? (
+        <div role="cell" className="col-span-2">
+          <input
+            type="text"
+            value={session.reasons[student.id] ?? ''}
+            onChange={(e) => session.setReason(student.id, e.target.value)}
+            maxLength={300}
+            placeholder="Sabab (bo'sh qolsa: sababsiz)"
+            aria-label={`${name}: kelmaganlik sababi`}
+            className="cs-focus h-[46px] w-full rounded-[11px] border border-[var(--cs-border-input)] bg-[var(--cs-surface)] px-[14px] text-[14px] text-[var(--cs-text)] placeholder:text-[var(--cs-faint)]"
+          />
         </div>
-      ))}
+      ) : (
+        COIN_CATEGORY_LIST.map((category) => (
+          <div key={category.key} role="cell">
+            {category.key === session.locked ? (
+              <span
+                title="Bu guruhda uy vazifasini AI tekshiradi — coin o'quvchi topshirganda darhol tushadi. Tuzatish: Uy vazifalari bo'limida."
+                className="inline-flex h-[46px] items-center gap-[6px] rounded-[11px] border border-dashed border-[var(--cs-border-input)] px-[12px] text-[13px] font-semibold text-[var(--cs-muted)]"
+              >
+                <Bot size={16} aria-hidden="true" /> AI qo'yadi
+              </span>
+            ) : category.input === 'cells' ? (
+              <ScoreCells
+                studentName={name}
+                category={category}
+                slots={session.qaSlots[student.id] ?? []}
+                disabled={isAbsent}
+                onToggle={(n) => session.toggleQaSlot(student.id, n)}
+              />
+            ) : (
+              <ScoreSegment
+                studentName={name}
+                category={category}
+                value={scores?.[category.key] ?? null}
+                disabled={isAbsent}
+                onChange={(value) => session.setScore(student.id, category.key, value)}
+              />
+            )}
+          </div>
+        ))
+      )}
 
       <div role="cell" className="flex justify-end">
         <TotalCell status={status} ungraded={ungraded} total={total} />

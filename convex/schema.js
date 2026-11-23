@@ -69,6 +69,8 @@ export default defineSchema({
      * center admin (director / edu_admin) can reveal it. Absent = still the initial password. */
     passwordEnc: v.optional(v.string()),
     passwordChangedAt: v.optional(v.number()),
+    /** The same student's id in PDP (app.pdp.uz), for mirroring attendance there. */
+    pdpStudentId: v.optional(v.string()),
   })
     .index('by_login', ['login'])
     .index('by_group', ['groupId']),
@@ -88,6 +90,9 @@ export default defineSchema({
     direction: v.optional(
       v.union(v.literal('frontend'), v.literal('python'), v.literal('ai'), v.literal('cyber'), v.literal('other')),
     ),
+    /** The same group's id in PDP (app.pdp.uz). Set = every saved lesson is mirrored there
+     * (start lesson, attendance, "Sabab" on absentees, finish) by `pdpSync.syncLesson`. */
+    pdpGroupId: v.optional(v.string()),
   }).index('by_teacher', ['teacherId']),
 
   lessons: defineTable({
@@ -116,9 +121,22 @@ export default defineSchema({
     lessonId: v.id('lessons'),
     studentId: v.id('students'),
     status: v.union(v.literal('present'), v.literal('late'), v.literal('absent')),
+    /** Why an absent student missed it, as the teacher typed it (absent only). */
+    reason: v.optional(v.string()),
   })
     .index('by_lesson', ['lessonId'])
     .index('by_student', ['studentId']),
+
+  /** One row per lesson mirrored to PDP: progress and the outcome the teacher sees. */
+  pdpSyncs: defineTable({
+    lessonId: v.id('lessons'),
+    groupId: v.id('groups'),
+    status: v.union(v.literal('pending'), v.literal('done'), v.literal('skipped'), v.literal('error')),
+    message: v.optional(v.string()),
+    attempts: v.number(),
+    pdpLessonId: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index('by_lesson', ['lessonId']),
 
   transactions: defineTable({
     studentId: v.id('students'),

@@ -14,9 +14,9 @@ SUPABASE_URL="https://$REF.supabase.co"
 CRON_SECRET=${CRON_SECRET:-$(openssl rand -hex 32)}
 
 echo "== link + schema"
-npx supabase link --project-ref "$REF" --password "$SUPABASE_DB_PASSWORD" --yes
+npx supabase link --project-ref "$REF" --yes
 node scripts/gen-schema-sql.mjs
-npx supabase db push --password "$SUPABASE_DB_PASSWORD" --yes
+npx supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
 
 echo "== secrets + function"
 npx supabase secrets set --project-ref "$REF" --yes \

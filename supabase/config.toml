@@ -1,0 +1,5 @@
+project_id = "edu-erp"
+
+[functions.api]
+verify_jwt = false
+entrypoint = "./functions/api/index.js"

@@ -263,9 +263,16 @@ export const autoStartRecord = internalMutation({
   },
 })
 
-/** Every minute (pg_cron): during a group's PDP schedule window (weekdays + start/end time, read
- * live from PDP) start its next lesson, unless one is already started or done today. Finishing
- * and attendance stay with `syncLesson`, which reuses the STARTED lesson. */
+/** Minutes after the scheduled end before an auto-started lesson the teacher didn't finish is
+ * closed with everyone marked present. */
+const AUTO_CLOSE_AFTER_MIN = 20
+const isPresent = (s) => s === 'PARTICIPATED' || s === 'DEBTOR_PARTICIPATED'
+
+/** Every minute (pg_cron), for the AUTO_START_GROUPS on their PDP weekdays (schedule read live):
+ * - from the start time: start the next lesson (no attendance), unless one is started/done today;
+ * - 20 min after the end time: if today's lesson is still open (the teacher didn't close it,
+ *   e.g. via edu-erp's `syncLesson`), mark every student present and finish it.
+ * Each step runs once per group per day (`pdpAutoStarts`, key `<groupId>` / `<groupId>:close`). */
 export const autoStartLessons = internalAction({
   args: {},
   handler: async (ctx) => {
@@ -282,34 +289,25 @@ export const autoStartLessons = internalAction({
       (g) =>
         g.status === 'STARTED' &&
         AUTO_START_GROUPS.includes(g.name.replace(/\s*\(.*\)$/, '')) &&
-        !handled.has(g.id) &&
-        g.weekdays?.includes(weekday) &&
-        nowMin >= minuteOfDay(g.lessonStartTime) &&
-        nowMin < minuteOfDay(g.lessonEndTime),
+        g.weekdays?.includes(weekday),
     )
 
     const out = []
     for (const g of groups) {
+      const start = minuteOfDay(g.lessonStartTime)
+      const end = minuteOfDay(g.lessonEndTime)
+      let step = null
+      if (nowMin >= end + AUTO_CLOSE_AFTER_MIN && !handled.has(`${g.id}:close`)) step = 'close'
+      else if (nowMin >= start && nowMin < end && !handled.has(g.id)) step = 'start'
+      if (!step) continue
       try {
         const dash = await pdp(token, 'GET', `education/v1/time-table/dashboard?groupId=${g.id}`)
-        const timeTableId = dash?.timeTable?.value
-        const lessons = lessonsOf(dash)
-        const started = lessons.find((l) => l.status === 'STARTED')
-        const doneToday = lessons.find((l) => l.status === 'COMPLETED' && l.lessonDateStr === day)
-        const next = lessons.find((l) => l.status === 'NOT_LEARNED')
-        let message
-        if (started) message = `${started.name} allaqachon boshlangan`
-        else if (doneToday) message = `${doneToday.name} bugun o'tilgan`
-        else if (!timeTableId || !next) message = "jadval yoki o'tilmagan dars topilmadi"
-        else {
-          await pdp(token, 'POST', 'education/v1/lesson/play', {
-            contentId: next.lessonContentId,
-            date: Date.parse(`${day}T00:00:00Z`),
-            timeTableId,
-          })
-          message = `${next.name} boshlandi`
-        }
-        await ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: g.id, day, message })
+        const message = step === 'start' ? await startLesson(token, dash, day) : await closeLesson(token, g.id, dash, day)
+        await ctx.runMutation(internal.pdpSync.autoStartRecord, {
+          pdpGroupId: step === 'start' ? g.id : `${g.id}:close`,
+          day,
+          message,
+        })
         out.push(`${g.name}: ${message}`)
       } catch (e) {
         out.push(`${g.name}: xato ${e?.message ?? e}`) // retried next minute
@@ -318,3 +316,39 @@ export const autoStartLessons = internalAction({
     return out
   },
 })
+
+async function startLesson(token, dash, day) {
+  const timeTableId = dash?.timeTable?.value
+  const lessons = lessonsOf(dash)
+  const started = lessons.find((l) => l.status === 'STARTED')
+  const doneToday = lessons.find((l) => l.status === 'COMPLETED' && l.lessonDateStr === day)
+  const next = lessons.find((l) => l.status === 'NOT_LEARNED')
+  if (started) return `${started.name} allaqachon boshlangan`
+  if (doneToday) return `${doneToday.name} bugun o'tilgan`
+  if (!timeTableId || !next) return "jadval yoki o'tilmagan dars topilmadi"
+  await pdp(token, 'POST', 'education/v1/lesson/play', {
+    contentId: next.lessonContentId,
+    date: Date.parse(`${day}T00:00:00Z`),
+    timeTableId,
+  })
+  return `${next.name} boshlandi`
+}
+
+async function closeLesson(token, pdpGroupId, dash, day) {
+  const current = lessonsOf(dash).find((l) => l.status === 'STARTED')
+  if (!current) return "yopiladigan ochiq dars yo'q"
+  if (current.lessonDateStr && current.lessonDateStr !== day) return `${current.name} boshqa kunniki (${current.lessonDateStr}), tegilmadi`
+  let marked = 0
+  for (const student of dash.students ?? []) {
+    const cell = student.attendances?.find((a) => a.lessonId === current.id)
+    if (!cell) continue
+    let status = cell.status
+    for (let i = 0; i < 2 && !isPresent(status); i++) {
+      const res = await pdp(token, 'PUT', `education/v1/student-attendance/${cell.id}`)
+      status = res?.status ?? 'PARTICIPATED'
+    }
+    if (isPresent(status)) marked += 1
+  }
+  await pdp(token, 'PATCH', `education/v1/lesson/finish?lessonId=${current.id}`)
+  return `${current.name} avtomatik yopildi, ${marked} o'quvchi bor`
+}

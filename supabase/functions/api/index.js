@@ -6834,12 +6834,12 @@ async function mirror({ date, pdpGroupId, attendance }) {
     }
     const wantPresent = row.status !== "absent";
     let status = cell.status;
-    const isPresent = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
-    for (let i = 0; i < 2 && isPresent(status) !== wantPresent; i++) {
+    const isPresent2 = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
+    for (let i = 0; i < 2 && isPresent2(status) !== wantPresent; i++) {
       const res = await pdp(token, "PUT", `education/v1/student-attendance/${cell.id}`);
       status = res?.status ?? (wantPresent ? "PARTICIPATED" : "ABSENT");
     }
-    if (isPresent(status) !== wantPresent) throw new PdpError(`PDP: ${row.name} davomati o'zgarmadi (${status})`);
+    if (isPresent2(status) !== wantPresent) throw new PdpError(`PDP: ${row.name} davomati o'zgarmadi (${status})`);
     marked += 1;
     if (!wantPresent) {
       absentCount += 1;
@@ -6888,6 +6888,8 @@ var autoStartRecord = internalMutation({
     await ctx.db.insert("pdpAutoStarts", { ...args, at: Date.now() });
   }
 });
+var AUTO_CLOSE_AFTER_MIN = 20;
+var isPresent = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
 var autoStartLessons = internalAction({
   args: {},
   handler: async (ctx) => {
@@ -6900,30 +6902,24 @@ var autoStartLessons = internalAction({
     const nowMin = minuteOfDay(now);
     const handled = new Set(await ctx.runQuery(internal.pdpSync.autoStartHandled, { day }));
     const groups = (await pdp(token, "POST", "education/v1/group/mentor", {})).filter(
-      (g) => g.status === "STARTED" && AUTO_START_GROUPS.includes(g.name.replace(/\s*\(.*\)$/, "")) && !handled.has(g.id) && g.weekdays?.includes(weekday) && nowMin >= minuteOfDay(g.lessonStartTime) && nowMin < minuteOfDay(g.lessonEndTime)
+      (g) => g.status === "STARTED" && AUTO_START_GROUPS.includes(g.name.replace(/\s*\(.*\)$/, "")) && g.weekdays?.includes(weekday)
     );
     const out = [];
     for (const g of groups) {
+      const start3 = minuteOfDay(g.lessonStartTime);
+      const end = minuteOfDay(g.lessonEndTime);
+      let step = null;
+      if (nowMin >= end + AUTO_CLOSE_AFTER_MIN && !handled.has(`${g.id}:close`)) step = "close";
+      else if (nowMin >= start3 && nowMin < end && !handled.has(g.id)) step = "start";
+      if (!step) continue;
       try {
         const dash = await pdp(token, "GET", `education/v1/time-table/dashboard?groupId=${g.id}`);
-        const timeTableId = dash?.timeTable?.value;
-        const lessons = lessonsOf(dash);
-        const started = lessons.find((l) => l.status === "STARTED");
-        const doneToday = lessons.find((l) => l.status === "COMPLETED" && l.lessonDateStr === day);
-        const next2 = lessons.find((l) => l.status === "NOT_LEARNED");
-        let message2;
-        if (started) message2 = `${started.name} allaqachon boshlangan`;
-        else if (doneToday) message2 = `${doneToday.name} bugun o'tilgan`;
-        else if (!timeTableId || !next2) message2 = "jadval yoki o'tilmagan dars topilmadi";
-        else {
-          await pdp(token, "POST", "education/v1/lesson/play", {
-            contentId: next2.lessonContentId,
-            date: Date.parse(`${day}T00:00:00Z`),
-            timeTableId
-          });
-          message2 = `${next2.name} boshlandi`;
-        }
-        await ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: g.id, day, message: message2 });
+        const message2 = step === "start" ? await startLesson(token, dash, day) : await closeLesson(token, g.id, dash, day);
+        await ctx.runMutation(internal.pdpSync.autoStartRecord, {
+          pdpGroupId: step === "start" ? g.id : `${g.id}:close`,
+          day,
+          message: message2
+        });
         out.push(`${g.name}: ${message2}`);
       } catch (e) {
         out.push(`${g.name}: xato ${e?.message ?? e}`);
@@ -6932,6 +6928,40 @@ var autoStartLessons = internalAction({
     return out;
   }
 });
+async function startLesson(token, dash, day) {
+  const timeTableId = dash?.timeTable?.value;
+  const lessons = lessonsOf(dash);
+  const started = lessons.find((l) => l.status === "STARTED");
+  const doneToday = lessons.find((l) => l.status === "COMPLETED" && l.lessonDateStr === day);
+  const next2 = lessons.find((l) => l.status === "NOT_LEARNED");
+  if (started) return `${started.name} allaqachon boshlangan`;
+  if (doneToday) return `${doneToday.name} bugun o'tilgan`;
+  if (!timeTableId || !next2) return "jadval yoki o'tilmagan dars topilmadi";
+  await pdp(token, "POST", "education/v1/lesson/play", {
+    contentId: next2.lessonContentId,
+    date: Date.parse(`${day}T00:00:00Z`),
+    timeTableId
+  });
+  return `${next2.name} boshlandi`;
+}
+async function closeLesson(token, pdpGroupId, dash, day) {
+  const current = lessonsOf(dash).find((l) => l.status === "STARTED");
+  if (!current) return "yopiladigan ochiq dars yo'q";
+  if (current.lessonDateStr && current.lessonDateStr !== day) return `${current.name} boshqa kunniki (${current.lessonDateStr}), tegilmadi`;
+  let marked = 0;
+  for (const student of dash.students ?? []) {
+    const cell = student.attendances?.find((a) => a.lessonId === current.id);
+    if (!cell) continue;
+    let status = cell.status;
+    for (let i = 0; i < 2 && !isPresent(status); i++) {
+      const res = await pdp(token, "PUT", `education/v1/student-attendance/${cell.id}`);
+      status = res?.status ?? "PARTICIPATED";
+    }
+    if (isPresent(status)) marked += 1;
+  }
+  await pdp(token, "PATCH", `education/v1/lesson/finish?lessonId=${current.id}`);
+  return `${current.name} avtomatik yopildi, ${marked} o'quvchi bor`;
+}
 
 // convex/lessons.js
 var CATEGORY_MAX2 = Object.fromEntries(COIN_CATEGORY_LIST.map((c2) => [c2.key, c2.max]));

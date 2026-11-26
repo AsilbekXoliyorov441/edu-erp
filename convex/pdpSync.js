@@ -240,3 +240,81 @@ export const link = internalMutation({
     return { groups: groups.length, students: students.length }
   },
 })
+
+/** PDP groups whose lessons are started automatically at their scheduled time (PDP fines a
+ * lesson that isn't started). Names as in PDP, without the " (B)" branch suffix. */
+const AUTO_START_GROUPS = ['P-1', 'F-6', 'F-12', 'F-15', 'F-16']
+const TASHKENT_MS = 5 * 3600_000
+const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
+const minuteOfDay = (ms) => Math.floor((((ms + TASHKENT_MS) % 86_400_000) + 86_400_000) % 86_400_000 / 60_000)
+
+export const autoStartHandled = internalQuery({
+  args: { day: v.string() },
+  handler: async (ctx, { day }) => {
+    const rows = await ctx.db.query('pdpAutoStarts').order('desc').take(50)
+    return rows.filter((r) => r.day === day).map((r) => r.pdpGroupId)
+  },
+})
+
+export const autoStartRecord = internalMutation({
+  args: { pdpGroupId: v.string(), day: v.string(), message: v.string() },
+  handler: async (ctx, args) => {
+    await ctx.db.insert('pdpAutoStarts', { ...args, at: Date.now() })
+  },
+})
+
+/** Every minute (pg_cron): during a group's PDP schedule window (weekdays + start/end time, read
+ * live from PDP) start its next lesson, unless one is already started or done today. Finishing
+ * and attendance stay with `syncLesson`, which reuses the STARTED lesson. */
+export const autoStartLessons = internalAction({
+  args: {},
+  handler: async (ctx) => {
+    const token = process.env.PDP_TOKEN
+    if (!token || tokenExpiry(token) < Date.now()) return 'no valid PDP_TOKEN'
+    const now = Date.now()
+    const local = new Date(now + TASHKENT_MS)
+    const day = local.toISOString().slice(0, 10)
+    const weekday = WEEKDAYS[local.getUTCDay()]
+    const nowMin = minuteOfDay(now)
+
+    const handled = new Set(await ctx.runQuery(internal.pdpSync.autoStartHandled, { day }))
+    const groups = (await pdp(token, 'POST', 'education/v1/group/mentor', {})).filter(
+      (g) =>
+        g.status === 'STARTED' &&
+        AUTO_START_GROUPS.includes(g.name.replace(/\s*\(.*\)$/, '')) &&
+        !handled.has(g.id) &&
+        g.weekdays?.includes(weekday) &&
+        nowMin >= minuteOfDay(g.lessonStartTime) &&
+        nowMin < minuteOfDay(g.lessonEndTime),
+    )
+
+    const out = []
+    for (const g of groups) {
+      try {
+        const dash = await pdp(token, 'GET', `education/v1/time-table/dashboard?groupId=${g.id}`)
+        const timeTableId = dash?.timeTable?.value
+        const lessons = lessonsOf(dash)
+        const started = lessons.find((l) => l.status === 'STARTED')
+        const doneToday = lessons.find((l) => l.status === 'COMPLETED' && l.lessonDateStr === day)
+        const next = lessons.find((l) => l.status === 'NOT_LEARNED')
+        let message
+        if (started) message = `${started.name} allaqachon boshlangan`
+        else if (doneToday) message = `${doneToday.name} bugun o'tilgan`
+        else if (!timeTableId || !next) message = "jadval yoki o'tilmagan dars topilmadi"
+        else {
+          await pdp(token, 'POST', 'education/v1/lesson/play', {
+            contentId: next.lessonContentId,
+            date: Date.parse(`${day}T00:00:00Z`),
+            timeTableId,
+          })
+          message = `${next.name} boshlandi`
+        }
+        await ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: g.id, day, message })
+        out.push(`${g.name}: ${message}`)
+      } catch (e) {
+        out.push(`${g.name}: xato ${e?.message ?? e}`) // retried next minute
+      }
+    }
+    return out
+  },
+})

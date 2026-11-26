@@ -138,6 +138,15 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index('by_lesson', ['lessonId']),
 
+  /** One row per PDP group per day that `pdpSync.autoStartLessons` already handled, so a lesson
+   * the teacher cancelled by hand is not started again the same day. */
+  pdpAutoStarts: defineTable({
+    pdpGroupId: v.string(),
+    day: v.string(),
+    message: v.string(),
+    at: v.number(),
+  }).index('by_group_day', ['pdpGroupId', 'day']),
+
   transactions: defineTable({
     studentId: v.id('students'),
     type: v.union(v.literal('coin_given'), v.literal('gift_redeemed'), v.literal('coin_burned')),

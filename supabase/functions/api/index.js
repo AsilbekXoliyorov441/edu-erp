@@ -1457,6 +1457,14 @@ var schema_default = defineSchema({
     pdpLessonId: v.optional(v.string()),
     updatedAt: v.number()
   }).index("by_lesson", ["lessonId"]),
+  /** One row per PDP group per day that `pdpSync.autoStartLessons` already handled, so a lesson
+   * the teacher cancelled by hand is not started again the same day. */
+  pdpAutoStarts: defineTable({
+    pdpGroupId: v.string(),
+    day: v.string(),
+    message: v.string(),
+    at: v.number()
+  }).index("by_group_day", ["pdpGroupId", "day"]),
   transactions: defineTable({
     studentId: v.id("students"),
     type: v.union(v.literal("coin_given"), v.literal("gift_redeemed"), v.literal("coin_burned")),
@@ -6662,6 +6670,9 @@ function getBurnAmount({ earned, reached, halfReached }) {
 // convex/pdpSync.js
 var pdpSync_exports = {};
 __export(pdpSync_exports, {
+  autoStartHandled: () => autoStartHandled,
+  autoStartLessons: () => autoStartLessons,
+  autoStartRecord: () => autoStartRecord,
   forLesson: () => forLesson,
   link: () => link,
   loadLesson: () => loadLesson,
@@ -6858,6 +6869,67 @@ var link = internalMutation({
     for (const g of groups) await ctx.db.patch(g.groupId, { pdpGroupId: g.pdpGroupId });
     for (const s of students) await ctx.db.patch(s.studentId, { pdpStudentId: s.pdpStudentId });
     return { groups: groups.length, students: students.length };
+  }
+});
+var AUTO_START_GROUPS = ["P-1", "F-6", "F-12", "F-15", "F-16"];
+var TASHKENT_MS = 5 * 36e5;
+var WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+var minuteOfDay = (ms) => Math.floor(((ms + TASHKENT_MS) % 864e5 + 864e5) % 864e5 / 6e4);
+var autoStartHandled = internalQuery({
+  args: { day: v.string() },
+  handler: async (ctx, { day }) => {
+    const rows = await ctx.db.query("pdpAutoStarts").order("desc").take(50);
+    return rows.filter((r) => r.day === day).map((r) => r.pdpGroupId);
+  }
+});
+var autoStartRecord = internalMutation({
+  args: { pdpGroupId: v.string(), day: v.string(), message: v.string() },
+  handler: async (ctx, args) => {
+    await ctx.db.insert("pdpAutoStarts", { ...args, at: Date.now() });
+  }
+});
+var autoStartLessons = internalAction({
+  args: {},
+  handler: async (ctx) => {
+    const token = process.env.PDP_TOKEN;
+    if (!token || tokenExpiry(token) < Date.now()) return "no valid PDP_TOKEN";
+    const now = Date.now();
+    const local = new Date(now + TASHKENT_MS);
+    const day = local.toISOString().slice(0, 10);
+    const weekday = WEEKDAYS[local.getUTCDay()];
+    const nowMin = minuteOfDay(now);
+    const handled = new Set(await ctx.runQuery(internal.pdpSync.autoStartHandled, { day }));
+    const groups = (await pdp(token, "POST", "education/v1/group/mentor", {})).filter(
+      (g) => g.status === "STARTED" && AUTO_START_GROUPS.includes(g.name.replace(/\s*\(.*\)$/, "")) && !handled.has(g.id) && g.weekdays?.includes(weekday) && nowMin >= minuteOfDay(g.lessonStartTime) && nowMin < minuteOfDay(g.lessonEndTime)
+    );
+    const out = [];
+    for (const g of groups) {
+      try {
+        const dash = await pdp(token, "GET", `education/v1/time-table/dashboard?groupId=${g.id}`);
+        const timeTableId = dash?.timeTable?.value;
+        const lessons = lessonsOf(dash);
+        const started = lessons.find((l) => l.status === "STARTED");
+        const doneToday = lessons.find((l) => l.status === "COMPLETED" && l.lessonDateStr === day);
+        const next2 = lessons.find((l) => l.status === "NOT_LEARNED");
+        let message2;
+        if (started) message2 = `${started.name} allaqachon boshlangan`;
+        else if (doneToday) message2 = `${doneToday.name} bugun o'tilgan`;
+        else if (!timeTableId || !next2) message2 = "jadval yoki o'tilmagan dars topilmadi";
+        else {
+          await pdp(token, "POST", "education/v1/lesson/play", {
+            contentId: next2.lessonContentId,
+            date: Date.parse(`${day}T00:00:00Z`),
+            timeTableId
+          });
+          message2 = `${next2.name} boshlandi`;
+        }
+        await ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: g.id, day, message: message2 });
+        out.push(`${g.name}: ${message2}`);
+      } catch (e) {
+        out.push(`${g.name}: xato ${e?.message ?? e}`);
+      }
+    }
+    return out;
   }
 });
 

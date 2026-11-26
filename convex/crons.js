@@ -12,4 +12,7 @@ crons.daily('close monthly coin goal', { hourUTC: 19, minuteUTC: 5 }, internal.m
 // refresh anywhere can never leave a wrong balance for more than a day.
 crons.daily('recompute student stats', { hourUTC: 19, minuteUTC: 30 }, internal.studentStats.recomputeAll, {})
 
+// Every minute: start PDP lessons at their scheduled time (Supabase: pg_cron job `pdp-autostart`).
+crons.interval('pdp auto-start lessons', { minutes: 1 }, internal.pdpSync.autoStartLessons, {})
+
 export default crons

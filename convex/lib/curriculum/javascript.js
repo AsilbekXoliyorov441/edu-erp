@@ -745,4 +745,94 @@ console.log(Math.max.apply(null, [1, 5, 3]));`, `5`, [`1`, `NaN`, `[1, 5, 3]`]),
 const add = a => b => a + b;
 console.log(add(2)(3));`, `5`, [`"23"`, `Function`, `NaN`]),
   ]),
+  topic('JS amaliy test (20 ta savol)', 'javascript', '6-modul. Amaliy testlar', [
+    q(`let arr = [4,5,6,7,3,2,1] berilgan. Arrayni o'sish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort((a, b) => a - b)`, [`arr.sort((a, b) => b - a)`, `arr.sort((a, b) => a + b)`, `arr.reverse()`]),
+    q(`let arr = [4,5,6,7,3,2,1] berilgan. Arrayni kamayish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort((a, b) => b - a)`, [`arr.sort((a, b) => a - b)`, `arr.reverse()`, `arr.sort((a, b) => a + b)`]),
+    q(`let arr = [4,5,6,7,3,2,1] berilgan. Barcha sonlar yig'indisini reduce() metodisiz hisoblash uchun qaysi kod to'g'ri?`, `let sum = 0; for (let i = 0; i < arr.length; i++) { sum += arr[i]; }`, [
+      `let sum = 0; for (let i = 0; i < arr.length; i++) { sum = arr[i]; }`,
+      `let sum = 1; for (let i = 0; i < arr.length; i++) { sum += arr[i]; }`,
+      `let sum = 0; for (let i = 1; i < arr.length; i++) { sum += arr[i]; }`,
+    ]),
+    q(`let user = { name: "Ali", age: 20 }; — object ichidagi age qiymatini o'zgartirishning to'g'ri usuli?`, `user.age = 25;`, [`user.push(age = 25);`, `user.map(age = 25);`, `user.filter(age = 25);`]),
+    q(`let arr = [10, 20, 30]; — array ichidagi ikkinchi elementni 50 ga o'zgartirish uchun qaysi kod to'g'ri?`, `arr[1] = 50;`, [`arr.push(50);`, `arr.pop(1);`, `arr.filter(50);`]),
+    q(`Array oxiriga yangi ma'lumot qo'shish uchun qaysi metod ishlatiladi?`, `arr.push(10)`, [`arr.pop(10)`, `arr.shift(10)`, `arr.unshift(10)`]),
+    q(`Array ichidan faqat juft sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `arr.filter(num => num % 2 === 0)`, [`arr.map(num => num % 2 === 0)`, `arr.sort((a, b) => a - b)`, `arr.filter(num => num % 2 !== 0)`]),
+    q(`Array ichidan faqat toq sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `arr.filter(num => num % 2 !== 0)`, [`arr.filter(num => num % 2 === 0)`, `arr.map(num => num % 2 !== 0)`, `arr.sort((a, b) => a - b)`]),
+    q(`Funksiya yaratish va uni chaqirish uchun qaysi kod to'g'ri?`, `function salom() { console.log("Salom"); } salom();`, [
+      `function salom console.log("Salom");`,
+      `salom() { console.log("Salom"); }`,
+      `function = salom() { console.log("Salom"); }`,
+    ]),
+    c(`// Natija?
+function hisobla(a, b) {
+  return (a + b) * 2;
+}
+
+console.log(hisobla(5, 3));`, `16`, [`8`, `10`, `13`]),
+    c(`// Natija?
+const hisobla = (a, b) => {
+  return a * 2 + b;
+};
+
+console.log(hisobla(4, 3));`, `11`, [`14`, `10`, `7`]),
+    c(`// Natija?
+let age = 17;
+
+if (age >= 18) {
+  console.log("Kirish mumkin");
+} else {
+  console.log("Kirish mumkin emas");
+}`, `Kirish mumkin emas`, [`Kirish mumkin`, `17`, `true`]),
+    c(`// Natija?
+let age = 20;
+let hasTicket = false;
+
+if (age >= 18 && hasTicket) {
+  console.log("Kirish mumkin");
+} else if (age >= 18 && !hasTicket) {
+  console.log("Chipta kerak");
+} else {
+  console.log("Yoshingiz yetarli emas");
+}`, `Chipta kerak`, [`Kirish mumkin`, `Yoshingiz yetarli emas`, `true`]),
+    c(`// Natija?
+let a = 10;
+let b = 5;
+let c = 3;
+
+console.log(a > b && b < c || a === 10);`, `true`, [`false`, `10`, `undefined`]),
+    c(`// Natija?
+let a = 8;
+let b = 4;
+let c = 2;
+
+console.log(a % b === 0 && b / c > 1 || a < 5);`, `true`, [`false`, `2`, `undefined`]),
+    c(`// Natija?
+let x = 12;
+let y = 5;
+
+if (x % 2 === 0 && y > 3) {
+  console.log(x + y);
+} else if (x > 10 || y === 5) {
+  console.log(x - y);
+} else {
+  console.log(x * y);
+}`, `17`, [`7`, `60`, `12`]),
+    q(`HTML sahifadagi card classiga ega elementni querySelector bilan tanlash uchun qaysi kod to'g'ri?`, `document.querySelector(".card")`, [`document.querySelector("#card")`, `document.querySelector("card")`, `document.getElementById(".card")`]),
+    q(`let btn = document.querySelector(".btn"); — button bosilganda konsolga "Salom" chiqarish uchun qaysi kod to'g'ri?`, `btn.addEventListener("click", () => { console.log("Salom"); });`, [
+      `btn.addEventListener("hover", () => { console.log("Salom"); });`,
+      `btn.click(() => { console.log("Salom"); });`,
+      `btn.addEventListener("change", () => { console.log("Salom"); });`,
+    ]),
+    q(`let box = document.querySelector(".box"); — innerHTML yordamida element ichiga yangi HTML kod joylash uchun qaysi kod to'g'ri?`, `box.innerHTML = "<h1>Salom</h1>";`, [`box.innerText = "<h1>Salom</h1>";`, `box.value = "<h1>Salom</h1>";`, `box.textContent("<h1>Salom</h1>");`]),
+    c(`// Sahifada nima chiqadi?
+let box = document.querySelector(".box");
+
+let name = "Ali";
+let age = 20;
+
+box.innerHTML = \`
+  <h1>\${name}</h1>
+  <p>\${age + 5}</p>
+\`;`, `Ali sarlavhasi va 25 soni`, [`Ali va 20`, `name va age so'zlari`, `Hech narsa chiqmaydi`]),
+  ]),
 ]

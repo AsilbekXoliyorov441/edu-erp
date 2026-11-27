@@ -805,4 +805,75 @@ x = 5
 f(x)
 print(x)`, `5`, [`6`, `None`, `UnboundLocalError`]),
   ]),
+  topic('Python amaliy test (20 ta savol)', 'python', '8-modul. Amaliy testlar', [
+    q(`arr = [4, 5, 6, 7, 3, 2, 1] berilgan. Ro'yxatni o'sish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort()`, [`arr.sort(reverse=True)`, `arr.reverse()`, `arr.sorted()`]),
+    q(`arr = [4, 5, 6, 7, 3, 2, 1] berilgan. Ro'yxatni kamayish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort(reverse=True)`, [`arr.sort()`, `arr.reverse()`, `arr.sort(reverse=False)`]),
+    q(`arr = [4, 5, 6, 7, 3, 2, 1] berilgan. Barcha sonlar yig'indisini sum() funksiyasisiz hisoblash uchun qaysi kod to'g'ri?`, `total = 0; for x in arr: total += x`, [
+      `total = 0; for x in arr: total = x`,
+      `total = 1; for x in arr: total += x`,
+      `total = 0; for i in range(1, len(arr)): total += arr[i]`,
+    ]),
+    q(`user = {"name": "Ali", "age": 20} — lug'atdagi age qiymatini o'zgartirishning to'g'ri usuli?`, `user["age"] = 25`, [`user.append(age=25)`, `user.age = 25`, `user.add("age", 25)`]),
+    q(`arr = [10, 20, 30] — ro'yxatdagi ikkinchi elementni 50 ga o'zgartirish uchun qaysi kod to'g'ri?`, `arr[1] = 50`, [`arr.append(50)`, `arr.pop(1)`, `arr[2] = 50`]),
+    q(`Ro'yxat oxiriga yangi element qo'shish uchun qaysi metod ishlatiladi?`, `arr.append(10)`, [`arr.pop(10)`, `arr.remove(10)`, `arr.insert(10)`]),
+    q(`Ro'yxatdan faqat juft sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `[x for x in arr if x % 2 == 0]`, [`[x % 2 == 0 for x in arr]`, `sorted(arr)`, `[x for x in arr if x % 2 != 0]`]),
+    q(`Ro'yxatdan faqat toq sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `list(filter(lambda x: x % 2 != 0, arr))`, [`list(filter(lambda x: x % 2 == 0, arr))`, `list(map(lambda x: x % 2 != 0, arr))`, `sorted(arr)`]),
+    q(`Funksiya yaratish va uni chaqirish uchun qaysi kod to'g'ri?`, `def salom(): print("Salom")  →  salom()`, [`function salom(): print("Salom")`, `def salom: print("Salom")`, `salom() = def: print("Salom")`]),
+    c(`# Natija?
+def hisobla(a, b):
+    return (a + b) * 2
+
+print(hisobla(5, 3))`, `16`, [`8`, `10`, `13`]),
+    c(`# Natija?
+hisobla = lambda a, b: a * 2 + b
+
+print(hisobla(4, 3))`, `11`, [`14`, `10`, `7`]),
+    c(`# Natija?
+age = 17
+
+if age >= 18:
+    print("Kirish mumkin")
+else:
+    print("Kirish mumkin emas")`, `Kirish mumkin emas`, [`Kirish mumkin`, `17`, `True`]),
+    c(`# Natija?
+age = 20
+has_ticket = False
+
+if age >= 18 and has_ticket:
+    print("Kirish mumkin")
+elif age >= 18 and not has_ticket:
+    print("Chipta kerak")
+else:
+    print("Yoshingiz yetarli emas")`, `Chipta kerak`, [`Kirish mumkin`, `Yoshingiz yetarli emas`, `True`]),
+    c(`# Natija?
+a = 10
+b = 5
+c = 3
+
+print(a > b and b < c or a == 10)`, `True`, [`False`, `10`, `None`]),
+    c(`# Natija?
+a = 8
+b = 4
+c = 2
+
+print(a % b == 0 and b / c > 1 or a < 5)`, `True`, [`False`, `2`, `None`]),
+    c(`# Natija?
+x = 12
+y = 5
+
+if x % 2 == 0 and y > 3:
+    print(x + y)
+elif x > 10 or y == 5:
+    print(x - y)
+else:
+    print(x * y)`, `17`, [`7`, `60`, `12`]),
+    q(`Satrni butun songa aylantirish uchun qaysi funksiya ishlatiladi?`, `int("25")`, [`str("25")`, `float("25")`, `number("25")`]),
+    q(`Foydalanuvchidan ma'lumot kiritishni so'rash uchun qaysi kod to'g'ri?`, `ism = input("Ismingiz: ")`, [`ism = print("Ismingiz: ")`, `ism = scan("Ismingiz: ")`, `input = ism("Ismingiz: ")`]),
+    q(`for tsikli bilan 1 dan 5 gacha (5 ham) sonlarni chiqarish uchun qaysi kod to'g'ri?`, `for i in range(1, 6): print(i)`, [`for i in range(1, 5): print(i)`, `for i in range(5): print(i)`, `for i in range(0, 6): print(i)`]),
+    c(`# Natija?
+name = "Ali"
+age = 20
+
+print(f"{name} {age + 5}")`, `Ali 25`, [`Ali 20`, `name age`, `{name} {age + 5}`]),
+  ]),
 ]

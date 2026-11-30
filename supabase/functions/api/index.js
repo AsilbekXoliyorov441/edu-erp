@@ -2291,19 +2291,19 @@ var action = make("action", "public");
 var internalAction = make("action", "internal");
 
 // convex/lib/authz.js
-async function resolveSession(ctx, token) {
-  if (!token) return null;
-  return await ctx.db.query("sessions").withIndex("by_token", (q2) => q2.eq("token", token)).unique();
+async function resolveSession(ctx, token2) {
+  if (!token2) return null;
+  return await ctx.db.query("sessions").withIndex("by_token", (q2) => q2.eq("token", token2)).unique();
 }
-async function requireTeacher(ctx, token) {
-  const session = await resolveSession(ctx, token);
+async function requireTeacher(ctx, token2) {
+  const session = await resolveSession(ctx, token2);
   if (!session || session.role !== "teacher") {
     throw new ConvexError("O'qituvchi huquqi talab qilinadi");
   }
   return session;
 }
-async function requireSession(ctx, token) {
-  const session = await resolveSession(ctx, token);
+async function requireSession(ctx, token2) {
+  const session = await resolveSession(ctx, token2);
   if (!session) throw new ConvexError("Tizimga kirish talab qilinadi");
   return session;
 }
@@ -2316,8 +2316,8 @@ async function requireActiveCenter(ctx, centerId) {
   if (center.status === "suspended") throw new ConvexError("Markaz faoliyati to'xtatilgan");
   if (center.subscriptionEndsAt < (/* @__PURE__ */ new Date()).toISOString()) throw new ConvexError("Obuna muddati tugagan");
 }
-async function getScope(ctx, token) {
-  const session = await requireSession(ctx, token);
+async function getScope(ctx, token2) {
+  const session = await requireSession(ctx, token2);
   if (session.role === "teacher") {
     const teacher = await ctx.db.get(session.userId);
     if (!teacher) throw new ConvexError("O'qituvchi topilmadi");
@@ -2343,8 +2343,8 @@ async function getCenterTeacherIdSet(ctx, centerId) {
   const teachers = await ctx.db.query("teachers").withIndex("by_center", (q2) => q2.eq("centerId", centerId)).collect();
   return new Set(teachers.map((t) => t._id));
 }
-async function getScopedGroups(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function getScopedGroups(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin) throw new ConvexError("Platforma SuperAdmin guruhlarga to'g'ridan-to'g'ri kira olmaydi");
   const teacherIds = scope.all ? [...await getCenterTeacherIdSet(ctx, scope.centerId)] : [scope.teacherId];
   const perTeacher = await Promise.all(
@@ -2354,9 +2354,9 @@ async function getScopedGroups(ctx, token) {
   );
   return perTeacher.flat();
 }
-async function getScopedGroupIdSet(ctx, token) {
-  const groups = await getScopedGroups(ctx, token);
-  return new Set(groups.map((g) => g._id));
+async function getScopedGroupIdSet(ctx, token2) {
+  const groups2 = await getScopedGroups(ctx, token2);
+  return new Set(groups2.map((g) => g._id));
 }
 async function getStudentsInGroups(ctx, groupIds) {
   const perGroup = await Promise.all(
@@ -2366,11 +2366,11 @@ async function getStudentsInGroups(ctx, groupIds) {
   );
   return perGroup.flat();
 }
-async function getScopedStudents(ctx, token) {
-  return await getStudentsInGroups(ctx, await getScopedGroupIdSet(ctx, token));
+async function getScopedStudents(ctx, token2) {
+  return await getStudentsInGroups(ctx, await getScopedGroupIdSet(ctx, token2));
 }
-async function getScopedStudentIdSet(ctx, token) {
-  const students = await getScopedStudents(ctx, token);
+async function getScopedStudentIdSet(ctx, token2) {
+  const students = await getScopedStudents(ctx, token2);
   return new Set(students.map((s) => s._id));
 }
 async function collectByStudents(ctx, table, studentIds) {
@@ -2381,12 +2381,12 @@ async function collectByStudents(ctx, table, studentIds) {
   );
   return perStudent.flat();
 }
-async function collectScopedHistory(ctx, token, table) {
-  const scope = await getScope(ctx, token);
+async function collectScopedHistory(ctx, token2, table) {
+  const scope = await getScope(ctx, token2);
   if (!scope.platformAdmin && scope.session.role === "student") {
     return await collectByStudents(ctx, table, [scope.session.userId]);
   }
-  return await collectByStudents(ctx, table, await getScopedStudentIdSet(ctx, token));
+  return await collectByStudents(ctx, table, await getScopedStudentIdSet(ctx, token2));
 }
 async function collectByGroups(ctx, table, groupIds) {
   const perGroup = await Promise.all(
@@ -2396,8 +2396,8 @@ async function collectByGroups(ctx, table, groupIds) {
   );
   return perGroup.flat();
 }
-async function requireGroupOwner(ctx, token, groupId) {
-  const scope = await getScope(ctx, token);
+async function requireGroupOwner(ctx, token2, groupId) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "teacher") throw new ConvexError("O'qituvchi huquqi talab qilinadi");
   const group = await ctx.db.get(groupId);
   if (!group) throw new ConvexError("Guruh topilmadi");
@@ -2409,32 +2409,32 @@ async function requireGroupOwner(ctx, token, groupId) {
   if (group.teacherId !== scope.teacherId) throw new ConvexError("Bu guruhga ruxsatingiz yo'q");
   return scope.session;
 }
-async function requireStudentOwner(ctx, token, studentId) {
+async function requireStudentOwner(ctx, token2, studentId) {
   const student = await ctx.db.get(studentId);
   if (!student) throw new ConvexError("O'quvchi topilmadi");
-  return requireGroupOwner(ctx, token, student.groupId);
+  return requireGroupOwner(ctx, token2, student.groupId);
 }
-async function requireLessonOwner(ctx, token, lessonId) {
+async function requireLessonOwner(ctx, token2, lessonId) {
   const lesson = await ctx.db.get(lessonId);
   if (!lesson) throw new ConvexError("Dars topilmadi");
-  return requireGroupOwner(ctx, token, lesson.groupId);
+  return requireGroupOwner(ctx, token2, lesson.groupId);
 }
-async function requireSuperAdmin(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requireSuperAdmin(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.session.role !== "teacher" || !scope.all) {
     throw new ConvexError("Faqat markaz administratori uchun ruxsat berilgan");
   }
   return scope.session;
 }
-async function requirePlatformAdmin(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requirePlatformAdmin(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (!scope.platformAdmin) throw new ConvexError("Faqat platforma SuperAdmin uchun ruxsat berilgan");
   return scope.session;
 }
-async function requireTestOwner(ctx, token, testId) {
+async function requireTestOwner(ctx, token2, testId) {
   const test = await ctx.db.get(testId);
   if (!test) throw new ConvexError("Mavzu topilmadi");
-  const scope = await getScope(ctx, token);
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "teacher") throw new ConvexError("O'qituvchi huquqi talab qilinadi");
   if (scope.all) {
     const owner = await ctx.db.get(test.teacherId);
@@ -2444,10 +2444,10 @@ async function requireTestOwner(ctx, token, testId) {
   }
   return { scope, test };
 }
-async function requireTestAccess(ctx, token, testId) {
+async function requireTestAccess(ctx, token2, testId) {
   const test = await ctx.db.get(testId);
   if (!test) throw new ConvexError("Mavzu topilmadi");
-  const scope = await getScope(ctx, token);
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin) throw new ConvexError("Bu testga ruxsatingiz yo'q");
   if (scope.session.role === "teacher") {
     if (scope.all) {
@@ -2468,8 +2468,8 @@ async function requireTestAccess(ctx, token, testId) {
 // convex/attendance.js
 var list = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    return await collectScopedHistory(ctx, token, "attendance");
+  handler: async (ctx, { token: token2 }) => {
+    return await collectScopedHistory(ctx, token2, "attendance");
   }
 });
 
@@ -2514,8 +2514,8 @@ var createSession = internalMutation({
     role: v.union(v.literal("teacher"), v.literal("student")),
     userId: v.union(v.id("teachers"), v.id("students"))
   },
-  handler: async (ctx, { token, role, userId }) => {
-    await ctx.db.insert("sessions", { token, role, userId, createdAt: Date.now() });
+  handler: async (ctx, { token: token2, role, userId }) => {
+    await ctx.db.insert("sessions", { token: token2, role, userId, createdAt: Date.now() });
   }
 });
 var getCenterById = internalQuery({
@@ -2526,26 +2526,26 @@ var getCenterById = internalQuery({
 });
 var requireTeacherToken = internalQuery({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    await requireTeacher(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    await requireTeacher(ctx, token2);
   }
 });
 var requireSuperAdminToken = internalQuery({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    await requireSuperAdmin(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    await requireSuperAdmin(ctx, token2);
   }
 });
 var requirePlatformAdminToken = internalQuery({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    await requirePlatformAdmin(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    await requirePlatformAdmin(ctx, token2);
   }
 });
 var logout = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await resolveSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await resolveSession(ctx, token2);
     if (session) await ctx.db.delete(session._id);
   }
 });
@@ -2561,8 +2561,8 @@ async function centerSummary(ctx, centerId) {
 }
 var whoAmI = query({
   args: { token: v.optional(v.string()) },
-  handler: async (ctx, { token }) => {
-    const session = await resolveSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await resolveSession(ctx, token2);
     if (!session) return null;
     if (session.role === "teacher") {
       const teacher = await ctx.db.get(session.userId);
@@ -2606,8 +2606,8 @@ var whoAmI = query({
 });
 var updateTeacherProfile = mutation({
   args: { token: v.string(), fullName: v.string() },
-  handler: async (ctx, { token, fullName }) => {
-    const session = await requireTeacher(ctx, token);
+  handler: async (ctx, { token: token2, fullName }) => {
+    const session = await requireTeacher(ctx, token2);
     await ctx.db.patch(session.userId, { fullName });
   }
 });
@@ -2652,11 +2652,11 @@ var loginTeacher = action({
       return { ok: false, error: "Login yoki parol noto'g'ri" };
     }
     if (teacher.role === "platform_admin") {
-      const token2 = generateToken();
-      await ctx.runMutation(internal.auth.createSession, { token: token2, role: "teacher", userId: teacher._id });
+      const token3 = generateToken();
+      await ctx.runMutation(internal.auth.createSession, { token: token3, role: "teacher", userId: teacher._id });
       return {
         ok: true,
-        token: token2,
+        token: token3,
         role: "platform_admin",
         userId: teacher._id,
         fullName: teacher.fullName,
@@ -2672,11 +2672,11 @@ var loginTeacher = action({
       return { ok: false, error: "Markazingiz faoliyati to'xtatilgan. Administratorga murojaat qiling." };
     }
     const tenantRole = teacher.role ?? (teacher.isSuperAdmin ? "director" : "teacher");
-    const token = generateToken();
-    await ctx.runMutation(internal.auth.createSession, { token, role: "teacher", userId: teacher._id });
+    const token2 = generateToken();
+    await ctx.runMutation(internal.auth.createSession, { token: token2, role: "teacher", userId: teacher._id });
     return {
       ok: true,
-      token,
+      token: token2,
       role: "teacher",
       tenantRole,
       userId: teacher._id,
@@ -2697,9 +2697,9 @@ var loginStudent = action({
     if (!student || student.status !== "active" || !verifyPassword(password, student.passwordHash)) {
       return { ok: false, error: "Login yoki parol noto'g'ri" };
     }
-    const token = generateToken();
-    await ctx.runMutation(internal.auth.createSession, { token, role: "student", userId: student._id });
-    return { ok: true, token, role: "student", userId: student._id, fullName: student.fullName };
+    const token2 = generateToken();
+    await ctx.runMutation(internal.auth.createSession, { token: token2, role: "student", userId: student._id });
+    return { ok: true, token: token2, role: "student", userId: student._id, fullName: student.fullName };
   }
 });
 var seedTeacher = internalAction({
@@ -2774,19 +2774,19 @@ async function refreshStudentStats(ctx, studentIds) {
 
 // convex/backup.js
 async function collectForTeacher(ctx, teacherId) {
-  const groups = await ctx.db.query("groups").withIndex("by_teacher", (q2) => q2.eq("teacherId", teacherId)).collect();
-  const groupIdSet = new Set(groups.map((g) => g._id));
+  const groups2 = await ctx.db.query("groups").withIndex("by_teacher", (q2) => q2.eq("teacherId", teacherId)).collect();
+  const groupIdSet = new Set(groups2.map((g) => g._id));
   const students = await getStudentsInGroups(ctx, groupIdSet);
   const studentIdSet = new Set(students.map((s) => s._id));
   const lessons = await collectByGroups(ctx, "lessons", groupIdSet);
   const coinEntries = await collectByStudents(ctx, "coinEntries", studentIdSet);
   const transactions = await collectByStudents(ctx, "transactions", studentIdSet);
-  return { groups, students, lessons, coinEntries, transactions };
+  return { groups: groups2, students, lessons, coinEntries, transactions };
 }
 var exportAll = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await requireTeacher(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireTeacher(ctx, token2);
     const teacher = await ctx.db.get(session.userId);
     const owned = await collectForTeacher(ctx, session.userId);
     const gifts = teacher?.centerId ? await ctx.db.query("gifts").withIndex("by_center", (q2) => q2.eq("centerId", teacher.centerId)).collect() : [];
@@ -2800,8 +2800,8 @@ var exportAll = query({
 });
 var resetOperationalData = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await requireTeacher(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireTeacher(ctx, token2);
     const owned = await collectForTeacher(ctx, session.userId);
     for (const table of ["coinEntries", "transactions", "lessons", "students", "groups"]) {
       for (const row of owned[table]) await ctx.db.delete(row._id);
@@ -2821,8 +2821,8 @@ var importAll = mutation({
       gifts: v.optional(v.array(v.any()))
     })
   },
-  handler: async (ctx, { token, data }) => {
-    const session = await requireTeacher(ctx, token);
+  handler: async (ctx, { token: token2, data }) => {
+    const session = await requireTeacher(ctx, token2);
     const owned = await collectForTeacher(ctx, session.userId);
     for (const table of ["coinEntries", "transactions", "lessons", "students", "groups"]) {
       for (const row of owned[table]) await ctx.db.delete(row._id);
@@ -2905,8 +2905,8 @@ function addDays(date, days) {
 }
 var list2 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    await requirePlatformAdmin(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    await requirePlatformAdmin(ctx, token2);
     const [centers, allTeachers, allGroups, allStudents] = await Promise.all([
       ctx.db.query("centers").collect(),
       ctx.db.query("teachers").collect(),
@@ -2958,8 +2958,8 @@ var list2 = query({
 });
 var create = mutation({
   args: { token: v.string(), name: v.string(), subscriptionPrice: v.number(), periodDays: v.number() },
-  handler: async (ctx, { token, name, subscriptionPrice, periodDays }) => {
-    await requirePlatformAdmin(ctx, token);
+  handler: async (ctx, { token: token2, name, subscriptionPrice, periodDays }) => {
+    await requirePlatformAdmin(ctx, token2);
     if (periodDays <= 0) throw new ConvexError("Obuna muddati musbat bo'lishi kerak");
     const now = /* @__PURE__ */ new Date();
     const subscriptionEndsAt = addDays(now, periodDays).toISOString();
@@ -2983,16 +2983,16 @@ var create = mutation({
 });
 var updateStatus = mutation({
   args: { token: v.string(), centerId: v.id("centers"), status: v.union(v.literal("active"), v.literal("suspended")) },
-  handler: async (ctx, { token, centerId, status }) => {
-    await requirePlatformAdmin(ctx, token);
+  handler: async (ctx, { token: token2, centerId, status }) => {
+    await requirePlatformAdmin(ctx, token2);
     await ctx.db.patch(centerId, { status });
     return { ok: true };
   }
 });
 var renewSubscription = mutation({
   args: { token: v.string(), centerId: v.id("centers"), amount: v.number(), periodDays: v.number(), note: v.optional(v.string()) },
-  handler: async (ctx, { token, centerId, amount, periodDays, note }) => {
-    await requirePlatformAdmin(ctx, token);
+  handler: async (ctx, { token: token2, centerId, amount, periodDays, note }) => {
+    await requirePlatformAdmin(ctx, token2);
     if (periodDays <= 0) throw new ConvexError("Obuna muddati musbat bo'lishi kerak");
     const center = await ctx.db.get(centerId);
     if (!center) throw new ConvexError("Markaz topilmadi");
@@ -3006,15 +3006,15 @@ var renewSubscription = mutation({
 });
 var listPayments = query({
   args: { token: v.string(), centerId: v.id("centers") },
-  handler: async (ctx, { token, centerId }) => {
-    await requirePlatformAdmin(ctx, token);
+  handler: async (ctx, { token: token2, centerId }) => {
+    await requirePlatformAdmin(ctx, token2);
     return await ctx.db.query("centerPayments").withIndex("by_center", (q2) => q2.eq("centerId", centerId)).order("desc").collect();
   }
 });
 var updateCoinPrice = mutation({
   args: { token: v.string(), coinPriceSom: v.number() },
-  handler: async (ctx, { token, coinPriceSom }) => {
-    const session = await requireSuperAdmin(ctx, token);
+  handler: async (ctx, { token: token2, coinPriceSom }) => {
+    const session = await requireSuperAdmin(ctx, token2);
     const teacher = await ctx.db.get(session.userId);
     await ctx.db.patch(teacher.centerId, { coinPriceSom });
     return { ok: true };
@@ -3028,8 +3028,8 @@ __export(coinEntries_exports, {
 });
 var list3 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    return await collectScopedHistory(ctx, token, "coinEntries");
+  handler: async (ctx, { token: token2 }) => {
+    return await collectScopedHistory(ctx, token2, "coinEntries");
   }
 });
 
@@ -3175,23 +3175,23 @@ async function getGameOrThrow(ctx, gameId) {
   if (!game) throw new ConvexError("O'yin topilmadi");
   return game;
 }
-async function requireHost(ctx, token, gameId) {
+async function requireHost(ctx, token2, gameId) {
   const game = await getGameOrThrow(ctx, gameId);
-  await requireGroupOwner(ctx, token, game.groupId);
+  await requireGroupOwner(ctx, token2, game.groupId);
   return game;
 }
-async function requireGameStudent(ctx, token, game) {
-  const scope = await getScope(ctx, token);
+async function requireGameStudent(ctx, token2, game) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "student") throw new ConvexError("Faqat o'quvchi o'ynay oladi");
   const student = await ctx.db.get(scope.session.userId);
   if (!student || student.groupId !== game.groupId) throw new ConvexError("Bu o'yin sizning guruhingiz uchun emas");
   return student;
 }
-async function resolveViewer(ctx, token, game) {
-  const scope = await getScope(ctx, token);
+async function resolveViewer(ctx, token2, game) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin) throw new ConvexError("Bu o'yinga ruxsatingiz yo'q");
   if (scope.session.role === "teacher") {
-    await requireGroupOwner(ctx, token, game.groupId);
+    await requireGroupOwner(ctx, token2, game.groupId);
     return { role: "host" };
   }
   const student = await ctx.db.get(scope.session.userId);
@@ -3221,9 +3221,9 @@ var create2 = mutation({
     teamCount: v.number(),
     durationSec: v.number()
   },
-  handler: async (ctx, { token, groupId, testId, mode, teamCount, durationSec }) => {
-    const session = await requireGroupOwner(ctx, token, groupId);
-    const { test } = await requireTestOwner(ctx, token, testId);
+  handler: async (ctx, { token: token2, groupId, testId, mode, teamCount, durationSec }) => {
+    const session = await requireGroupOwner(ctx, token2, groupId);
+    const { test } = await requireTestOwner(ctx, token2, testId);
     if (!GAME_RULES.DURATIONS.includes(durationSec)) throw new ConvexError("Savol vaqti noto'g'ri");
     if (mode === "team" && !GAME_RULES.TEAM_COUNTS.includes(teamCount)) throw new ConvexError("Jamoalar soni noto'g'ri");
     const questions = (await ctx.db.query("testQuestions").withIndex("by_test", (q2) => q2.eq("testId", testId)).collect()).sort((a, b) => a.order - b.order);
@@ -3250,8 +3250,8 @@ var create2 = mutation({
 });
 var start = mutation({
   args: { token: v.string(), gameId: v.id("games") },
-  handler: async (ctx, { token, gameId }) => {
-    const game = await requireHost(ctx, token, gameId);
+  handler: async (ctx, { token: token2, gameId }) => {
+    const game = await requireHost(ctx, token2, gameId);
     if (game.status !== "lobby") throw new ConvexError("O'yin allaqachon boshlangan");
     const players = await getPlayers(ctx, gameId);
     if (players.length === 0) throw new ConvexError("Hali hech kim qo'shilmagan");
@@ -3260,15 +3260,15 @@ var start = mutation({
 });
 var reveal = mutation({
   args: { token: v.string(), gameId: v.id("games") },
-  handler: async (ctx, { token, gameId }) => {
-    const game = await requireHost(ctx, token, gameId);
+  handler: async (ctx, { token: token2, gameId }) => {
+    const game = await requireHost(ctx, token2, gameId);
     if (game.status === "question") await ctx.db.patch(gameId, { status: "reveal" });
   }
 });
 var next = mutation({
   args: { token: v.string(), gameId: v.id("games") },
-  handler: async (ctx, { token, gameId }) => {
-    const game = await requireHost(ctx, token, gameId);
+  handler: async (ctx, { token: token2, gameId }) => {
+    const game = await requireHost(ctx, token2, gameId);
     if (game.status !== "reveal") throw new ConvexError("Avval javobni ko'rsating");
     const nextIndex = game.currentIndex + 1;
     if (nextIndex >= game.questionIds.length) {
@@ -3280,8 +3280,8 @@ var next = mutation({
 });
 var finish = mutation({
   args: { token: v.string(), gameId: v.id("games") },
-  handler: async (ctx, { token, gameId }) => {
-    const game = await requireHost(ctx, token, gameId);
+  handler: async (ctx, { token: token2, gameId }) => {
+    const game = await requireHost(ctx, token2, gameId);
     if (game.status !== "finished") await ctx.db.patch(gameId, { status: "finished", endedAt: Date.now() });
   }
 });
@@ -3296,9 +3296,9 @@ var autoReveal = internalMutation({
 });
 var join = mutation({
   args: { token: v.string(), gameId: v.id("games"), hero: v.string() },
-  handler: async (ctx, { token, gameId, hero }) => {
+  handler: async (ctx, { token: token2, gameId, hero }) => {
     const game = await getGameOrThrow(ctx, gameId);
-    const student = await requireGameStudent(ctx, token, game);
+    const student = await requireGameStudent(ctx, token2, game);
     if (game.status === "finished") throw new ConvexError("O'yin tugagan");
     const isPhoto = hero === PHOTO_HERO_ID;
     if (isPhoto && !student.avatar) throw new ConvexError("Avval profilingizga rasm yuklang");
@@ -3337,9 +3337,9 @@ var answer = mutation({
     selectedIndex: v.number(),
     boost: v.optional(v.union(v.literal("double"), v.literal("shield")))
   },
-  handler: async (ctx, { token, gameId, questionIndex, selectedIndex, boost }) => {
+  handler: async (ctx, { token: token2, gameId, questionIndex, selectedIndex, boost }) => {
     const game = await getGameOrThrow(ctx, gameId);
-    const student = await requireGameStudent(ctx, token, game);
+    const student = await requireGameStudent(ctx, token2, game);
     if (game.status !== "question" || game.currentIndex !== questionIndex) throw new ConvexError("Bu savol yopilgan");
     const elapsedMs = Date.now() - game.questionStartedAt;
     if (elapsedMs < -500) throw new ConvexError("Savol hali boshlanmadi");
@@ -3386,17 +3386,17 @@ var answer = mutation({
     if (answers.length + 1 >= players.length) await ctx.db.patch(gameId, { status: "reveal" });
   }
 });
-async function requirePlayer(ctx, token, game) {
-  const student = await requireGameStudent(ctx, token, game);
+async function requirePlayer(ctx, token2, game) {
+  const student = await requireGameStudent(ctx, token2, game);
   const player = await ctx.db.query("gamePlayers").withIndex("by_game_student", (q2) => q2.eq("gameId", game._id).eq("studentId", student._id)).unique();
   if (!player) throw new ConvexError("Avval o'yinga qo'shiling");
   return player;
 }
 var fiftyFifty = mutation({
   args: { token: v.string(), gameId: v.id("games"), questionIndex: v.number() },
-  handler: async (ctx, { token, gameId, questionIndex }) => {
+  handler: async (ctx, { token: token2, gameId, questionIndex }) => {
     const game = await getGameOrThrow(ctx, gameId);
-    const player = await requirePlayer(ctx, token, game);
+    const player = await requirePlayer(ctx, token2, game);
     if (game.status !== "question" || game.currentIndex !== questionIndex) throw new ConvexError("Bu savol yopilgan");
     if (player.fiftyAt !== void 0) throw new ConvexError("50/50 allaqachon ishlatilgan");
     const answers = await getAnswersFor(ctx, gameId, questionIndex);
@@ -3416,11 +3416,11 @@ var fiftyFifty = mutation({
 var REACTION_COOLDOWN_MS = 700;
 var react = mutation({
   args: { token: v.string(), gameId: v.id("games"), emoji: v.string() },
-  handler: async (ctx, { token, gameId, emoji }) => {
+  handler: async (ctx, { token: token2, gameId, emoji }) => {
     if (!GAME_REACTIONS.includes(emoji)) return;
     const game = await getGameOrThrow(ctx, gameId);
     if (game.status === "finished" && game.endedAt && Date.now() - game.endedAt > 10 * 60 * 1e3) return;
-    const player = await requirePlayer(ctx, token, game);
+    const player = await requirePlayer(ctx, token2, game);
     const now = Date.now();
     const recent = await ctx.db.query("gameReactions").withIndex("by_game", (q2) => q2.eq("gameId", gameId).gt("createdAt", now - REACTION_COOLDOWN_MS)).collect();
     if (recent.some((r) => r.playerId === player._id)) return;
@@ -3429,9 +3429,9 @@ var react = mutation({
 });
 var getState = query({
   args: { token: v.string(), gameId: v.id("games") },
-  handler: async (ctx, { token, gameId }) => {
+  handler: async (ctx, { token: token2, gameId }) => {
     const game = await getGameOrThrow(ctx, gameId);
-    const viewer = await resolveViewer(ctx, token, game);
+    const viewer = await resolveViewer(ctx, token2, game);
     const group = await ctx.db.get(game.groupId);
     const players = await getPlayers(ctx, gameId);
     const students = await Promise.all(players.map((p) => ctx.db.get(p.studentId)));
@@ -3556,8 +3556,8 @@ var serverTime = mutation({
 });
 var activeForMe = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin || scope.session.role !== "student") return null;
     const student = await ctx.db.get(scope.session.userId);
     if (!student) return null;
@@ -3568,8 +3568,8 @@ var activeForMe = query({
 });
 var listForTeacher = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const groupIdSet = await getScopedGroupIdSet(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const groupIdSet = await getScopedGroupIdSet(ctx, token2);
     const result = [];
     for (const groupId of groupIdSet) {
       const group = await ctx.db.get(groupId);
@@ -3647,15 +3647,15 @@ async function getAvailable(ctx, studentId) {
   const reserved = orders.filter((o) => o.status === "pending").reduce((sum, o) => sum + o.giftPrice, 0);
   return { balance, reserved, available: balance - reserved, orders };
 }
-async function requireStudentSession(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requireStudentSession(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "student") throw new ConvexError("Bu amal faqat o'quvchi uchun");
   const student = await ctx.db.get(scope.session.userId);
   if (!student || student.status !== "active") throw new ConvexError("O'quvchi topilmadi");
   return { scope, student };
 }
-async function requireOrderHandler(ctx, token, orderId) {
-  const scope = await getScope(ctx, token);
+async function requireOrderHandler(ctx, token2, orderId) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "teacher") throw new ConvexError("O'qituvchi huquqi talab qilinadi");
   const order = await ctx.db.get(orderId);
   if (!order) throw new ConvexError("Buyurtma topilmadi");
@@ -3697,8 +3697,8 @@ async function enrich(ctx, orders, { withBalance }) {
 }
 var list4 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin) return [];
     if (scope.session.role === "student") {
       return await enrich(ctx, await getStudentOrders(ctx, scope.session.userId), { withBalance: false });
@@ -3716,16 +3716,16 @@ var list4 = query({
 });
 var myPinStatus = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { student } = await requireStudentSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { student } = await requireStudentSession(ctx, token2);
     const lockedUntil = student.pinLockedUntil && student.pinLockedUntil > Date.now() ? student.pinLockedUntil : null;
     return { hasPin: Boolean(student.purchasePinHash), lockedUntil };
   }
 });
 var getPinContext = internalQuery({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { student } = await requireStudentSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { student } = await requireStudentSession(ctx, token2);
     return {
       studentId: student._id,
       pinHash: student.purchasePinHash ?? null,
@@ -3754,8 +3754,8 @@ var savePinHash = internalMutation({
 });
 var createOrder = internalMutation({
   args: { token: v.string(), giftId: v.id("gifts") },
-  handler: async (ctx, { token, giftId }) => {
-    const { scope, student } = await requireStudentSession(ctx, token);
+  handler: async (ctx, { token: token2, giftId }) => {
+    const { scope, student } = await requireStudentSession(ctx, token2);
     await ctx.db.patch(student._id, { pinFailedAttempts: 0 });
     if (!scope.centerId) throw new ConvexError("Guruhingiz markazga biriktirilmagan");
     const gift = await ctx.db.get(giftId);
@@ -3792,8 +3792,8 @@ var createOrder = internalMutation({
 });
 var cancel = mutation({
   args: { token: v.string(), orderId: v.id("giftOrders") },
-  handler: async (ctx, { token, orderId }) => {
-    const { scope, student } = await requireStudentSession(ctx, token);
+  handler: async (ctx, { token: token2, orderId }) => {
+    const { scope, student } = await requireStudentSession(ctx, token2);
     const order = await ctx.db.get(orderId);
     if (!order || order.studentId !== student._id) throw new ConvexError("Buyurtma topilmadi");
     if (order.status !== "pending") throw new ConvexError("Bu buyurtmani endi bekor qilib bo'lmaydi");
@@ -3809,8 +3809,8 @@ var cancel = mutation({
 });
 var markOrdered = mutation({
   args: { token: v.string(), orderId: v.id("giftOrders") },
-  handler: async (ctx, { token, orderId }) => {
-    const { scope, order } = await requireOrderHandler(ctx, token, orderId);
+  handler: async (ctx, { token: token2, orderId }) => {
+    const { scope, order } = await requireOrderHandler(ctx, token2, orderId);
     if (order.status !== "pending") throw new ConvexError("Buyurtma allaqachon ko'rib chiqilgan");
     const { balance, reserved } = await getAvailable(ctx, order.studentId);
     if (balance - (reserved - order.giftPrice) < order.giftPrice) {
@@ -3836,8 +3836,8 @@ var markOrdered = mutation({
 });
 var markDelivered = mutation({
   args: { token: v.string(), orderId: v.id("giftOrders") },
-  handler: async (ctx, { token, orderId }) => {
-    const { scope, order } = await requireOrderHandler(ctx, token, orderId);
+  handler: async (ctx, { token: token2, orderId }) => {
+    const { scope, order } = await requireOrderHandler(ctx, token2, orderId);
     if (order.status !== "ordered") throw new ConvexError('Avval "Buyurtma berdim" ni tasdiqlang');
     await ctx.db.patch(orderId, { status: "delivered", deliveredAt: Date.now(), handledBy: scope.session.userId });
     await notify(ctx, [order.studentId], {
@@ -3850,8 +3850,8 @@ var markDelivered = mutation({
 });
 var reject = mutation({
   args: { token: v.string(), orderId: v.id("giftOrders"), reason: v.optional(v.string()) },
-  handler: async (ctx, { token, orderId, reason }) => {
-    const { scope, order } = await requireOrderHandler(ctx, token, orderId);
+  handler: async (ctx, { token: token2, orderId, reason }) => {
+    const { scope, order } = await requireOrderHandler(ctx, token2, orderId);
     if (order.status !== "pending") throw new ConvexError("Faqat kutilayotgan buyurtmani rad etish mumkin");
     const cleanReason = reason?.trim().slice(0, 300) || void 0;
     await ctx.db.patch(orderId, {
@@ -3870,8 +3870,8 @@ var reject = mutation({
 });
 var resetStudentPin = mutation({
   args: { token: v.string(), studentId: v.id("students") },
-  handler: async (ctx, { token, studentId }) => {
-    await requireStudentOwner(ctx, token, studentId);
+  handler: async (ctx, { token: token2, studentId }) => {
+    await requireStudentOwner(ctx, token2, studentId);
     await ctx.db.patch(studentId, { purchasePinHash: void 0, pinFailedAttempts: 0, pinLockedUntil: void 0 });
     await notify(ctx, [studentId], {
       type: "pin_reset",
@@ -3911,16 +3911,16 @@ async function checkPin(ctx, pinContext, pin) {
 }
 var placeOrder = action({
   args: { token: v.string(), giftId: v.id("gifts"), pin: v.string() },
-  handler: async (ctx, { token, giftId, pin }) => {
-    const pinContext = await ctx.runQuery(internal.giftOrders.getPinContext, { token });
+  handler: async (ctx, { token: token2, giftId, pin }) => {
+    const pinContext = await ctx.runQuery(internal.giftOrders.getPinContext, { token: token2 });
     await checkPin(ctx, pinContext, pin);
-    return await ctx.runMutation(internal.giftOrders.createOrder, { token, giftId });
+    return await ctx.runMutation(internal.giftOrders.createOrder, { token: token2, giftId });
   }
 });
 var setPin = action({
   args: { token: v.string(), pin: v.string(), currentPin: v.optional(v.string()) },
-  handler: async (ctx, { token, pin, currentPin }) => {
-    const pinContext = await ctx.runQuery(internal.giftOrders.getPinContext, { token });
+  handler: async (ctx, { token: token2, pin, currentPin }) => {
+    const pinContext = await ctx.runQuery(internal.giftOrders.getPinContext, { token: token2 });
     if (pinContext.pinHash) await checkPin(ctx, pinContext, currentPin ?? "");
     if (!PIN_RE.test(pin)) throw new ConvexError("PIN 4\u20136 ta raqamdan iborat bo'lishi kerak");
     if (isWeakPin(pin)) throw new ConvexError("Juda oddiy PIN (masalan 1111 yoki 1234). Boshqasini tanlang");
@@ -3938,15 +3938,15 @@ __export(gifts_exports, {
   seedDefaults: () => seedDefaults,
   update: () => update
 });
-async function requireCenterTeacher(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requireCenterTeacher(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "teacher") {
     throw new ConvexError("O'qituvchi huquqi talab qilinadi");
   }
   return scope;
 }
-async function requireCenterAccess(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requireCenterAccess(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin) throw new ConvexError("Bu bo'limga ruxsatingiz yo'q");
   return scope;
 }
@@ -3957,8 +3957,8 @@ async function requireCenterGift(ctx, scope, id) {
 }
 var list5 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await requireCenterAccess(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await requireCenterAccess(ctx, token2);
     return await ctx.db.query("gifts").withIndex("by_center", (q2) => q2.eq("centerId", scope.centerId)).collect();
   }
 });
@@ -3971,8 +3971,8 @@ var create3 = mutation({
     image: v.optional(v.string()),
     category: v.optional(v.string())
   },
-  handler: async (ctx, { token, name, icon, price, image, category }) => {
-    const scope = await requireCenterTeacher(ctx, token);
+  handler: async (ctx, { token: token2, name, icon, price, image, category }) => {
+    const scope = await requireCenterTeacher(ctx, token2);
     return await ctx.db.insert("gifts", { name, icon, price, image, category, centerId: scope.centerId });
   }
 });
@@ -3986,16 +3986,16 @@ var update = mutation({
     image: v.optional(v.string()),
     category: v.optional(v.string())
   },
-  handler: async (ctx, { token, id, name, icon, price, image, category }) => {
-    const scope = await requireCenterTeacher(ctx, token);
+  handler: async (ctx, { token: token2, id, name, icon, price, image, category }) => {
+    const scope = await requireCenterTeacher(ctx, token2);
     await requireCenterGift(ctx, scope, id);
     await ctx.db.patch(id, { name, icon, price, image, category });
   }
 });
 var remove = mutation({
   args: { token: v.string(), id: v.id("gifts") },
-  handler: async (ctx, { token, id }) => {
-    const scope = await requireCenterTeacher(ctx, token);
+  handler: async (ctx, { token: token2, id }) => {
+    const scope = await requireCenterTeacher(ctx, token2);
     await requireCenterGift(ctx, scope, id);
     await ctx.db.delete(id);
   }
@@ -4286,8 +4286,8 @@ __export(groups_exports, {
 });
 var list6 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    return await getScopedGroups(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    return await getScopedGroups(ctx, token2);
   }
 });
 var groupFields = {
@@ -4306,8 +4306,8 @@ function cleanFields({ name, startTime, endTime, ...rest }) {
 }
 var create4 = mutation({
   args: { token: v.string(), name: v.string(), ...groupFields },
-  handler: async (ctx, { token, ...fields }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2, ...fields }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin || scope.session.role !== "teacher") throw new ConvexError("O'qituvchi huquqi talab qilinadi");
     return await ctx.db.insert("groups", {
       ...cleanFields(fields),
@@ -4318,22 +4318,22 @@ var create4 = mutation({
 });
 var update2 = mutation({
   args: { token: v.string(), id: v.id("groups"), name: v.string(), ...groupFields },
-  handler: async (ctx, { token, id, ...fields }) => {
-    await requireGroupOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, id, ...fields }) => {
+    await requireGroupOwner(ctx, token2, id);
     await ctx.db.patch(id, cleanFields(fields));
   }
 });
 var remove2 = mutation({
   args: { token: v.string(), id: v.id("groups") },
-  handler: async (ctx, { token, id }) => {
-    await requireGroupOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, id }) => {
+    await requireGroupOwner(ctx, token2, id);
     await ctx.db.delete(id);
   }
 });
 var requireGroupOwnerToken = internalQuery({
   args: { token: v.string(), groupId: v.id("groups") },
-  handler: async (ctx, { token, groupId }) => {
-    await requireGroupOwner(ctx, token, groupId);
+  handler: async (ctx, { token: token2, groupId }) => {
+    await requireGroupOwner(ctx, token2, groupId);
   }
 });
 
@@ -4362,17 +4362,17 @@ var CATEGORY = "uy_vazifasi";
 var CATEGORY_MAX = COIN_CATEGORIES.uy_vazifasi.max;
 var LIST_LIMIT = 30;
 var ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
-async function requireStudent(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requireStudent(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "student") throw new ConvexError("Faqat o'quvchi uchun");
   const student = await ctx.db.get(scope.session.userId);
   if (!student || student.status !== STUDENT_STATUS.ACTIVE) throw new ConvexError("O'quvchi topilmadi");
   return student;
 }
-async function requireHomeworkOwner(ctx, token, homeworkId) {
+async function requireHomeworkOwner(ctx, token2, homeworkId) {
   const homework = await ctx.db.get(homeworkId);
   if (!homework) throw new ConvexError("Uy vazifasi topilmadi");
-  await requireGroupOwner(ctx, token, homework.groupId);
+  await requireGroupOwner(ctx, token2, homework.groupId);
   return homework;
 }
 function coinsFor(score, maxCoins) {
@@ -4455,8 +4455,8 @@ function submissionView(s) {
 }
 var forGroup = query({
   args: { token: v.string(), groupId: v.id("groups") },
-  handler: async (ctx, { token, groupId }) => {
-    await requireGroupOwner(ctx, token, groupId);
+  handler: async (ctx, { token: token2, groupId }) => {
+    await requireGroupOwner(ctx, token2, groupId);
     const list13 = await ctx.db.query("homeworks").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).order("desc").take(LIST_LIMIT);
     return await Promise.all(
       list13.map(async (h) => {
@@ -4478,8 +4478,8 @@ var forGroup = query({
 });
 var submissions = query({
   args: { token: v.string(), homeworkId: v.id("homeworks") },
-  handler: async (ctx, { token, homeworkId }) => {
-    await requireHomeworkOwner(ctx, token, homeworkId);
+  handler: async (ctx, { token: token2, homeworkId }) => {
+    await requireHomeworkOwner(ctx, token2, homeworkId);
     const subs = await ctx.db.query("homeworkSubmissions").withIndex("by_homework", (q2) => q2.eq("homeworkId", homeworkId)).collect();
     return await Promise.all(
       subs.map(async (s) => ({
@@ -4506,8 +4506,8 @@ var create5 = mutation({
     maxCoins: v.number(),
     dueAt: v.number()
   },
-  handler: async (ctx, { token, groupId, lessonId, title, task, criteria, mode = "files", language, exercises = [], maxCoins, dueAt }) => {
-    const session = await requireGroupOwner(ctx, token, groupId);
+  handler: async (ctx, { token: token2, groupId, lessonId, title, task, criteria, mode = "files", language, exercises = [], maxCoins, dueAt }) => {
+    const session = await requireGroupOwner(ctx, token2, groupId);
     const cleanTitle = title.trim();
     const cleanTask = task.trim();
     const cleanCriteria = criteria?.trim() || void 0;
@@ -4569,8 +4569,8 @@ var create5 = mutation({
 });
 var remove3 = mutation({
   args: { token: v.string(), homeworkId: v.id("homeworks") },
-  handler: async (ctx, { token, homeworkId }) => {
-    const homework = await requireHomeworkOwner(ctx, token, homeworkId);
+  handler: async (ctx, { token: token2, homeworkId }) => {
+    const homework = await requireHomeworkOwner(ctx, token2, homeworkId);
     const subs = await ctx.db.query("homeworkSubmissions").withIndex("by_homework", (q2) => q2.eq("homeworkId", homeworkId)).collect();
     for (const s of subs) await deleteSubmission(ctx, s, homework);
     await ctx.db.delete(homeworkId);
@@ -4578,10 +4578,10 @@ var remove3 = mutation({
 });
 var setCoins = mutation({
   args: { token: v.string(), submissionId: v.id("homeworkSubmissions"), coins: v.number(), feedback: v.optional(v.string()) },
-  handler: async (ctx, { token, submissionId, coins, feedback }) => {
+  handler: async (ctx, { token: token2, submissionId, coins, feedback }) => {
     const submission = await ctx.db.get(submissionId);
     if (!submission) throw new ConvexError("Topshiriq topilmadi");
-    const homework = await requireHomeworkOwner(ctx, token, submission.homeworkId);
+    const homework = await requireHomeworkOwner(ctx, token2, submission.homeworkId);
     if (submission.status === "draft") throw new ConvexError("O'quvchi hali yakunlamagan");
     if (!Number.isInteger(coins) || coins < 0 || coins > homework.maxCoins) {
       throw new ConvexError(`Coin 0 dan ${homework.maxCoins} gacha bo'lsin`);
@@ -4607,10 +4607,10 @@ var setCoins = mutation({
 });
 var recheck = mutation({
   args: { token: v.string(), submissionId: v.id("homeworkSubmissions") },
-  handler: async (ctx, { token, submissionId }) => {
+  handler: async (ctx, { token: token2, submissionId }) => {
     const submission = await ctx.db.get(submissionId);
     if (!submission) throw new ConvexError("Topshiriq topilmadi");
-    await requireHomeworkOwner(ctx, token, submission.homeworkId);
+    await requireHomeworkOwner(ctx, token2, submission.homeworkId);
     if (submission.status === "checking") throw new ConvexError("Hozir tekshirilmoqda");
     if (submission.status === "draft") throw new ConvexError("O'quvchi hali yakunlamagan");
     await ctx.db.patch(submissionId, { status: "checking", attempts: 0, error: void 0, teacherEdited: false });
@@ -4619,8 +4619,8 @@ var recheck = mutation({
 });
 var mine = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const student = await requireStudent(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const student = await requireStudent(ctx, token2);
     const lessons = await ctx.db.query("lessons").withIndex("by_group", (q2) => q2.eq("groupId", student.groupId)).collect();
     const homeworks = await ctx.db.query("homeworks").withIndex("by_group", (q2) => q2.eq("groupId", student.groupId)).order("desc").take(LIST_LIMIT);
     const byLesson = new Map(homeworks.map((h) => [h.lessonId, h]));
@@ -4638,8 +4638,8 @@ var mine = query({
 });
 var myOpenCount = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const student = await requireStudent(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const student = await requireStudent(ctx, token2);
     const open = await ctx.db.query("homeworks").withIndex("by_group", (q2) => q2.eq("groupId", student.groupId)).order("desc").take(10);
     let count = 0;
     for (const h of open) {
@@ -4652,8 +4652,8 @@ var myOpenCount = query({
 });
 var generateUploadUrl = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    await requireStudent(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    await requireStudent(ctx, token2);
     return await ctx.storage.generateUploadUrl();
   }
 });
@@ -4664,8 +4664,8 @@ var submit = mutation({
     text: v.optional(v.string()),
     files: v.array(v.object({ storageId: v.id("_storage"), name: v.string() }))
   },
-  handler: async (ctx, { token, homeworkId, text, files }) => {
-    const student = await requireStudent(ctx, token);
+  handler: async (ctx, { token: token2, homeworkId, text, files }) => {
+    const student = await requireStudent(ctx, token2);
     const fail2 = async (error) => {
       for (const f of files) await ctx.storage.delete(f.storageId).catch(() => {
       });
@@ -4754,8 +4754,8 @@ var saveAnswer = mutation({
     pasted: v.number(),
     activeMs: v.number()
   },
-  handler: async (ctx, { token, homeworkId, index, code: code2, done, typed, pasted, activeMs }) => {
-    const student = await requireStudent(ctx, token);
+  handler: async (ctx, { token: token2, homeworkId, index, code: code2, done, typed, pasted, activeMs }) => {
+    const student = await requireStudent(ctx, token2);
     const { homework, submission } = await openCodeHomework(ctx, student, homeworkId);
     const count = homework.exercises?.length ?? 0;
     if (!Number.isInteger(index) || index < 0 || index >= count) throw new ConvexError("Masala topilmadi");
@@ -4783,8 +4783,8 @@ var saveAnswer = mutation({
 });
 var finish2 = mutation({
   args: { token: v.string(), homeworkId: v.id("homeworks") },
-  handler: async (ctx, { token, homeworkId }) => {
-    const student = await requireStudent(ctx, token);
+  handler: async (ctx, { token: token2, homeworkId }) => {
+    const student = await requireStudent(ctx, token2);
     const { homework, submission } = await openCodeHomework(ctx, student, homeworkId);
     const count = homework.exercises?.length ?? 0;
     const answers = submission?.answers ?? [];
@@ -6264,14 +6264,14 @@ async function pickQuestions(ctx, questionIds, studentId) {
 function isOpen(quiz) {
   return quiz.status === "active" && Date.now() - quiz.createdAt < LESSON_QUIZ.MAX_AGE_MS;
 }
-async function requireQuizHost(ctx, token, quizId) {
+async function requireQuizHost(ctx, token2, quizId) {
   const quiz = await ctx.db.get(quizId);
   if (!quiz) throw new ConvexError("Savol-javob topilmadi");
-  const session = await requireGroupOwner(ctx, token, quiz.groupId);
+  const session = await requireGroupOwner(ctx, token2, quiz.groupId);
   return { quiz, session };
 }
-async function requireQuizStudent(ctx, token, quiz) {
-  const scope = await getScope(ctx, token);
+async function requireQuizStudent(ctx, token2, quiz) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "student") throw new ConvexError("Faqat o'quvchi qatnasha oladi");
   const student = await ctx.db.get(scope.session.userId);
   if (!student || student.groupId !== quiz.groupId) throw new ConvexError("Bu savol-javob sizning guruhingiz uchun emas");
@@ -6309,15 +6309,15 @@ var create6 = mutation({
     testIds: v.array(v.id("tests")),
     secondsPerQuestion: v.optional(v.number())
   },
-  handler: async (ctx, { token, groupId, testIds, secondsPerQuestion }) => {
-    const session = await requireGroupOwner(ctx, token, groupId);
+  handler: async (ctx, { token: token2, groupId, testIds, secondsPerQuestion }) => {
+    const session = await requireGroupOwner(ctx, token2, groupId);
     if (testIds.length === 0) throw new ConvexError("Kamida bitta mavzu tanlang");
     const seconds = secondsPerQuestion ?? LESSON_QUIZ.SECONDS_PER_QUESTION;
     if (!LESSON_QUIZ.SECONDS_OPTIONS.includes(seconds)) throw new ConvexError("Savol vaqti noto'g'ri");
     const titles = [];
     const questionIds = [];
     for (const testId of new Set(testIds)) {
-      const { test } = await requireTestOwner(ctx, token, testId);
+      const { test } = await requireTestOwner(ctx, token2, testId);
       titles.push(test.title);
       const questions = await ctx.db.query("testQuestions").withIndex("by_test", (q2) => q2.eq("testId", testId)).collect();
       questionIds.push(...questions.map((q2) => q2._id));
@@ -6353,8 +6353,8 @@ var create6 = mutation({
 });
 var close = mutation({
   args: { token: v.string(), quizId: v.id("lessonQuizzes"), lessonId: v.optional(v.id("lessons")) },
-  handler: async (ctx, { token, quizId, lessonId }) => {
-    const { quiz } = await requireQuizHost(ctx, token, quizId);
+  handler: async (ctx, { token: token2, quizId, lessonId }) => {
+    const { quiz } = await requireQuizHost(ctx, token2, quizId);
     await ctx.db.patch(quiz._id, {
       status: "closed",
       closedAt: quiz.closedAt ?? Date.now(),
@@ -6364,8 +6364,8 @@ var close = mutation({
 });
 var getForTeacher = query({
   args: { token: v.string(), quizId: v.id("lessonQuizzes") },
-  handler: async (ctx, { token, quizId }) => {
-    const { quiz } = await requireQuizHost(ctx, token, quizId);
+  handler: async (ctx, { token: token2, quizId }) => {
+    const { quiz } = await requireQuizHost(ctx, token2, quizId);
     const attempts = await ctx.db.query("lessonQuizAttempts").withIndex("by_quiz", (q2) => q2.eq("quizId", quizId)).collect();
     return {
       id: quiz._id,
@@ -6386,8 +6386,8 @@ var getForTeacher = query({
 });
 var activeForMe2 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin || scope.session.role !== "student") return null;
     const student = await ctx.db.get(scope.session.userId);
     if (!student) return null;
@@ -6406,10 +6406,10 @@ var activeForMe2 = query({
 });
 var getMine = query({
   args: { token: v.string(), quizId: v.id("lessonQuizzes") },
-  handler: async (ctx, { token, quizId }) => {
+  handler: async (ctx, { token: token2, quizId }) => {
     const quiz = await ctx.db.get(quizId);
     if (!quiz) return null;
-    const student = await requireQuizStudent(ctx, token, quiz);
+    const student = await requireQuizStudent(ctx, token2, quiz);
     const attempt = await findAttempt(ctx, quizId, student._id);
     const base = {
       quizId,
@@ -6449,10 +6449,10 @@ var getMine = query({
 });
 var start2 = mutation({
   args: { token: v.string(), quizId: v.id("lessonQuizzes") },
-  handler: async (ctx, { token, quizId }) => {
+  handler: async (ctx, { token: token2, quizId }) => {
     const quiz = await ctx.db.get(quizId);
     if (!quiz) throw new ConvexError("Savol-javob topilmadi");
-    const student = await requireQuizStudent(ctx, token, quiz);
+    const student = await requireQuizStudent(ctx, token2, quiz);
     const existing = await findAttempt(ctx, quizId, student._id);
     if (existing) return existing._id;
     if (!isOpen(quiz)) throw new ConvexError("Savol-javob yakunlangan");
@@ -6479,11 +6479,11 @@ var answer2 = mutation({
     index: v.number(),
     selectedIndex: v.number()
   },
-  handler: async (ctx, { token, attemptId, index, selectedIndex }) => {
+  handler: async (ctx, { token: token2, attemptId, index, selectedIndex }) => {
     const attempt = await ctx.db.get(attemptId);
     if (!attempt) throw new ConvexError("Urinish topilmadi");
     const quiz = await ctx.db.get(attempt.quizId);
-    const student = await requireQuizStudent(ctx, token, quiz);
+    const student = await requireQuizStudent(ctx, token2, quiz);
     if (attempt.studentId !== student._id) throw new ConvexError("Bu sizning urinishingiz emas");
     if (attempt.status !== "active" || attempt.index !== index) return { stale: true };
     if (!isOpen(quiz)) throw new ConvexError("Savol-javob yakunlangan");
@@ -6573,8 +6573,8 @@ function countLessonDays(monthKey, schedule, fromDay = 1, toDay = lastDayOfMonth
   }
   return count;
 }
-function computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups = [], now = /* @__PURE__ */ new Date() }) {
-  const groupById = new Map(groups.map((g) => [g.id, g]));
+function computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups: groups2 = [], now = /* @__PURE__ */ new Date() }) {
+  const groupById = new Map(groups2.map((g) => [g.id, g]));
   const lessonsByGroup = /* @__PURE__ */ new Map();
   lessons.forEach((l) => {
     if (!lessonsByGroup.has(l.groupId)) lessonsByGroup.set(l.groupId, []);
@@ -6673,31 +6673,43 @@ __export(pdpSync_exports, {
   autoStartHandled: () => autoStartHandled,
   autoStartLessons: () => autoStartLessons,
   autoStartRecord: () => autoStartRecord,
+  autoStartUnrecord: () => autoStartUnrecord,
   forLesson: () => forLesson,
+  getSettings: () => getSettings,
   link: () => link,
   loadLesson: () => loadLesson,
   queuePdpSync: () => queuePdpSync,
   record: () => record,
+  setSettings: () => setSettings,
   syncLesson: () => syncLesson
 });
+
+// convex/lib/pdp.js
 var API = "https://adminapi.pdp.uz/api/";
 var ABSENT_REASON = "sababsiz";
-var MAX_ATTEMPTS = 3;
 var PdpError = class extends Error {
 };
-function tokenExpiry(token) {
+function tokenExpiry(token2) {
   try {
-    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const payload = JSON.parse(atob(token2.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
     return payload.exp * 1e3;
   } catch {
     return 0;
   }
 }
-async function pdp(token, method, path, body) {
+function isMine(token2, group) {
+  try {
+    const sub = JSON.parse(atob(token2.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub ?? "";
+    return Boolean(group.mentorId) && sub.includes(group.mentorId);
+  } catch {
+    return false;
+  }
+}
+async function pdp(token2, method, path, body) {
   const res = await fetch(API + path, {
     method,
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${token2}`,
       "Content-Type": "application/json",
       "Accept-Language": "uz"
     },
@@ -6716,6 +6728,61 @@ async function pdp(token, method, path, body) {
   }
   return json2?.data;
 }
+var lessonsOf = (dashboard2) => (dashboard2?.lessons?.options ?? []).map((l) => ({ ...l, name: String(l.name ?? "").trim() })).sort((a, b) => a.orderIndex - b.orderIndex);
+var TASHKENT_MS = 5 * 36e5;
+var WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+var minuteOfDay = (ms) => Math.floor(((ms + TASHKENT_MS) % 864e5 + 864e5) % 864e5 / 6e4);
+var isPresent = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
+var hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+var esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function tg(method, body) {
+  const bot = process.env.TELEGRAM_BOT_TOKEN;
+  if (!bot) return null;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${bot}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const json2 = await res.json();
+    if (!json2.ok) console.error("telegram", method, json2.description);
+    return json2.ok ? json2.result : null;
+  } catch (e) {
+    console.error("telegram", method, e);
+    return null;
+  }
+}
+var keyboard = (rows) => ({
+  inline_keyboard: rows.filter((r) => r?.length).map((r) => r.map(([text, data]) => ({ text, callback_data: data })))
+});
+async function telegram(html2, buttons) {
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!chat) return null;
+  return tg("sendMessage", {
+    chat_id: chat,
+    text: html2,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    ...buttons ? { reply_markup: keyboard(buttons) } : {}
+  });
+}
+var gid = (id) => id.slice(0, 8);
+var DEFAULT_AUTO_GROUPS = ["P-1", "F-6", "F-12", "F-15", "F-16"];
+var baseName = (name) => name.replace(/\s*\(.*\)$/, "");
+function lessonLabel(lessons, lesson) {
+  if (!lesson) return "\u2014";
+  const n = lessons.findIndex((l) => l.id === lesson.id) + 1;
+  return `${esc(lesson.name)} <i>(${n}/${lessons.length})</i>`;
+}
+function card({ icon, title, group, time, rows = [], footer }) {
+  const lines = [`${icon} <b>${title}</b>`, "", `\u{1F465} Guruh: <b>${esc(group)}</b>`, `\u{1F552} Vaqt: ${time}`];
+  for (const [k, val] of rows) lines.push(`${k}: ${val}`);
+  if (footer) lines.push("", footer);
+  return lines.join("\n");
+}
+
+// convex/pdpSync.js
+var MAX_ATTEMPTS = 3;
 async function queuePdpSync(ctx, { lessonId, groupId }) {
   const group = await ctx.db.get(groupId);
   if (!group?.pdpGroupId) return false;
@@ -6725,8 +6792,8 @@ async function queuePdpSync(ctx, { lessonId, groupId }) {
 }
 var forLesson = query({
   args: { token: v.string(), lessonId: v.id("lessons") },
-  handler: async (ctx, { token, lessonId }) => {
-    await requireLessonOwner(ctx, token, lessonId);
+  handler: async (ctx, { token: token2, lessonId }) => {
+    await requireLessonOwner(ctx, token2, lessonId);
     const row = await ctx.db.query("pdpSyncs").withIndex("by_lesson", (q2) => q2.eq("lessonId", lessonId)).unique();
     return row ? { status: row.status, message: row.message ?? null } : null;
   }
@@ -6772,7 +6839,6 @@ var record = internalMutation({
     });
   }
 });
-var lessonsOf = (dashboard) => [...dashboard?.lessons?.options ?? []].sort((a, b) => a.orderIndex - b.orderIndex);
 var syncLesson = internalAction({
   args: { lessonId: v.id("lessons") },
   handler: async (ctx, { lessonId }) => {
@@ -6796,11 +6862,11 @@ var syncLesson = internalAction({
   }
 });
 async function mirror({ date, pdpGroupId, attendance }) {
-  const token = process.env.PDP_TOKEN;
-  if (!token) throw new PdpError("PDP_TOKEN o'rnatilmagan");
-  if (tokenExpiry(token) < Date.now()) throw new PdpError("PDP tokeni eskirgan \u2014 qayta kirish kerak");
+  const token2 = process.env.PDP_TOKEN;
+  if (!token2) throw new PdpError("PDP_TOKEN o'rnatilmagan");
+  if (tokenExpiry(token2) < Date.now()) throw new PdpError("PDP tokeni eskirgan \u2014 qayta kirish kerak");
   const day = getDayKey(date);
-  let dash = await pdp(token, "GET", `education/v1/time-table/dashboard?groupId=${pdpGroupId}`);
+  let dash = await pdp(token2, "GET", `education/v1/time-table/dashboard?groupId=${pdpGroupId}`);
   const timeTableId = dash?.timeTable?.value;
   if (!timeTableId) throw new PdpError("PDP: guruhning joriy jadvali topilmadi");
   let lessons = lessonsOf(dash);
@@ -6810,12 +6876,12 @@ async function mirror({ date, pdpGroupId, attendance }) {
     if (doneToday) return { status: "skipped", message: `PDP'da ${doneToday.name} bugun allaqachon o'tkazilgan` };
     const next2 = lessons.find((l) => l.status === "NOT_LEARNED");
     if (!next2) throw new PdpError("PDP: bu jadvalda o'tilmagan dars qolmagan");
-    dash = await pdp(token, "POST", "education/v1/lesson/play", {
+    dash = await pdp(token2, "POST", "education/v1/lesson/play", {
       contentId: next2.lessonContentId,
       date: Date.parse(`${day}T00:00:00Z`),
       timeTableId
     });
-    if (!dash?.students) dash = await pdp(token, "GET", `education/v1/time-table/dashboard?groupId=${pdpGroupId}`);
+    if (!dash?.students) dash = await pdp(token2, "GET", `education/v1/time-table/dashboard?groupId=${pdpGroupId}`);
     lessons = lessonsOf(dash);
     current = lessons.find((l) => l.status === "STARTED");
     if (!current?.id) throw new PdpError("PDP: dars boshlandi, lekin topilmadi");
@@ -6836,7 +6902,7 @@ async function mirror({ date, pdpGroupId, attendance }) {
     let status = cell.status;
     const isPresent2 = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
     for (let i = 0; i < 2 && isPresent2(status) !== wantPresent; i++) {
-      const res = await pdp(token, "PUT", `education/v1/student-attendance/${cell.id}`);
+      const res = await pdp(token2, "PUT", `education/v1/student-attendance/${cell.id}`);
       status = res?.status ?? (wantPresent ? "PARTICIPATED" : "ABSENT");
     }
     if (isPresent2(status) !== wantPresent) throw new PdpError(`PDP: ${row.name} davomati o'zgarmadi (${status})`);
@@ -6844,17 +6910,17 @@ async function mirror({ date, pdpGroupId, attendance }) {
     if (!wantPresent) {
       absentCount += 1;
       if (!reasonFieldId) {
-        const fields = await pdp(token, "GET", `education/v1/student-attendance/custom-fields/${cell.id}?groupId=${pdpGroupId}`);
+        const fields = await pdp(token2, "GET", `education/v1/student-attendance/custom-fields/${cell.id}?groupId=${pdpGroupId}`);
         reasonFieldId = (fields ?? []).find((f) => /sabab/i.test(f.name))?.id ?? null;
       }
       if (reasonFieldId) {
-        await pdp(token, "POST", `education/v1/student-attendance/add-custom-field-value-list/${cell.id}?groupId=${pdpGroupId}`, [
+        await pdp(token2, "POST", `education/v1/student-attendance/add-custom-field-value-list/${cell.id}?groupId=${pdpGroupId}`, [
           { value: row.reason || ABSENT_REASON, customFieldId: reasonFieldId, needless: false, ownerId: cell.id }
         ]);
       }
     }
   }
-  await pdp(token, "PATCH", `education/v1/lesson/finish?lessonId=${current.id}`);
+  await pdp(token2, "PATCH", `education/v1/lesson/finish?lessonId=${current.id}`);
   const parts = [`PDP: ${current.name} \u2014 ${marked} o'quvchi belgilandi`];
   if (absentCount) parts.push(`${absentCount} ta kelmagan, sababi bilan`);
   if (unmapped.length) parts.push(`PDP'da topilmadi: ${unmapped.join(", ")}`);
@@ -6865,20 +6931,16 @@ var link = internalMutation({
     groups: v.array(v.object({ groupId: v.id("groups"), pdpGroupId: v.string() })),
     students: v.array(v.object({ studentId: v.id("students"), pdpStudentId: v.string() }))
   },
-  handler: async (ctx, { groups, students }) => {
-    for (const g of groups) await ctx.db.patch(g.groupId, { pdpGroupId: g.pdpGroupId });
+  handler: async (ctx, { groups: groups2, students }) => {
+    for (const g of groups2) await ctx.db.patch(g.groupId, { pdpGroupId: g.pdpGroupId });
     for (const s of students) await ctx.db.patch(s.studentId, { pdpStudentId: s.pdpStudentId });
-    return { groups: groups.length, students: students.length };
+    return { groups: groups2.length, students: students.length };
   }
 });
-var AUTO_START_GROUPS = ["P-1", "F-6", "F-12", "F-15", "F-16"];
-var TASHKENT_MS = 5 * 36e5;
-var WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-var minuteOfDay = (ms) => Math.floor(((ms + TASHKENT_MS) % 864e5 + 864e5) % 864e5 / 6e4);
 var autoStartHandled = internalQuery({
   args: { day: v.string() },
   handler: async (ctx, { day }) => {
-    const rows = await ctx.db.query("pdpAutoStarts").order("desc").take(50);
+    const rows = await ctx.db.query("pdpAutoStarts").order("desc").take(200);
     return rows.filter((r) => r.day === day).map((r) => r.pdpGroupId);
   }
 });
@@ -6888,87 +6950,238 @@ var autoStartRecord = internalMutation({
     await ctx.db.insert("pdpAutoStarts", { ...args, at: Date.now() });
   }
 });
+var autoStartUnrecord = internalMutation({
+  args: { day: v.string(), keys: v.array(v.string()), only: v.string() },
+  handler: async (ctx, { day, keys, only }) => {
+    for (const key of keys) {
+      const rows = await ctx.db.query("pdpAutoStarts").withIndex("by_group_day", (q2) => q2.eq("pdpGroupId", key).eq("day", day)).collect();
+      for (const r of rows) if (r.message === only) await ctx.db.delete(r._id);
+    }
+  }
+});
+var getSettings = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    const row = await ctx.db.query("pdpAutoStarts").withIndex("by_group_day", (q2) => q2.eq("pdpGroupId", "settings").eq("day", "settings")).first();
+    let saved = {};
+    try {
+      saved = row ? JSON.parse(row.message) : {};
+    } catch {
+    }
+    return { autoGroups: DEFAULT_AUTO_GROUPS, paused: false, ...saved };
+  }
+});
+var setSettings = internalMutation({
+  args: { patch: v.any() },
+  handler: async (ctx, { patch }) => {
+    const row = await ctx.db.query("pdpAutoStarts").withIndex("by_group_day", (q2) => q2.eq("pdpGroupId", "settings").eq("day", "settings")).first();
+    let saved = {};
+    try {
+      saved = row ? JSON.parse(row.message) : {};
+    } catch {
+    }
+    const next2 = { autoGroups: DEFAULT_AUTO_GROUPS, paused: false, ...saved, ...patch };
+    if (row) await ctx.db.patch(row._id, { message: JSON.stringify(next2), at: Date.now() });
+    else await ctx.db.insert("pdpAutoStarts", { pdpGroupId: "settings", day: "settings", message: JSON.stringify(next2), at: Date.now() });
+    return next2;
+  }
+});
 var AUTO_CLOSE_AFTER_MIN = 20;
-var isPresent = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
+var WARN_BEFORE_MIN = 5;
 var autoStartLessons = internalAction({
   args: {},
   handler: async (ctx) => {
-    const token = process.env.PDP_TOKEN;
-    if (!token || tokenExpiry(token) < Date.now()) return "no valid PDP_TOKEN";
     const now = Date.now();
     const local = new Date(now + TASHKENT_MS);
     const day = local.toISOString().slice(0, 10);
     const weekday = WEEKDAYS[local.getUTCDay()];
     const nowMin = minuteOfDay(now);
     const handled = new Set(await ctx.runQuery(internal.pdpSync.autoStartHandled, { day }));
-    const groups = (await pdp(token, "POST", "education/v1/group/mentor", {})).filter(
-      (g) => g.status === "STARTED" && AUTO_START_GROUPS.includes(g.name.replace(/\s*\(.*\)$/, "")) && g.weekdays?.includes(weekday)
+    const settings = await ctx.runQuery(internal.pdpSync.getSettings, {});
+    if (settings.paused) return "paused";
+    const record2 = (key, message2) => ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: key, day, message: message2 });
+    const token2 = process.env.PDP_TOKEN;
+    const expiry = token2 ? tokenExpiry(token2) : 0;
+    if (expiry < now) {
+      if (!handled.has("token")) {
+        await telegram(
+          `\u26D4\uFE0F <b>PDP tokeni yaroqsiz</b>
+
+Avtomatik dars boshlash <b>to'xtadi</b>.
+PDP'ga qayta kiring (~/.pdp-sync) \u2014 aks holda darslar ochilmaydi.`
+        );
+        await record2("token", "no valid PDP_TOKEN");
+      }
+      return "no valid PDP_TOKEN";
+    }
+    const groups2 = (await pdp(token2, "POST", "education/v1/group/mentor", {})).filter(
+      (g) => g.status === "STARTED" && settings.autoGroups.includes(baseName(g.name)) && g.weekdays?.includes(weekday)
     );
     const out = [];
-    for (const g of groups) {
+    for (const g of groups2) {
       const start3 = minuteOfDay(g.lessonStartTime);
       const end = minuteOfDay(g.lessonEndTime);
+      const time = `${hhmm(start3)} \u2013 ${hhmm(end)}`;
       let step = null;
       if (nowMin >= end + AUTO_CLOSE_AFTER_MIN && !handled.has(`${g.id}:close`)) step = "close";
+      else if (nowMin >= end && nowMin < end + AUTO_CLOSE_AFTER_MIN && !handled.has(`${g.id}:end`)) step = "end";
       else if (nowMin >= start3 && nowMin < end && !handled.has(g.id)) step = "start";
+      else if (nowMin >= start3 - WARN_BEFORE_MIN && nowMin < start3 && !handled.has(`${g.id}:warn`)) step = "warn";
       if (!step) continue;
       try {
-        const dash = await pdp(token, "GET", `education/v1/time-table/dashboard?groupId=${g.id}`);
-        const message2 = step === "start" ? await startLesson(token, dash, day) : await closeLesson(token, g.id, dash, day);
-        await ctx.runMutation(internal.pdpSync.autoStartRecord, {
-          pdpGroupId: step === "start" ? g.id : `${g.id}:close`,
-          day,
-          message: message2
-        });
+        const dash = await pdp(token2, "GET", `education/v1/time-table/dashboard?groupId=${g.id}`);
+        const ctxInfo = { group: g.name, time, day, start: start3, expiry, now };
+        const { message: message2, html: html2 } = step === "warn" ? warnLesson(dash, ctxInfo) : step === "start" ? await startLesson(token2, dash, ctxInfo) : step === "end" ? endReminder(dash, ctxInfo) : await closeLesson(token2, dash, ctxInfo);
+        await record2(step === "start" ? g.id : `${g.id}:${step}`, message2);
+        if (html2) await telegram(html2, [[["\u{1F39B} Boshqarish", `g:${gid(g.id)}`]]]);
         out.push(`${g.name}: ${message2}`);
       } catch (e) {
+        const key = `${g.id}:${step}:error`;
+        if (!handled.has(key)) {
+          await telegram(
+            card({
+              icon: "\u274C",
+              title: "PDP xatosi",
+              group: g.name,
+              time,
+              rows: [["\u2699\uFE0F Bosqich", { warn: "tekshiruv", start: "boshlash", end: "eslatma", close: "yopish" }[step]], ["\u{1F4DD} Xato", `<code>${esc(e?.message ?? e)}</code>`]],
+              footer: "Har daqiqada qayta urinib ko\u2018riladi. PDP\u2019ni qo\u2018lda tekshiring."
+            }),
+            [[["\u{1F39B} Boshqarish", `g:${gid(g.id)}`]]]
+          );
+          await record2(key, String(e?.message ?? e));
+        }
         out.push(`${g.name}: xato ${e?.message ?? e}`);
       }
     }
     return out;
   }
 });
-async function startLesson(token, dash, day) {
+function warnLesson(dash, { group, time, day, start: start3, expiry, now }) {
+  const lessons = lessonsOf(dash);
+  const started = lessons.find((l) => l.status === "STARTED");
+  const doneToday = lessons.find((l) => l.status === "COMPLETED" && l.lessonDateStr === day);
+  const next2 = lessons.find((l) => l.status === "NOT_LEARNED");
+  const students = (dash?.students ?? []).length;
+  const problems = [];
+  if (!dash?.timeTable?.value) problems.push("Guruhning joriy jadvali topilmadi \u2014 dars ochilmaydi");
+  if (started) problems.push(`${lessonLabel(lessons, started)} hali ochiq${started.lessonDateStr && started.lessonDateStr !== day ? ` (${esc(started.lessonDateStr)} kungi)` : ""} \u2014 yangisi ochilmaydi`);
+  if (doneToday) problems.push(`${lessonLabel(lessons, doneToday)} bugun allaqachon o'tilgan`);
+  if (!next2 && !started && !doneToday) problems.push("Jadvalda o'tilmagan dars qolmagan");
+  if (!students) problems.push("Guruhda o'quvchi topilmadi");
+  if (expiry - now < 24 * 36e5) problems.push(`PDP tokeni ${Math.max(1, Math.round((expiry - now) / 36e5))} soatda tugaydi \u2014 qayta kiring`);
+  const rows = [
+    ["\u{1F4D8} Dars", lessonLabel(lessons, started ?? next2)],
+    ["\u{1F9D1}\u200D\u{1F393} O\u2018quvchilar", String(students)]
+  ];
+  const ok = !problems.length;
+  return {
+    message: ok ? "ogohlantirildi" : `ogohlantirildi, muammo: ${problems.length}`,
+    html: card({
+      icon: ok ? "\u23F0" : "\u26A0\uFE0F",
+      title: ok ? `${WARN_BEFORE_MIN} daqiqadan keyin dars boshlanadi` : `Dars ${hhmm(start3)} da \u2014 muammo bor`,
+      group,
+      time,
+      rows,
+      footer: ok ? `\u2705 Hammasi joyida. ${hhmm(start3)} da PDP Junior'da avtomatik ochiladi.` : `<b>Muammolar:</b>
+${problems.map((p) => `\u2022 ${p}`).join("\n")}`
+    })
+  };
+}
+async function startLesson(token2, dash, { group, time, day }) {
   const timeTableId = dash?.timeTable?.value;
   const lessons = lessonsOf(dash);
   const started = lessons.find((l) => l.status === "STARTED");
   const doneToday = lessons.find((l) => l.status === "COMPLETED" && l.lessonDateStr === day);
   const next2 = lessons.find((l) => l.status === "NOT_LEARNED");
-  if (started) return `${started.name} allaqachon boshlangan`;
-  if (doneToday) return `${doneToday.name} bugun o'tilgan`;
-  if (!timeTableId || !next2) return "jadval yoki o'tilmagan dars topilmadi";
-  await pdp(token, "POST", "education/v1/lesson/play", {
+  const skip = (message2, why) => ({
+    message: message2,
+    html: card({ icon: "\u2139\uFE0F", title: "Dars avtomatik ochilmadi", group, time, footer: why })
+  });
+  if (started) return skip(`${started.name} allaqachon boshlangan`, `${lessonLabel(lessons, started)} allaqachon ochiq.`);
+  if (doneToday) return skip(`${doneToday.name} bugun o'tilgan`, `${lessonLabel(lessons, doneToday)} bugun o'tilgan.`);
+  if (!timeTableId || !next2) return skip("jadval yoki o'tilmagan dars topilmadi", "\u26A0\uFE0F Jadval yoki o'tilmagan dars topilmadi \u2014 PDP'ni qo'lda tekshiring.");
+  await pdp(token2, "POST", "education/v1/lesson/play", {
     contentId: next2.lessonContentId,
     date: Date.parse(`${day}T00:00:00Z`),
     timeTableId
   });
-  return `${next2.name} boshlandi`;
+  return {
+    message: `${next2.name} boshlandi`,
+    html: card({
+      icon: "\u{1F7E2}",
+      title: "Dars boshlandi \u2014 PDP Junior'da ochildi",
+      group,
+      time,
+      rows: [["\u{1F4D8} Dars", lessonLabel(lessons, next2)]],
+      footer: `Davomatni edu-erp'da saqlang. Yopilmasa, tugashidan ${AUTO_CLOSE_AFTER_MIN} daqiqa o'tib hamma \xABbor\xBB qilib yopiladi.`
+    })
+  };
 }
-async function closeLesson(token, pdpGroupId, dash, day) {
-  const current = lessonsOf(dash).find((l) => l.status === "STARTED");
-  if (!current) return "yopiladigan ochiq dars yo'q";
-  if (current.lessonDateStr && current.lessonDateStr !== day) return `${current.name} boshqa kunniki (${current.lessonDateStr}), tegilmadi`;
+function endReminder(dash, { group, time }) {
+  const lessons = lessonsOf(dash);
+  const current = lessons.find((l) => l.status === "STARTED");
+  if (!current) return { message: "tugadi, ochiq dars yo\u2018q", html: null };
+  return {
+    message: `${current.name} vaqti tugadi`,
+    html: card({
+      icon: "\u{1F514}",
+      title: "Dars vaqti tugadi",
+      group,
+      time,
+      rows: [["\u{1F4D8} Dars", lessonLabel(lessons, current)]],
+      footer: `Dars hali ochiq. ${AUTO_CLOSE_AFTER_MIN} daqiqada yopmasangiz, hamma \xABbor\xBB qilib avtomatik yopiladi.`
+    })
+  };
+}
+async function closeLesson(token2, dash, { group, time, day }) {
+  const lessons = lessonsOf(dash);
+  const current = lessons.find((l) => l.status === "STARTED");
+  if (!current) {
+    const doneToday = lessons.find((l) => l.status === "COMPLETED" && l.lessonDateStr === day);
+    return {
+      message: "yopiladigan ochiq dars yo'q",
+      html: doneToday ? card({ icon: "\u{1F3C1}", title: "Dars tugadi", group, time, rows: [["\u{1F4D8} Dars", lessonLabel(lessons, doneToday)]], footer: "\u2705 Davomat bilan yopilgan." }) : null
+    };
+  }
+  if (current.lessonDateStr && current.lessonDateStr !== day) {
+    return {
+      message: `${current.name} boshqa kunniki (${current.lessonDateStr}), tegilmadi`,
+      html: card({ icon: "\u26A0\uFE0F", title: "Ochiq dars boshqa kunniki", group, time, rows: [["\u{1F4D8} Dars", lessonLabel(lessons, current)]], footer: `${esc(current.lessonDateStr)} kungi dars ochiq qolgan \u2014 qo'lda tekshiring.` })
+    };
+  }
   let marked = 0;
+  const total = (dash.students ?? []).length;
   for (const student of dash.students ?? []) {
     const cell = student.attendances?.find((a) => a.lessonId === current.id);
     if (!cell) continue;
     let status = cell.status;
     for (let i = 0; i < 2 && !isPresent(status); i++) {
-      const res = await pdp(token, "PUT", `education/v1/student-attendance/${cell.id}`);
+      const res = await pdp(token2, "PUT", `education/v1/student-attendance/${cell.id}`);
       status = res?.status ?? "PARTICIPATED";
     }
     if (isPresent(status)) marked += 1;
   }
-  await pdp(token, "PATCH", `education/v1/lesson/finish?lessonId=${current.id}`);
-  return `${current.name} avtomatik yopildi, ${marked} o'quvchi bor`;
+  await pdp(token2, "PATCH", `education/v1/lesson/finish?lessonId=${current.id}`);
+  return {
+    message: `${current.name} avtomatik yopildi, ${marked} o'quvchi bor`,
+    html: card({
+      icon: "\u{1F3C1}",
+      title: "Dars tugadi \u2014 avtomatik yopildi",
+      group,
+      time,
+      rows: [["\u{1F4D8} Dars", lessonLabel(lessons, current)], ["\u{1F9D1}\u200D\u{1F393} Bor", `${marked}/${total}`]],
+      footer: "Davomat saqlanmagani uchun hamma \xABbor\xBB qilib yopildi."
+    })
+  };
 }
 
 // convex/lessons.js
 var CATEGORY_MAX2 = Object.fromEntries(COIN_CATEGORY_LIST.map((c2) => [c2.key, c2.max]));
 var list7 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const groupIdSet = await getScopedGroupIdSet(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const groupIdSet = await getScopedGroupIdSet(ctx, token2);
     return await collectByGroups(ctx, "lessons", groupIdSet);
   }
 });
@@ -6986,8 +7199,8 @@ var saveSession = mutation({
     ),
     date: v.string()
   },
-  handler: async (ctx, { token, groupId, scores, attendance, date }) => {
-    await requireGroupOwner(ctx, token, groupId);
+  handler: async (ctx, { token: token2, groupId, scores, attendance, date }) => {
+    await requireGroupOwner(ctx, token2, groupId);
     const groupLessons = await ctx.db.query("lessons").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect();
     const dayKey = getDayKey(date);
     if (groupLessons.some((l) => getDayKey(l.date) === dayKey)) {
@@ -7043,8 +7256,8 @@ var saveSession = mutation({
 });
 var removeCascade = mutation({
   args: { token: v.string(), ids: v.array(v.id("lessons")) },
-  handler: async (ctx, { token, ids }) => {
-    for (const id of ids) await requireLessonOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, ids }) => {
+    for (const id of ids) await requireLessonOwner(ctx, token2, id);
     const lessonIdSet = new Set(ids);
     const byLesson = (table) => Promise.all(
       [...lessonIdSet].map(
@@ -7086,15 +7299,15 @@ var backfillTeacherOwnership = internalMutation({
     if (!owner.isSuperAdmin) {
       await ctx.db.patch(owner._id, { isSuperAdmin: true });
     }
-    const groups = await ctx.db.query("groups").collect();
+    const groups2 = await ctx.db.query("groups").collect();
     let patched = 0;
-    for (const group of groups) {
+    for (const group of groups2) {
       if (!group.teacherId) {
         await ctx.db.patch(group._id, { teacherId: owner._id });
         patched += 1;
       }
     }
-    return { ok: true, superAdminId: owner._id, groupsPatched: patched, totalGroups: groups.length };
+    return { ok: true, superAdminId: owner._id, groupsPatched: patched, totalGroups: groups2.length };
   }
 });
 var backfillTestsToTopics = internalMutation({
@@ -7183,8 +7396,8 @@ __export(monthlyGoal_exports, {
 });
 var listResults = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const studentIdSet = await getScopedStudentIdSet(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const studentIdSet = await getScopedStudentIdSet(ctx, token2);
     return await collectByStudents(ctx, "monthlyGoalResults", studentIdSet);
   }
 });
@@ -7202,8 +7415,8 @@ var closeMonth = internalMutation({
       attendance.push(...await ctx.db.query("attendance").withIndex("by_lesson", byLesson).collect());
       coinEntries.push(...await ctx.db.query("coinEntries").withIndex("by_lesson", byLesson).collect());
     }
-    const groups = (await ctx.db.query("groups").collect()).map((g) => ({ id: g._id, schedule: g.schedule }));
-    const progress = computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups });
+    const groups2 = (await ctx.db.query("groups").collect()).map((g) => ({ id: g._id, schedule: g.schedule }));
+    const progress = computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups: groups2 });
     const alreadyClosed = new Set(
       (await ctx.db.query("monthlyGoalResults").withIndex("by_month", (q2) => q2.eq("month", monthKey)).collect()).map(
         (r) => r.studentId
@@ -7259,8 +7472,8 @@ __export(notifications_exports, {
 var PAGE_SIZE = 30;
 var list8 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await requireSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireSession(ctx, token2);
     const items = await ctx.db.query("notifications").withIndex("by_recipient", (q2) => q2.eq("recipientId", session.userId)).order("desc").take(PAGE_SIZE);
     const unread = await ctx.db.query("notifications").withIndex("by_recipient_read", (q2) => q2.eq("recipientId", session.userId).eq("read", false)).collect();
     return { items, unreadCount: unread.length };
@@ -7268,8 +7481,8 @@ var list8 = query({
 });
 var markRead = mutation({
   args: { token: v.string(), id: v.id("notifications") },
-  handler: async (ctx, { token, id }) => {
-    const session = await requireSession(ctx, token);
+  handler: async (ctx, { token: token2, id }) => {
+    const session = await requireSession(ctx, token2);
     const item = await ctx.db.get(id);
     if (!item || item.recipientId !== session.userId) throw new ConvexError("Bildirishnoma topilmadi");
     if (!item.read) await ctx.db.patch(id, { read: true });
@@ -7277,10 +7490,443 @@ var markRead = mutation({
 });
 var markAllRead = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await requireSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireSession(ctx, token2);
     const unread = await ctx.db.query("notifications").withIndex("by_recipient_read", (q2) => q2.eq("recipientId", session.userId).eq("read", false)).collect();
     for (const item of unread) await ctx.db.patch(item._id, { read: true });
+  }
+});
+
+// convex/pdpBot.js
+var pdpBot_exports = {};
+__export(pdpBot_exports, {
+  handleUpdate: () => handleUpdate
+});
+var DAY_UZ = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+var DAY_SHORT = { MONDAY: "Du", TUESDAY: "Se", WEDNESDAY: "Ch", THURSDAY: "Pa", FRIDAY: "Ju", SATURDAY: "Sh", SUNDAY: "Ya" };
+var MONTH_UZ = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+var LINE = "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501";
+var COMMANDS = [
+  { command: "start", description: "\u{1F39B} Bosh menyu" },
+  { command: "bugun", description: "\u{1F4C5} Bugungi darslar" },
+  { command: "guruhlar", description: "\u{1F465} Barcha guruhlar" },
+  { command: "sozlamalar", description: "\u2699\uFE0F Avtomatika sozlamalari" },
+  { command: "token", description: "\u{1F511} PDP token holati" }
+];
+function clock(now = Date.now()) {
+  const local = new Date(now + TASHKENT_MS);
+  return {
+    day: local.toISOString().slice(0, 10),
+    weekday: WEEKDAYS[local.getUTCDay()],
+    label: `${DAY_UZ[local.getUTCDay()]}, ${local.getUTCDate()}-${MONTH_UZ[local.getUTCMonth()]}`,
+    min: minuteOfDay(now)
+  };
+}
+var shortName = (s) => `${(s.firstName ?? "").trim()} ${(s.lastName ?? "").trim().slice(0, 1)}.`.trim();
+var timeOf = (g) => `${hhmm(minuteOfDay(g.lessonStartTime))}\u2013${hhmm(minuteOfDay(g.lessonEndTime))}`;
+var daysOf = (g) => (g.weekdays ?? []).slice().sort((a, b) => (WEEKDAYS.indexOf(a) + 6) % 7 - (WEEKDAYS.indexOf(b) + 6) % 7).map((d) => DAY_SHORT[d]).join(", ");
+function token() {
+  const t = process.env.PDP_TOKEN;
+  if (!t || tokenExpiry(t) < Date.now()) throw new PdpError("PDP tokeni yaroqsiz \u2014 ~/.pdp-sync orqali qayta kiring");
+  return t;
+}
+async function groups(t) {
+  const list13 = await pdp(t, "POST", "education/v1/group/mentor", {});
+  return (list13 ?? []).filter((g) => g.status === "STARTED" && isMine(t, g)).sort((a, b) => minuteOfDay(a.lessonStartTime) - minuteOfDay(b.lessonStartTime) || a.name.localeCompare(b.name));
+}
+async function findGroup(t, short) {
+  const g = (await groups(t)).find((x) => gid(x.id) === short);
+  if (!g) throw new PdpError("Guruh topilmadi");
+  return g;
+}
+var dashboard = (t, g) => pdp(t, "GET", `education/v1/time-table/dashboard?groupId=${g.id}`);
+function lessonState(dash, day) {
+  const lessons = lessonsOf(dash);
+  const started = lessons.find((l) => l.status === "STARTED");
+  const doneToday = lessons.find((l) => l.status === "COMPLETED" && l.lessonDateStr === day);
+  const next2 = lessons.find((l) => l.status === "NOT_LEARNED");
+  const learned = lessons.filter((l) => l.status === "COMPLETED").length;
+  const students = dash?.students ?? [];
+  const cells = started ? students.map((s) => s.attendances?.find((a) => a.lessonId === started.id)) : [];
+  const present = cells.filter((c2) => c2 && isPresent(c2.status)).length;
+  return { lessons, started, doneToday, next: next2, learned, students, present };
+}
+function stateLine(st, g, nowMin) {
+  if (st.started) return `\u{1F7E2} <b>${esc(st.started.name)}</b> ochiq \xB7 ${st.present}/${st.students.length} bor`;
+  if (st.doneToday) return `\u2705 <b>${esc(st.doneToday.name)}</b> o'tildi`;
+  if (!st.next) return "\u26AA\uFE0F O'tilmagan dars qolmagan";
+  if (nowMin >= minuteOfDay(g.lessonEndTime)) return `\u{1F534} <b>${esc(st.next.name)}</b> ochilmadi`;
+  return `\u23F3 <b>${esc(st.next.name)}</b> kutilmoqda`;
+}
+function stateIcon(st, g, nowMin) {
+  if (st.started) return "\u{1F7E2}";
+  if (st.doneToday) return "\u2705";
+  if (!st.next) return "\u26AA\uFE0F";
+  return nowMin >= minuteOfDay(g.lessonEndTime) ? "\u{1F534}" : "\u23F3";
+}
+function tokenLine() {
+  const t = process.env.PDP_TOKEN;
+  const left = t ? tokenExpiry(t) - Date.now() : -1;
+  if (left <= 0) return "\u{1F511} Token: \u26D4\uFE0F yaroqsiz";
+  const days = Math.floor(left / 864e5);
+  const hours = Math.floor(left % 864e5 / 36e5);
+  return `\u{1F511} Token: ${left < 864e5 ? "\u26A0\uFE0F" : "\u2705"} ${days ? `${days} kun ` : ""}${hours} soat qoldi`;
+}
+async function mainScreen(ctx) {
+  const t = token();
+  const now = clock();
+  const settings = await ctx.runQuery(internal.pdpSync.getSettings, {});
+  const today = (await groups(t)).filter((g) => g.weekdays?.includes(now.weekday));
+  const states = await Promise.all(today.map(async (g) => [g, lessonState(await dashboard(t, g), now.day)]));
+  const lines = [
+    "\u{1F39B} <b>PDP Junior \u2014 boshqaruv</b>",
+    LINE,
+    `\u{1F4C5} ${now.label} \xB7 \u{1F552} ${hhmm(now.min)}`,
+    tokenLine(),
+    `\u{1F916} Avtomatika: ${settings.paused ? "\u23F8 <b>pauzada</b>" : `\u2705 yoqilgan (${settings.autoGroups.length} guruh)`}`,
+    "",
+    `<b>Bugungi darslar</b> (${today.length})`
+  ];
+  if (!today.length) lines.push("Bugun dars yo\u2018q \u{1F389}");
+  for (const [g, st] of states) {
+    const auto = settings.autoGroups.includes(baseName(g.name)) ? "\u{1F916}" : "\u270B";
+    lines.push("", `${auto} <b>${esc(baseName(g.name))}</b> \xB7 ${timeOf(g)}`, `   ${stateLine(st, g, now.min)}`);
+  }
+  const buttons = [];
+  for (let i = 0; i < states.length; i += 3) {
+    buttons.push(states.slice(i, i + 3).map(([g, st]) => [`${stateIcon(st, g, now.min)} ${baseName(g.name)}`, `g:${gid(g.id)}`]));
+  }
+  buttons.push([["\u{1F465} Barcha guruhlar", "gl"], ["\u2699\uFE0F Sozlamalar", "st"]]);
+  buttons.push([["\u{1F511} Token", "tk"], ["\u{1F504} Yangilash", "m"]]);
+  return { text: lines.join("\n"), buttons };
+}
+async function groupsScreen() {
+  const t = token();
+  const now = clock();
+  const list13 = await groups(t);
+  const lines = ["\u{1F465} <b>Barcha guruhlar</b>", LINE];
+  for (const g of list13) {
+    const today = g.weekdays?.includes(now.weekday) ? " \xB7 \u{1F4CD}bugun" : "";
+    lines.push(`<b>${esc(baseName(g.name))}</b> \u2014 ${daysOf(g)} \xB7 ${timeOf(g)}${today}`);
+  }
+  const buttons = [];
+  for (let i = 0; i < list13.length; i += 3) buttons.push(list13.slice(i, i + 3).map((g) => [baseName(g.name), `g:${gid(g.id)}`]));
+  buttons.push([["\u2B05\uFE0F Bosh menyu", "m"]]);
+  return { text: lines.join("\n"), buttons };
+}
+async function groupScreen(ctx, short, note) {
+  const t = token();
+  const now = clock();
+  const g = await findGroup(t, short);
+  const st = lessonState(await dashboard(t, g), now.day);
+  const settings = await ctx.runQuery(internal.pdpSync.getSettings, {});
+  const handled = new Set(await ctx.runQuery(internal.pdpSync.autoStartHandled, { day: now.day }));
+  const auto = settings.autoGroups.includes(baseName(g.name));
+  const skipped = handled.has(`${g.id}:skip`);
+  const isToday = g.weekdays?.includes(now.weekday);
+  const total = st.lessons.length;
+  const lines = [
+    `\u{1F465} <b>${esc(g.name)}</b>`,
+    LINE,
+    `\u{1F4C6} ${daysOf(g)} \xB7 \u{1F552} ${timeOf(g)}${isToday ? " \xB7 \u{1F4CD} bugun" : ""}`,
+    `\u{1F9D1}\u200D\u{1F393} O'quvchilar: <b>${st.students.length}</b>`,
+    `\u{1F4CA} O'tildi: <b>${st.learned}/${total}</b> dars`,
+    `\u{1F916} Avto: ${auto ? skipped ? "\u23ED bugun o\u2018chirilgan" : settings.paused ? "\u23F8 pauza" : "\u2705 yoqilgan" : "\u270B qo\u2018lda"}`,
+    "",
+    isToday || st.started ? stateLine(st, g, now.min) : `\u{1F4D8} Keyingi: <b>${esc(st.next?.name ?? "\u2014")}</b>`
+  ];
+  if (note) lines.push("", note);
+  const k = gid(g.id);
+  const buttons = [];
+  if (st.started) buttons.push([["\u{1F4DD} Davomat", `a:${k}`], ["\u{1F3C1} Yakunlash", `f:${k}`]]);
+  else if (st.next && !st.doneToday) buttons.push([[`\u25B6\uFE0F Boshlash \xB7 ${st.next.name}`, `s:${k}`]]);
+  buttons.push([
+    [auto ? "\u{1F916} Avto: yoqilgan" : "\u270B Avto: o\u2018chiq", `au:${k}`],
+    ...auto && isToday ? [[skipped ? "\u21A9\uFE0F Bugun avto qaytarish" : "\u23ED Bugun avtosiz", `sk:${k}`]] : []
+  ]);
+  buttons.push([["\u{1F504} Yangilash", `g:${k}`], ["\u2B05\uFE0F Bosh menyu", "m"]]);
+  return { text: lines.join("\n"), buttons };
+}
+async function attendanceScreen(short, note) {
+  const t = token();
+  const g = await findGroup(t, short);
+  const st = lessonState(await dashboard(t, g), clock().day);
+  const k = gid(g.id);
+  if (!st.started) return { text: `\u{1F465} <b>${esc(g.name)}</b>
+
+Ochiq dars yo'q.`, buttons: [[["\u2B05\uFE0F Guruh", `g:${k}`]]] };
+  const lines = [
+    `\u{1F4DD} <b>Davomat \u2014 ${esc(baseName(g.name))}</b>`,
+    LINE,
+    `\u{1F4D8} ${esc(st.started.name)} \xB7 \u2705 ${st.present} bor \xB7 \u274C ${st.students.length - st.present} yo'q`,
+    "",
+    "O'quvchini bosing \u2014 holati almashadi."
+  ];
+  if (note) lines.push("", note);
+  const cells = st.students.map((s, i) => {
+    const cell = s.attendances?.find((a) => a.lessonId === st.started.id);
+    return [`${cell && isPresent(cell.status) ? "\u2705" : "\u274C"} ${shortName(s)}`, `t:${k}:${i}`];
+  });
+  const buttons = [];
+  for (let i = 0; i < cells.length; i += 2) buttons.push(cells.slice(i, i + 2));
+  buttons.push([["\u2705 Hammasi bor", `aa:${k}`], ["\u{1F3C1} Yakunlash", `f:${k}`]]);
+  buttons.push([["\u{1F504} Yangilash", `a:${k}`], ["\u2B05\uFE0F Guruh", `g:${k}`]]);
+  return { text: lines.join("\n"), buttons };
+}
+async function finishConfirm(short) {
+  const t = token();
+  const g = await findGroup(t, short);
+  const st = lessonState(await dashboard(t, g), clock().day);
+  const k = gid(g.id);
+  if (!st.started) return { text: `\u{1F465} <b>${esc(g.name)}</b>
+
+Ochiq dars yo'q.`, buttons: [[["\u2B05\uFE0F Guruh", `g:${k}`]]] };
+  const absent = st.students.filter((s) => {
+    const c2 = s.attendances?.find((a) => a.lessonId === st.started.id);
+    return !c2 || !isPresent(c2.status);
+  });
+  const lines = [
+    `\u{1F3C1} <b>Darsni yakunlaysizmi?</b>`,
+    `\u{1F4D8} ${esc(st.started.name)}`,
+    LINE,
+    `\u{1F465} ${esc(g.name)}`,
+    `\u2705 Bor: <b>${st.present}</b>   \u274C Yo'q: <b>${absent.length}</b>`
+  ];
+  if (absent.length) lines.push("", `<b>Kelmaganlar</b> (sabab: \xAB${ABSENT_REASON}\xBB):`, ...absent.map((s) => `\u2022 ${esc(shortName(s))}`));
+  return { text: lines.join("\n"), buttons: [[["\u2705 Ha, yakunlash", `fy:${k}`], ["\u{1F4DD} Davomat", `a:${k}`]], [["\u2B05\uFE0F Bekor qilish", `g:${k}`]]] };
+}
+async function settingsScreen(ctx) {
+  const t = token();
+  const settings = await ctx.runQuery(internal.pdpSync.getSettings, {});
+  const list13 = await groups(t);
+  const lines = [
+    "\u2699\uFE0F <b>Avtomatika sozlamalari</b>",
+    LINE,
+    `Holat: ${settings.paused ? "\u23F8 <b>pauzada</b> \u2014 hech narsa avtomatik qilinmaydi" : "\u2705 <b>ishlayapti</b>"}`,
+    "",
+    "\u{1F916} belgilangan guruhlarda:",
+    "\u2022 5 daqiqa oldin tekshiruv xabari",
+    "\u2022 vaqtida dars avtomatik ochiladi",
+    "\u2022 tugagach 20 daqiqada yopilmasa \u2014 hamma \xABbor\xBB bilan yopiladi",
+    "",
+    "Guruhni bosib yoqing / o\u2018chiring:"
+  ];
+  const cells = list13.map((g) => {
+    const on = settings.autoGroups.includes(baseName(g.name));
+    return [`${on ? "\u{1F916}" : "\u25AB\uFE0F"} ${baseName(g.name)}`, `au:${gid(g.id)}:s`];
+  });
+  const buttons = [];
+  for (let i = 0; i < cells.length; i += 3) buttons.push(cells.slice(i, i + 3));
+  buttons.push([[settings.paused ? "\u25B6\uFE0F Avtomatikani yoqish" : "\u23F8 Pauza (hammasi)", "pz"]]);
+  buttons.push([["\u2B05\uFE0F Bosh menyu", "m"]]);
+  return { text: lines.join("\n"), buttons };
+}
+function tokenScreen() {
+  const t = process.env.PDP_TOKEN;
+  const exp = t ? tokenExpiry(t) : 0;
+  const d = new Date(exp + TASHKENT_MS);
+  const lines = ["\u{1F511} <b>PDP token</b>", LINE, tokenLine()];
+  if (exp) lines.push(`\u23F1 Tugaydi: ${d.getUTCDate()}-${MONTH_UZ[d.getUTCMonth()]}, ${hhmm(d.getUTCHours() * 60 + d.getUTCMinutes())}`);
+  lines.push("", "Token kompyuterdagi <code>~/.pdp-sync</code> skripti orqali avtomatik yangilanadi. Yaroqsiz bo\u2018lsa \u2014 PDP\u2019ga qayta kiring.");
+  return { text: lines.join("\n"), buttons: [[["\u{1F504} Yangilash", "tk"], ["\u2B05\uFE0F Bosh menyu", "m"]]] };
+}
+async function startNow(ctx, short) {
+  const t = token();
+  const now = clock();
+  const g = await findGroup(t, short);
+  const dash = await dashboard(t, g);
+  const st = lessonState(dash, now.day);
+  if (st.started) return `\u2139\uFE0F ${st.started.name} allaqachon ochiq`;
+  if (st.doneToday) return `\u2139\uFE0F ${st.doneToday.name} bugun o'tilgan`;
+  if (!st.next || !dash?.timeTable?.value) return "\u26A0\uFE0F O'tilmagan dars yoki jadval topilmadi";
+  await pdp(t, "POST", "education/v1/lesson/play", {
+    contentId: st.next.lessonContentId,
+    date: Date.parse(`${now.day}T00:00:00Z`),
+    timeTableId: dash.timeTable.value
+  });
+  await ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: g.id, day: now.day, message: `bot: ${st.next.name} boshlandi` });
+  return `\u{1F7E2} ${st.next.name} PDP Junior'da ochildi`;
+}
+async function toggleStudent(short, index) {
+  const t = token();
+  const g = await findGroup(t, short);
+  const st = lessonState(await dashboard(t, g), clock().day);
+  const s = st.students[index];
+  const cell = st.started && s?.attendances?.find((a) => a.lessonId === st.started.id);
+  if (!cell) return "\u26A0\uFE0F O\u2018quvchi topilmadi";
+  const res = await pdp(t, "PUT", `education/v1/student-attendance/${cell.id}`);
+  return `${isPresent(res?.status) ? "\u2705" : "\u274C"} ${shortName(s)}`;
+}
+async function allPresent(short) {
+  const t = token();
+  const g = await findGroup(t, short);
+  const st = lessonState(await dashboard(t, g), clock().day);
+  if (!st.started) return "Ochiq dars yo'q";
+  let n = 0;
+  for (const s of st.students) {
+    const cell = s.attendances?.find((a) => a.lessonId === st.started.id);
+    if (!cell || isPresent(cell.status)) continue;
+    let status = cell.status;
+    for (let i = 0; i < 2 && !isPresent(status); i++) status = (await pdp(t, "PUT", `education/v1/student-attendance/${cell.id}`))?.status;
+    if (isPresent(status)) n += 1;
+  }
+  return n ? `\u2705 ${n} o'quvchi \xABbor\xBB qilindi` : "\u2705 Hamma allaqachon bor";
+}
+async function finishNow(ctx, short) {
+  const t = token();
+  const now = clock();
+  const g = await findGroup(t, short);
+  const st = lessonState(await dashboard(t, g), now.day);
+  if (!st.started) return "Ochiq dars yo'q";
+  let reasonFieldId;
+  let absent = 0;
+  for (const s of st.students) {
+    const cell = s.attendances?.find((a) => a.lessonId === st.started.id);
+    if (!cell || isPresent(cell.status)) continue;
+    absent += 1;
+    if (cell.hasCustomField) continue;
+    if (reasonFieldId === void 0) {
+      const fields = await pdp(t, "GET", `education/v1/student-attendance/custom-fields/${cell.id}?groupId=${g.id}`);
+      reasonFieldId = (fields ?? []).find((f) => /sabab/i.test(f.name))?.id ?? null;
+    }
+    if (reasonFieldId) {
+      await pdp(t, "POST", `education/v1/student-attendance/add-custom-field-value-list/${cell.id}?groupId=${g.id}`, [
+        { value: ABSENT_REASON, customFieldId: reasonFieldId, needless: false, ownerId: cell.id }
+      ]);
+    }
+  }
+  await pdp(t, "PATCH", `education/v1/lesson/finish?lessonId=${st.started.id}`);
+  for (const step of ["end", "close"]) {
+    await ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: `${g.id}:${step}`, day: now.day, message: "bot: yakunlandi" });
+  }
+  return `\u{1F3C1} ${st.started.name} yakunlandi \xB7 \u2705 ${st.present} \xB7 \u274C ${absent}`;
+}
+async function toggleAuto(ctx, short) {
+  const g = await findGroup(token(), short);
+  const name = baseName(g.name);
+  const { autoGroups } = await ctx.runQuery(internal.pdpSync.getSettings, {});
+  const on = !autoGroups.includes(name);
+  await ctx.runMutation(internal.pdpSync.setSettings, { patch: { autoGroups: on ? [...autoGroups, name] : autoGroups.filter((n) => n !== name) } });
+  return on ? `\u{1F916} ${name}: avto yoqildi` : `\u270B ${name}: avto o'chirildi`;
+}
+async function toggleSkip(ctx, short) {
+  const g = await findGroup(token(), short);
+  const { day } = clock();
+  const handled = new Set(await ctx.runQuery(internal.pdpSync.autoStartHandled, { day }));
+  if (handled.has(`${g.id}:skip`)) {
+    await ctx.runMutation(internal.pdpSync.autoStartUnrecord, { day, keys: [g.id, `${g.id}:warn`, `${g.id}:end`, `${g.id}:close`, `${g.id}:skip`], only: "bot: skip" });
+    return "\u21A9\uFE0F Bugun avto qaytarildi";
+  }
+  for (const key of [`${g.id}:skip`, g.id, `${g.id}:warn`, `${g.id}:end`, `${g.id}:close`]) {
+    if (!handled.has(key)) await ctx.runMutation(internal.pdpSync.autoStartRecord, { pdpGroupId: key, day, message: "bot: skip" });
+  }
+  return `\u23ED ${baseName(g.name)}: bugun avtomatik hech narsa qilinmaydi`;
+}
+async function route(ctx, data) {
+  const [action2, short, arg] = data.split(":");
+  switch (action2) {
+    case "m":
+      return { screen: await mainScreen(ctx) };
+    case "gl":
+      return { screen: await groupsScreen() };
+    case "st":
+      return { screen: await settingsScreen(ctx) };
+    case "tk":
+      return { screen: tokenScreen() };
+    case "pz": {
+      const { paused } = await ctx.runQuery(internal.pdpSync.getSettings, {});
+      await ctx.runMutation(internal.pdpSync.setSettings, { patch: { paused: !paused } });
+      return { toast: paused ? "\u25B6\uFE0F Avtomatika yoqildi" : "\u23F8 Avtomatika pauzada", screen: await settingsScreen(ctx) };
+    }
+    case "g":
+      return { screen: await groupScreen(ctx, short) };
+    case "s": {
+      const toast = await startNow(ctx, short);
+      return { toast, screen: await groupScreen(ctx, short, toast) };
+    }
+    case "a":
+      return { screen: await attendanceScreen(short) };
+    case "t": {
+      const toast = await toggleStudent(short, Number(arg));
+      return { toast, screen: await attendanceScreen(short) };
+    }
+    case "aa": {
+      const toast = await allPresent(short);
+      return { toast, screen: await attendanceScreen(short, toast) };
+    }
+    case "f":
+      return { screen: await finishConfirm(short) };
+    case "fy": {
+      const toast = await finishNow(ctx, short);
+      return { toast, screen: await groupScreen(ctx, short, toast) };
+    }
+    case "au": {
+      const toast = await toggleAuto(ctx, short);
+      return { toast, screen: arg === "s" ? await settingsScreen(ctx) : await groupScreen(ctx, short) };
+    }
+    case "sk": {
+      const toast = await toggleSkip(ctx, short);
+      return { toast, screen: await groupScreen(ctx, short) };
+    }
+    default:
+      return { toast: "Noma\u2019lum buyruq" };
+  }
+}
+var COMMAND_ROUTES = { "/start": "m", "/menu": "m", "/bugun": "m", "/guruhlar": "gl", "/sozlamalar": "st", "/token": "tk" };
+var errorScreen = (e) => ({
+  text: `\u274C <b>Xato</b>
+${LINE}
+<code>${esc(e?.message ?? e)}</code>`,
+  buttons: [[["\u{1F504} Qayta urinish", "m"]]]
+});
+var handleUpdate = internalAction({
+  args: { update: v.any() },
+  handler: async (ctx, { update: update5 }) => {
+    const allowed = String(process.env.TELEGRAM_CHAT_ID ?? "");
+    const cb = update5.callback_query;
+    const msg = update5.message;
+    const chatId = String(cb?.message?.chat?.id ?? msg?.chat?.id ?? "");
+    if (!chatId) return;
+    if (chatId !== allowed) {
+      if (cb) await tg("answerCallbackQuery", { callback_query_id: cb.id, text: "\u26D4\uFE0F Ruxsat yo\u2018q" });
+      else await tg("sendMessage", { chat_id: chatId, text: "\u26D4\uFE0F Bu bot shaxsiy. Ruxsat yo\u2018q." });
+      return;
+    }
+    if (cb) {
+      let result;
+      try {
+        result = await route(ctx, cb.data ?? "m");
+      } catch (e) {
+        result = { toast: "\u274C Xato", screen: errorScreen(e) };
+      }
+      await tg("answerCallbackQuery", { callback_query_id: cb.id, text: result.toast ?? "" });
+      if (result.screen) {
+        await tg("editMessageText", {
+          chat_id: chatId,
+          message_id: cb.message.message_id,
+          text: result.screen.text,
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+          reply_markup: keyboard(result.screen.buttons)
+        });
+      }
+      return;
+    }
+    const cmd = (msg?.text ?? "").trim().split(/[\s@]/)[0].toLowerCase();
+    if (cmd === "/start") await tg("setMyCommands", { commands: COMMANDS });
+    let screen;
+    try {
+      screen = (await route(ctx, COMMAND_ROUTES[cmd] ?? "m")).screen;
+    } catch (e) {
+      screen = errorScreen(e);
+    }
+    await tg("sendMessage", {
+      chat_id: chatId,
+      text: screen.text,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: keyboard(screen.buttons)
+    });
   }
 });
 
@@ -7300,8 +7946,8 @@ async function getTestQuestions(ctx, testId, scope) {
 }
 var getQuizForTest = query({
   args: { token: v.string(), testId: v.id("tests") },
-  handler: async (ctx, { token, testId }) => {
-    const { test, scope } = await requireTestAccess(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId }) => {
+    const { test, scope } = await requireTestAccess(ctx, token2, testId);
     const questions = await getTestQuestions(ctx, testId, scope);
     return {
       testId,
@@ -7321,10 +7967,10 @@ var getQuizForTest = query({
 });
 var checkAnswer = query({
   args: { token: v.string(), questionId: v.id("testQuestions"), selectedIndex: v.number() },
-  handler: async (ctx, { token, questionId, selectedIndex }) => {
+  handler: async (ctx, { token: token2, questionId, selectedIndex }) => {
     const question = await ctx.db.get(questionId);
     if (!question) throw new ConvexError("Savol topilmadi");
-    const { scope } = await requireTestAccess(ctx, token, question.testId);
+    const { scope } = await requireTestAccess(ctx, token2, question.testId);
     if (question.examOnly && scope.session.role === "student") throw new ConvexError("Savol topilmadi");
     return { correct: selectedIndex === question.correctIndex, correctIndex: question.correctIndex };
   }
@@ -7335,8 +7981,8 @@ var submitAttempt = mutation({
     testId: v.id("tests"),
     answers: v.array(v.object({ questionId: v.id("testQuestions"), selectedIndex: v.number() }))
   },
-  handler: async (ctx, { token, testId, answers }) => {
-    const { scope } = await requireTestAccess(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId, answers }) => {
+    const { scope } = await requireTestAccess(ctx, token2, testId);
     if (scope.session.role !== "student") throw new ConvexError("Faqat o'quvchi test topshira oladi");
     const questions = await getTestQuestions(ctx, testId, scope);
     const correctByQuestion = new Map(questions.map((q2) => [q2._id, q2.correctIndex]));
@@ -7358,16 +8004,16 @@ var submitAttempt = mutation({
 });
 var listMyAttempts = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await requireSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireSession(ctx, token2);
     if (session.role !== "student") return [];
     return await ctx.db.query("testAttempts").withIndex("by_student", (q2) => q2.eq("studentId", session.userId)).collect();
   }
 });
 var listAttemptsForTest = query({
   args: { token: v.string(), testId: v.id("tests") },
-  handler: async (ctx, { token, testId }) => {
-    await requireTestOwner(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId }) => {
+    await requireTestOwner(ctx, token2, testId);
     return await ctx.db.query("testAttempts").withIndex("by_test", (q2) => q2.eq("testId", testId)).collect();
   }
 });
@@ -7380,8 +8026,8 @@ __export(studentStats_exports, {
 });
 var list9 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const groupIdSet = await getScopedGroupIdSet(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const groupIdSet = await getScopedGroupIdSet(ctx, token2);
     const rows = [];
     for (const groupId of groupIdSet) {
       rows.push(
@@ -7443,15 +8089,15 @@ function stripCredentials(student) {
 }
 var list10 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const students = await getScopedStudents(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const students = await getScopedStudents(ctx, token2);
     return students.map(stripCredentials);
   }
 });
 var listForTeacher2 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const students = await getScopedStudents(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const students = await getScopedStudents(ctx, token2);
     return students.map(stripSecrets);
   }
 });
@@ -7502,8 +8148,8 @@ var updatePasswordHash = internalMutation({
 });
 var getMyPasswordContext = internalQuery({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await resolveSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await resolveSession(ctx, token2);
     if (!session || session.role !== "student") throw new ConvexError("Faqat o'quvchi parolini almashtira oladi");
     const student = await ctx.db.get(session.userId);
     if (!student || student.status !== "active") throw new ConvexError("O'quvchi topilmadi");
@@ -7531,9 +8177,9 @@ var savePassword = internalMutation({
 });
 var getPasswordForAdmin = internalQuery({
   args: { token: v.string(), studentId: v.id("students") },
-  handler: async (ctx, { token, studentId }) => {
-    await requireSuperAdmin(ctx, token);
-    await requireStudentOwner(ctx, token, studentId);
+  handler: async (ctx, { token: token2, studentId }) => {
+    await requireSuperAdmin(ctx, token2);
+    await requireStudentOwner(ctx, token2, studentId);
     const student = await ctx.db.get(studentId);
     return {
       login: student.login,
@@ -7545,8 +8191,8 @@ var getPasswordForAdmin = internalQuery({
 });
 var updateStatus2 = mutation({
   args: { token: v.string(), id: v.id("students"), status: v.union(v.literal("active"), v.literal("removed")) },
-  handler: async (ctx, { token, id, status }) => {
-    await requireStudentOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, id, status }) => {
+    await requireStudentOwner(ctx, token2, id);
     await ctx.db.patch(id, { status });
   }
 });
@@ -7574,11 +8220,11 @@ var transfer = mutation({
     studentIds: v.array(v.id("students")),
     merges: v.optional(v.array(v.object({ studentId: v.id("students"), duplicateId: v.id("students") })))
   },
-  handler: async (ctx, { token, targetGroupId, studentIds, merges = [] }) => {
+  handler: async (ctx, { token: token2, targetGroupId, studentIds, merges = [] }) => {
     if (studentIds.length === 0) throw new ConvexError("Ko'chirish uchun o'quvchi tanlanmagan");
     if (new Set(studentIds).size !== studentIds.length) throw new ConvexError("O'quvchilar ro'yxatida takror bor");
-    await requireGroupOwner(ctx, token, targetGroupId);
-    for (const studentId of studentIds) await requireStudentOwner(ctx, token, studentId);
+    await requireGroupOwner(ctx, token2, targetGroupId);
+    for (const studentId of studentIds) await requireStudentOwner(ctx, token2, studentId);
     const studentIdSet = new Set(studentIds);
     const seenDuplicates = /* @__PURE__ */ new Set();
     const duplicateByStudent = /* @__PURE__ */ new Map();
@@ -7591,7 +8237,7 @@ var transfer = mutation({
       const duplicate = await ctx.db.get(duplicateId);
       if (!duplicate) throw new ConvexError("Takrorlanuvchi o'quvchi topilmadi");
       if (duplicate.groupId !== targetGroupId) throw new ConvexError("Takrorlanuvchi o'quvchi tanlangan guruhda emas");
-      await requireStudentOwner(ctx, token, duplicateId);
+      await requireStudentOwner(ctx, token2, duplicateId);
       seenDuplicates.add(duplicateId);
       duplicateByStudent.set(studentId, duplicateId);
     }
@@ -7608,8 +8254,8 @@ var transfer = mutation({
     return { moved: studentIds.length, merged: duplicateByStudent.size, mergedCoins };
   }
 });
-async function requireSelfStudent(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requireSelfStudent(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "student") throw new ConvexError("Faqat o'quvchi o'z rasmini yuklay oladi");
   const student = await ctx.db.get(scope.session.userId);
   if (!student) throw new ConvexError("O'quvchi topilmadi");
@@ -7617,16 +8263,16 @@ async function requireSelfStudent(ctx, token) {
 }
 var generateAvatarUploadUrl = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    await requireSelfStudent(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    await requireSelfStudent(ctx, token2);
     return await ctx.storage.generateUploadUrl();
   }
 });
 var MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 var setMyAvatar = mutation({
   args: { token: v.string(), storageId: v.id("_storage") },
-  handler: async (ctx, { token, storageId }) => {
-    const student = await requireSelfStudent(ctx, token);
+  handler: async (ctx, { token: token2, storageId }) => {
+    const student = await requireSelfStudent(ctx, token2);
     const meta = await ctx.db.system.get(storageId);
     if (!meta) throw new ConvexError("Rasm topilmadi");
     if (!meta.contentType?.startsWith("image/") || meta.size > MAX_AVATAR_BYTES) {
@@ -7641,8 +8287,8 @@ var setMyAvatar = mutation({
 });
 var removeMyAvatar = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const student = await requireSelfStudent(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const student = await requireSelfStudent(ctx, token2);
     if (student.avatarStorageId) await ctx.storage.delete(student.avatarStorageId);
     await ctx.db.patch(student._id, { avatar: null, avatarStorageId: void 0 });
   }
@@ -7699,8 +8345,8 @@ function generateStudentLogin(fullName, existingLogins = []) {
 // convex/studentsActions.js
 var create7 = action({
   args: { token: v.string(), groupId: v.id("groups"), fullName: v.string() },
-  handler: async (ctx, { token, groupId, fullName }) => {
-    await ctx.runQuery(internal.groups.requireGroupOwnerToken, { token, groupId });
+  handler: async (ctx, { token: token2, groupId, fullName }) => {
+    await ctx.runQuery(internal.groups.requireGroupOwnerToken, { token: token2, groupId });
     const existingLogins = await ctx.runQuery(internal.students.listLogins, {});
     const login = generateStudentLogin(fullName, existingLogins);
     const passwordHash = hashPassword(login);
@@ -7740,8 +8386,8 @@ function checkNewPassword(password, login) {
 }
 var changeMyPassword = action({
   args: { token: v.string(), currentPassword: v.string(), newPassword: v.string() },
-  handler: async (ctx, { token, currentPassword, newPassword }) => {
-    const me = await ctx.runQuery(internal.students.getMyPasswordContext, { token });
+  handler: async (ctx, { token: token2, currentPassword, newPassword }) => {
+    const me = await ctx.runQuery(internal.students.getMyPasswordContext, { token: token2 });
     if (!verifyPassword(currentPassword, me.passwordHash)) throw new ConvexError("Joriy parol noto'g'ri");
     checkNewPassword(newPassword, me.login);
     if (newPassword === currentPassword) throw new ConvexError("Yangi parol eskisidan farq qilsin");
@@ -7749,14 +8395,14 @@ var changeMyPassword = action({
       studentId: me.studentId,
       passwordHash: hashPassword(newPassword),
       passwordEnc: encryptPassword(newPassword),
-      keepToken: token
+      keepToken: token2
     });
   }
 });
 var revealPassword = action({
   args: { token: v.string(), studentId: v.id("students") },
-  handler: async (ctx, { token, studentId }) => {
-    const row = await ctx.runQuery(internal.students.getPasswordForAdmin, { token, studentId });
+  handler: async (ctx, { token: token2, studentId }) => {
+    const row = await ctx.runQuery(internal.students.getPasswordForAdmin, { token: token2, studentId });
     if (row.passwordEnc) {
       return { password: decryptPassword(row.passwordEnc), changedAt: row.passwordChangedAt, initial: false };
     }
@@ -7778,8 +8424,8 @@ __export(teachers_exports, {
 });
 var list11 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await requireSuperAdmin(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireSuperAdmin(ctx, token2);
     const caller = await ctx.db.get(session.userId);
     const teachers = await ctx.db.query("teachers").withIndex("by_center", (q2) => q2.eq("centerId", caller.centerId)).collect();
     const groupCounts = new Map(
@@ -7822,8 +8468,8 @@ var centerHasDirector = internalQuery({
 });
 var requireStaffCreator = internalQuery({
   args: { token: v.string(), newRole: v.union(v.literal("teacher"), v.literal("edu_admin")) },
-  handler: async (ctx, { token, newRole }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2, newRole }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin || scope.session.role !== "teacher" || !scope.all) {
       throw new ConvexError("Faqat markaz administratori uchun ruxsat berilgan");
     }
@@ -7835,8 +8481,8 @@ var requireStaffCreator = internalQuery({
 });
 var requireManageableTeacher = internalQuery({
   args: { token: v.string(), teacherId: v.id("teachers") },
-  handler: async (ctx, { token, teacherId }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2, teacherId }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin || scope.session.role !== "teacher" || !scope.all) {
       throw new ConvexError("Faqat markaz administratori uchun ruxsat berilgan");
     }
@@ -7862,8 +8508,8 @@ __export(teachersActions_exports, {
   resetTeacherPassword: () => resetTeacherPassword,
   setSuperAdmin: () => setSuperAdmin
 });
-async function createStaff(ctx, { token, username, password, fullName, role }) {
-  const { centerId } = await ctx.runQuery(internal.teachers.requireStaffCreator, { token, newRole: role });
+async function createStaff(ctx, { token: token2, username, password, fullName, role }) {
+  const { centerId } = await ctx.runQuery(internal.teachers.requireStaffCreator, { token: token2, newRole: role });
   const trimmedUsername = username.trim();
   const existing = await ctx.runQuery(internal.auth.getTeacherByUsername, { username: trimmedUsername });
   if (existing) return { ok: false, error: "Bu username band" };
@@ -7887,8 +8533,8 @@ var createEduAdmin = action({
 });
 var createDirector = action({
   args: { token: v.string(), centerId: v.id("centers"), username: v.string(), password: v.string(), fullName: v.string() },
-  handler: async (ctx, { token, centerId, username, password, fullName }) => {
-    await ctx.runQuery(internal.auth.requirePlatformAdminToken, { token });
+  handler: async (ctx, { token: token2, centerId, username, password, fullName }) => {
+    await ctx.runQuery(internal.auth.requirePlatformAdminToken, { token: token2 });
     const hasDirector = await ctx.runQuery(internal.teachers.centerHasDirector, { centerId });
     if (hasDirector) return { ok: false, error: "Bu markazda direktor allaqachon mavjud" };
     const trimmedUsername = username.trim();
@@ -7907,8 +8553,8 @@ var createDirector = action({
 });
 var resetTeacherPassword = action({
   args: { token: v.string(), teacherId: v.id("teachers"), newPassword: v.string() },
-  handler: async (ctx, { token, teacherId, newPassword }) => {
-    await ctx.runQuery(internal.teachers.requireManageableTeacher, { token, teacherId });
+  handler: async (ctx, { token: token2, teacherId, newPassword }) => {
+    await ctx.runQuery(internal.teachers.requireManageableTeacher, { token: token2, teacherId });
     const passwordHash = hashPassword(newPassword);
     await ctx.runMutation(internal.teachers.updatePasswordHash, { id: teacherId, passwordHash });
     return { ok: true, password: newPassword };
@@ -7916,8 +8562,8 @@ var resetTeacherPassword = action({
 });
 var setSuperAdmin = action({
   args: { token: v.string(), teacherId: v.id("teachers"), isSuperAdmin: v.boolean() },
-  handler: async (ctx, { token, teacherId, isSuperAdmin }) => {
-    const { callerRole } = await ctx.runQuery(internal.teachers.requireManageableTeacher, { token, teacherId });
+  handler: async (ctx, { token: token2, teacherId, isSuperAdmin }) => {
+    const { callerRole } = await ctx.runQuery(internal.teachers.requireManageableTeacher, { token: token2, teacherId });
     if (callerRole !== "director") return { ok: false, error: "Faqat direktor EduSuperAdmin tayinlay oladi" };
     await ctx.runMutation(internal.teachers.updateRole, { id: teacherId, role: isSuperAdmin ? "edu_admin" : "teacher" });
     return { ok: true };
@@ -7942,16 +8588,16 @@ async function findAssignment(ctx, testId, groupId) {
 }
 var listGroupIdsForTest = query({
   args: { token: v.string(), testId: v.id("tests") },
-  handler: async (ctx, { token, testId }) => {
-    await requireTestOwner(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId }) => {
+    await requireTestOwner(ctx, token2, testId);
     const assignments = await ctx.db.query("testAssignments").withIndex("by_test", (q2) => q2.eq("testId", testId)).collect();
     return assignments.map((a) => a.groupId);
   }
 });
 var listForGroup = query({
   args: { token: v.string(), groupId: v.id("groups") },
-  handler: async (ctx, { token, groupId }) => {
-    await requireGroupOwner(ctx, token, groupId);
+  handler: async (ctx, { token: token2, groupId }) => {
+    await requireGroupOwner(ctx, token2, groupId);
     const assignments = await ctx.db.query("testAssignments").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect();
     const tests = (await Promise.all(assignments.map((a) => ctx.db.get(a.testId)))).filter(Boolean);
     return await Promise.all(tests.map(async (t) => ({ ...t, questionCount: await countQuestions(ctx, t._id) })));
@@ -7959,8 +8605,8 @@ var listForGroup = query({
 });
 var listForMyGroup = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await requireSession(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireSession(ctx, token2);
     if (session.role !== "student") return [];
     const student = await ctx.db.get(session.userId);
     if (!student) return [];
@@ -7971,9 +8617,9 @@ var listForMyGroup = query({
 });
 var assign = mutation({
   args: { token: v.string(), testId: v.id("tests"), groupId: v.id("groups") },
-  handler: async (ctx, { token, testId, groupId }) => {
-    await requireTestOwner(ctx, token, testId);
-    await requireGroupOwner(ctx, token, groupId);
+  handler: async (ctx, { token: token2, testId, groupId }) => {
+    await requireTestOwner(ctx, token2, testId);
+    await requireGroupOwner(ctx, token2, groupId);
     const existing = await findAssignment(ctx, testId, groupId);
     if (existing) return existing._id;
     return await ctx.db.insert("testAssignments", { testId, groupId, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
@@ -7981,8 +8627,8 @@ var assign = mutation({
 });
 var unassign = mutation({
   args: { token: v.string(), testId: v.id("tests"), groupId: v.id("groups") },
-  handler: async (ctx, { token, testId, groupId }) => {
-    await requireTestOwner(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId, groupId }) => {
+    await requireTestOwner(ctx, token2, testId);
     const existing = await findAssignment(ctx, testId, groupId);
     if (existing) await ctx.db.delete(existing._id);
   }
@@ -8001,23 +8647,23 @@ function validateOptions(options, correctIndex) {
   if (options.length !== 4) throw new ConvexError("Aynan 4 ta javob varianti bo'lishi kerak");
   if (correctIndex < 0 || correctIndex > 3) throw new ConvexError("To'g'ri javob 1-4 orasida tanlanishi kerak");
 }
-async function requireQuestionOwner(ctx, token, questionId) {
+async function requireQuestionOwner(ctx, token2, questionId) {
   const question = await ctx.db.get(questionId);
   if (!question) throw new ConvexError("Savol topilmadi");
-  const { scope } = await requireTestOwner(ctx, token, question.testId);
+  const { scope } = await requireTestOwner(ctx, token2, question.testId);
   return { question, scope };
 }
 var generateUploadUrl2 = mutation({
   args: { token: v.string(), testId: v.id("tests") },
-  handler: async (ctx, { token, testId }) => {
-    await requireTestOwner(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId }) => {
+    await requireTestOwner(ctx, token2, testId);
     return await ctx.storage.generateUploadUrl();
   }
 });
 var listForTeacher3 = query({
   args: { token: v.string(), testId: v.id("tests") },
-  handler: async (ctx, { token, testId }) => {
-    await requireTestOwner(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId }) => {
+    await requireTestOwner(ctx, token2, testId);
     const questions = await ctx.db.query("testQuestions").withIndex("by_test", (q2) => q2.eq("testId", testId)).collect();
     return await Promise.all(
       questions.sort((a, b) => a.order - b.order).map(async (q2) => ({ ...q2, imageUrl: q2.imageStorageId ? await ctx.storage.getUrl(q2.imageStorageId) : null }))
@@ -8035,8 +8681,8 @@ var create8 = mutation({
     correctIndex: v.number(),
     examOnly: v.optional(v.boolean())
   },
-  handler: async (ctx, { token, testId, text, isCode, imageStorageId, options, correctIndex, examOnly }) => {
-    await requireTestOwner(ctx, token, testId);
+  handler: async (ctx, { token: token2, testId, text, isCode, imageStorageId, options, correctIndex, examOnly }) => {
+    await requireTestOwner(ctx, token2, testId);
     validateOptions(options, correctIndex);
     const existing = await ctx.db.query("testQuestions").withIndex("by_test", (q2) => q2.eq("testId", testId)).collect();
     const order = existing.length ? Math.max(...existing.map((q2) => q2.order)) + 1 : 1;
@@ -8063,8 +8709,8 @@ var update3 = mutation({
     correctIndex: v.number(),
     examOnly: v.optional(v.boolean())
   },
-  handler: async (ctx, { token, id, text, isCode, imageStorageId, options, correctIndex, examOnly }) => {
-    const { question } = await requireQuestionOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, id, text, isCode, imageStorageId, options, correctIndex, examOnly }) => {
+    const { question } = await requireQuestionOwner(ctx, token2, id);
     validateOptions(options, correctIndex);
     if (question.imageStorageId && question.imageStorageId !== imageStorageId) {
       await ctx.storage.delete(question.imageStorageId);
@@ -8074,8 +8720,8 @@ var update3 = mutation({
 });
 var remove4 = mutation({
   args: { token: v.string(), id: v.id("testQuestions") },
-  handler: async (ctx, { token, id }) => {
-    const { question } = await requireQuestionOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, id }) => {
+    const { question } = await requireQuestionOwner(ctx, token2, id);
     if (question.imageStorageId) await ctx.storage.delete(question.imageStorageId);
     await ctx.db.delete(id);
   }
@@ -9869,6 +10515,96 @@ console.log(Math.max.apply(null, [1, 5, 3]));`, `5`, [`1`, `NaN`, `[1, 5, 3]`]),
     c(`// Natija?
 const add = a => b => a + b;
 console.log(add(2)(3));`, `5`, [`"23"`, `Function`, `NaN`])
+  ]),
+  topic("JS amaliy test (20 ta savol)", "javascript", "6-modul. Amaliy testlar", [
+    q(`let arr = [4,5,6,7,3,2,1] berilgan. Arrayni o'sish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort((a, b) => a - b)`, [`arr.sort((a, b) => b - a)`, `arr.sort((a, b) => a + b)`, `arr.reverse()`]),
+    q(`let arr = [4,5,6,7,3,2,1] berilgan. Arrayni kamayish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort((a, b) => b - a)`, [`arr.sort((a, b) => a - b)`, `arr.reverse()`, `arr.sort((a, b) => a + b)`]),
+    q(`let arr = [4,5,6,7,3,2,1] berilgan. Barcha sonlar yig'indisini reduce() metodisiz hisoblash uchun qaysi kod to'g'ri?`, `let sum = 0; for (let i = 0; i < arr.length; i++) { sum += arr[i]; }`, [
+      `let sum = 0; for (let i = 0; i < arr.length; i++) { sum = arr[i]; }`,
+      `let sum = 1; for (let i = 0; i < arr.length; i++) { sum += arr[i]; }`,
+      `let sum = 0; for (let i = 1; i < arr.length; i++) { sum += arr[i]; }`
+    ]),
+    q(`let user = { name: "Ali", age: 20 }; \u2014 object ichidagi age qiymatini o'zgartirishning to'g'ri usuli?`, `user.age = 25;`, [`user.push(age = 25);`, `user.map(age = 25);`, `user.filter(age = 25);`]),
+    q(`let arr = [10, 20, 30]; \u2014 array ichidagi ikkinchi elementni 50 ga o'zgartirish uchun qaysi kod to'g'ri?`, `arr[1] = 50;`, [`arr.push(50);`, `arr.pop(1);`, `arr.filter(50);`]),
+    q(`Array oxiriga yangi ma'lumot qo'shish uchun qaysi metod ishlatiladi?`, `arr.push(10)`, [`arr.pop(10)`, `arr.shift(10)`, `arr.unshift(10)`]),
+    q(`Array ichidan faqat juft sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `arr.filter(num => num % 2 === 0)`, [`arr.map(num => num % 2 === 0)`, `arr.sort((a, b) => a - b)`, `arr.filter(num => num % 2 !== 0)`]),
+    q(`Array ichidan faqat toq sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `arr.filter(num => num % 2 !== 0)`, [`arr.filter(num => num % 2 === 0)`, `arr.map(num => num % 2 !== 0)`, `arr.sort((a, b) => a - b)`]),
+    q(`Funksiya yaratish va uni chaqirish uchun qaysi kod to'g'ri?`, `function salom() { console.log("Salom"); } salom();`, [
+      `function salom console.log("Salom");`,
+      `salom() { console.log("Salom"); }`,
+      `function = salom() { console.log("Salom"); }`
+    ]),
+    c(`// Natija?
+function hisobla(a, b) {
+  return (a + b) * 2;
+}
+
+console.log(hisobla(5, 3));`, `16`, [`8`, `10`, `13`]),
+    c(`// Natija?
+const hisobla = (a, b) => {
+  return a * 2 + b;
+};
+
+console.log(hisobla(4, 3));`, `11`, [`14`, `10`, `7`]),
+    c(`// Natija?
+let age = 17;
+
+if (age >= 18) {
+  console.log("Kirish mumkin");
+} else {
+  console.log("Kirish mumkin emas");
+}`, `Kirish mumkin emas`, [`Kirish mumkin`, `17`, `true`]),
+    c(`// Natija?
+let age = 20;
+let hasTicket = false;
+
+if (age >= 18 && hasTicket) {
+  console.log("Kirish mumkin");
+} else if (age >= 18 && !hasTicket) {
+  console.log("Chipta kerak");
+} else {
+  console.log("Yoshingiz yetarli emas");
+}`, `Chipta kerak`, [`Kirish mumkin`, `Yoshingiz yetarli emas`, `true`]),
+    c(`// Natija?
+let a = 10;
+let b = 5;
+let c = 3;
+
+console.log(a > b && b < c || a === 10);`, `true`, [`false`, `10`, `undefined`]),
+    c(`// Natija?
+let a = 8;
+let b = 4;
+let c = 2;
+
+console.log(a % b === 0 && b / c > 1 || a < 5);`, `true`, [`false`, `2`, `undefined`]),
+    c(`// Natija?
+let x = 12;
+let y = 5;
+
+if (x % 2 === 0 && y > 3) {
+  console.log(x + y);
+} else if (x > 10 || y === 5) {
+  console.log(x - y);
+} else {
+  console.log(x * y);
+}`, `17`, [`7`, `60`, `12`]),
+    q(`HTML sahifadagi card classiga ega elementni querySelector bilan tanlash uchun qaysi kod to'g'ri?`, `document.querySelector(".card")`, [`document.querySelector("#card")`, `document.querySelector("card")`, `document.getElementById(".card")`]),
+    q(`let btn = document.querySelector(".btn"); \u2014 button bosilganda konsolga "Salom" chiqarish uchun qaysi kod to'g'ri?`, `btn.addEventListener("click", () => { console.log("Salom"); });`, [
+      `btn.addEventListener("hover", () => { console.log("Salom"); });`,
+      `btn.click(() => { console.log("Salom"); });`,
+      `btn.addEventListener("change", () => { console.log("Salom"); });`
+    ]),
+    q(`let box = document.querySelector(".box"); \u2014 innerHTML yordamida element ichiga yangi HTML kod joylash uchun qaysi kod to'g'ri?`, `box.innerHTML = "<h1>Salom</h1>";`, [`box.innerText = "<h1>Salom</h1>";`, `box.value = "<h1>Salom</h1>";`, `box.textContent("<h1>Salom</h1>");`]),
+    c(`// Sahifada nima chiqadi?
+let box = document.querySelector(".box");
+
+let name = "Ali";
+let age = 20;
+
+box.innerHTML = \`
+  <h1>\${name}</h1>
+  <p>\${age + 5}</p>
+\`;`, `Ali sarlavhasi va 25 soni`, [`Ali va 20`, `name va age so'zlari`, `Hech narsa chiqmaydi`])
   ])
 ];
 
@@ -10652,6 +11388,77 @@ def f(n):
 x = 5
 f(x)
 print(x)`, `5`, [`6`, `None`, `UnboundLocalError`])
+  ]),
+  topic("Python amaliy test (20 ta savol)", "python", "8-modul. Amaliy testlar", [
+    q(`arr = [4, 5, 6, 7, 3, 2, 1] berilgan. Ro'yxatni o'sish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort()`, [`arr.sort(reverse=True)`, `arr.reverse()`, `arr.sorted()`]),
+    q(`arr = [4, 5, 6, 7, 3, 2, 1] berilgan. Ro'yxatni kamayish tartibida saralash uchun qaysi kod to'g'ri?`, `arr.sort(reverse=True)`, [`arr.sort()`, `arr.reverse()`, `arr.sort(reverse=False)`]),
+    q(`arr = [4, 5, 6, 7, 3, 2, 1] berilgan. Barcha sonlar yig'indisini sum() funksiyasisiz hisoblash uchun qaysi kod to'g'ri?`, `total = 0; for x in arr: total += x`, [
+      `total = 0; for x in arr: total = x`,
+      `total = 1; for x in arr: total += x`,
+      `total = 0; for i in range(1, len(arr)): total += arr[i]`
+    ]),
+    q(`user = {"name": "Ali", "age": 20} \u2014 lug'atdagi age qiymatini o'zgartirishning to'g'ri usuli?`, `user["age"] = 25`, [`user.append(age=25)`, `user.age = 25`, `user.add("age", 25)`]),
+    q(`arr = [10, 20, 30] \u2014 ro'yxatdagi ikkinchi elementni 50 ga o'zgartirish uchun qaysi kod to'g'ri?`, `arr[1] = 50`, [`arr.append(50)`, `arr.pop(1)`, `arr[2] = 50`]),
+    q(`Ro'yxat oxiriga yangi element qo'shish uchun qaysi metod ishlatiladi?`, `arr.append(10)`, [`arr.pop(10)`, `arr.remove(10)`, `arr.insert(10)`]),
+    q(`Ro'yxatdan faqat juft sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `[x for x in arr if x % 2 == 0]`, [`[x % 2 == 0 for x in arr]`, `sorted(arr)`, `[x for x in arr if x % 2 != 0]`]),
+    q(`Ro'yxatdan faqat toq sonlarni ajratib olish uchun qaysi kod to'g'ri?`, `list(filter(lambda x: x % 2 != 0, arr))`, [`list(filter(lambda x: x % 2 == 0, arr))`, `list(map(lambda x: x % 2 != 0, arr))`, `sorted(arr)`]),
+    q(`Funksiya yaratish va uni chaqirish uchun qaysi kod to'g'ri?`, `def salom(): print("Salom")  \u2192  salom()`, [`function salom(): print("Salom")`, `def salom: print("Salom")`, `salom() = def: print("Salom")`]),
+    c(`# Natija?
+def hisobla(a, b):
+    return (a + b) * 2
+
+print(hisobla(5, 3))`, `16`, [`8`, `10`, `13`]),
+    c(`# Natija?
+hisobla = lambda a, b: a * 2 + b
+
+print(hisobla(4, 3))`, `11`, [`14`, `10`, `7`]),
+    c(`# Natija?
+age = 17
+
+if age >= 18:
+    print("Kirish mumkin")
+else:
+    print("Kirish mumkin emas")`, `Kirish mumkin emas`, [`Kirish mumkin`, `17`, `True`]),
+    c(`# Natija?
+age = 20
+has_ticket = False
+
+if age >= 18 and has_ticket:
+    print("Kirish mumkin")
+elif age >= 18 and not has_ticket:
+    print("Chipta kerak")
+else:
+    print("Yoshingiz yetarli emas")`, `Chipta kerak`, [`Kirish mumkin`, `Yoshingiz yetarli emas`, `True`]),
+    c(`# Natija?
+a = 10
+b = 5
+c = 3
+
+print(a > b and b < c or a == 10)`, `True`, [`False`, `10`, `None`]),
+    c(`# Natija?
+a = 8
+b = 4
+c = 2
+
+print(a % b == 0 and b / c > 1 or a < 5)`, `True`, [`False`, `2`, `None`]),
+    c(`# Natija?
+x = 12
+y = 5
+
+if x % 2 == 0 and y > 3:
+    print(x + y)
+elif x > 10 or y == 5:
+    print(x - y)
+else:
+    print(x * y)`, `17`, [`7`, `60`, `12`]),
+    q(`Satrni butun songa aylantirish uchun qaysi funksiya ishlatiladi?`, `int("25")`, [`str("25")`, `float("25")`, `number("25")`]),
+    q(`Foydalanuvchidan ma'lumot kiritishni so'rash uchun qaysi kod to'g'ri?`, `ism = input("Ismingiz: ")`, [`ism = print("Ismingiz: ")`, `ism = scan("Ismingiz: ")`, `input = ism("Ismingiz: ")`]),
+    q(`for tsikli bilan 1 dan 5 gacha (5 ham) sonlarni chiqarish uchun qaysi kod to'g'ri?`, `for i in range(1, 6): print(i)`, [`for i in range(1, 5): print(i)`, `for i in range(5): print(i)`, `for i in range(0, 6): print(i)`]),
+    c(`# Natija?
+name = "Ali"
+age = 20
+
+print(f"{name} {age + 5}")`, `Ali 25`, [`Ali 20`, `name age`, `{name} {age + 5}`])
   ])
 ];
 
@@ -10664,8 +11471,8 @@ function requireTeacherScope(scope) {
 }
 var listForTeacher4 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     requireTeacherScope(scope);
     const teacherIds = scope.all ? [...await getCenterTeacherIdSet(ctx, scope.centerId)] : [scope.teacherId];
     const tests = (await Promise.all(
@@ -10702,8 +11509,8 @@ var listForTeacher4 = query({
 });
 var create9 = mutation({
   args: { token: v.string(), title: v.string(), subject: v.optional(v.string()), section: v.optional(v.string()) },
-  handler: async (ctx, { token, title, subject, section }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2, title, subject, section }) => {
+    const scope = await getScope(ctx, token2);
     requireTeacherScope(scope);
     return await ctx.db.insert("tests", {
       title,
@@ -10736,8 +11543,8 @@ async function addPresetTopics(ctx, teacherId) {
 }
 var importPresets = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     requireTeacherScope(scope);
     return { added: await addPresetTopics(ctx, scope.session.userId) };
   }
@@ -10750,8 +11557,8 @@ var update4 = mutation({
     subject: v.optional(v.string()),
     section: v.optional(v.string())
   },
-  handler: async (ctx, { token, id, title, subject, section }) => {
-    await requireTestOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, id, title, subject, section }) => {
+    await requireTestOwner(ctx, token2, id);
     await ctx.db.patch(id, {
       title,
       ...subject ? { subject } : {},
@@ -10762,8 +11569,8 @@ var update4 = mutation({
 });
 var remove5 = mutation({
   args: { token: v.string(), id: v.id("tests") },
-  handler: async (ctx, { token, id }) => {
-    await requireTestOwner(ctx, token, id);
+  handler: async (ctx, { token: token2, id }) => {
+    await requireTestOwner(ctx, token2, id);
     const questions = await ctx.db.query("testQuestions").withIndex("by_test", (q2) => q2.eq("testId", id)).collect();
     for (const question of questions) {
       if (question.imageStorageId) await ctx.storage.delete(question.imageStorageId);
@@ -10881,16 +11688,16 @@ function topicFitsLevel({ subject, lesson }, direction, currentLesson) {
 }
 
 // convex/town.js
-async function resolveTownUser(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function resolveTownUser(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin) throw new ConvexError("Shaharcha markaz foydalanuvchilari uchun");
   return { townKey: String(scope.centerId ?? "global"), userId: scope.session.userId, role: scope.session.role };
 }
 async function findMe(ctx, userId) {
   return await ctx.db.query("townPlayers").withIndex("by_user", (q2) => q2.eq("userId", userId)).unique();
 }
-async function requireMe(ctx, token) {
-  const { townKey, userId } = await resolveTownUser(ctx, token);
+async function requireMe(ctx, token2) {
+  const { townKey, userId } = await resolveTownUser(ctx, token2);
   const me = await findMe(ctx, userId);
   if (!me) throw new ConvexError("Avval shaharchaga qo'shiling");
   return { me, townKey };
@@ -10964,8 +11771,8 @@ async function getFund(ctx, townKey) {
 }
 var getTownMap = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { townKey } = await resolveTownUser(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { townKey } = await resolveTownUser(ctx, token2);
     const roster = await townRoster(ctx, townKey);
     const plots = await townPlotsOf(ctx, townKey);
     const economy = townEconomy(roster, plots);
@@ -11017,8 +11824,8 @@ var getTownMap = query({
 });
 var getTownMe = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { townKey, userId, role } = await resolveTownUser(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { townKey, userId, role } = await resolveTownUser(ctx, token2);
     const viewer = { staff: role === "teacher" };
     const me = await findMe(ctx, userId);
     if (!me) return { viewer, me: null };
@@ -11061,8 +11868,8 @@ var getTownMe = query({
 });
 var join2 = mutation({
   args: { token: v.string(), nickname: v.string(), color: v.string() },
-  handler: async (ctx, { token, nickname, color }) => {
-    const { townKey, userId } = await resolveTownUser(ctx, token);
+  handler: async (ctx, { token: token2, nickname, color }) => {
+    const { townKey, userId } = await resolveTownUser(ctx, token2);
     if (await findMe(ctx, userId)) throw new ConvexError("Siz allaqachon shaharchadasiz");
     const name = nickname.trim();
     if (!TOWN.NICKNAME_RE.test(name)) {
@@ -11086,8 +11893,8 @@ var join2 = mutation({
 });
 var buyPlot = mutation({
   args: { token: v.string(), plotId: v.string() },
-  handler: async (ctx, { token, plotId }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, plotId }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const plot = PLOT_BY_ID[plotId];
     if (!plot || plot.public) throw new ConvexError("Bu joy sotilmaydi");
     const owned = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", townKey).eq("plotId", plotId)).first();
@@ -11114,8 +11921,8 @@ async function requireMyPlot(ctx, me, townKey, plotId) {
 }
 var setStyle = mutation({
   args: { token: v.string(), plotId: v.string(), style: v.string() },
-  handler: async (ctx, { token, plotId, style }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, plotId, style }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const row = await requireMyPlot(ctx, me, townKey, plotId);
     if (!HOUSE_STYLES.some((s) => s.id === style)) throw new ConvexError("Uslub noto'g'ri");
     await ctx.db.patch(row._id, { style });
@@ -11123,8 +11930,8 @@ var setStyle = mutation({
 });
 var buyCar = mutation({
   args: { token: v.string(), model: v.string(), color: v.string() },
-  handler: async (ctx, { token, model, color }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, model, color }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const car = CAR_MODELS.find((c2) => c2.id === model);
     if (!car || !CAR_COLORS.includes(color)) throw new ConvexError("Mashina noto'g'ri");
     const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).collect();
@@ -11141,8 +11948,8 @@ var buyCar = mutation({
 });
 var claimBonus = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { me } = await requireMe(ctx, token2);
     const now = Date.now();
     if (now < (me.lastBonusAt ?? 0) + TOWN.BONUS_COOLDOWN_MS) throw new ConvexError("Bonusni hali olib bo'lmaydi");
     await ctx.db.patch(me._id, { money: me.money + TOWN.DAILY_BONUS, lastBonusAt: now });
@@ -11150,8 +11957,8 @@ var claimBonus = mutation({
 });
 var collectCarIncome = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { me } = await requireMe(ctx, token2);
     if (!me.car) throw new ConvexError("Mashinangiz yo'q");
     const now = Date.now();
     const amount = pendingCarIncome(me.car.model, me.carCollectAt, now);
@@ -11179,8 +11986,8 @@ function shuffle2(list13) {
   return a;
 }
 var MIN_POOL = 20;
-async function buildTopics(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function buildTopics(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   const tests = [];
   let meta = { role: scope.session.role, groupName: null, direction: "other", lesson: null };
   if (scope.session.role === "student") {
@@ -11276,7 +12083,7 @@ function pickRefs({ topics, learned, currentKey, count, topicKey, random }) {
 }
 async function loadQuestion(ctx, ref) {
   if (ref.startsWith("q:")) {
-    const id = ctx.db.normalizeId("testQuestions", ref.slice(2));
+    const id = await ctx.db.normalizeId("testQuestions", ref.slice(2));
     const q3 = id ? await ctx.db.get(id) : null;
     if (!q3) return null;
     const test = await ctx.db.get(q3.testId);
@@ -11297,8 +12104,8 @@ async function loadQuestion(ctx, ref) {
 }
 var learningProfile = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { meta, topics, currentKey } = await buildTopics(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { meta, topics, currentKey } = await buildTopics(ctx, token2);
     return {
       ...meta,
       directionLabel: DIRECTION_LABEL[meta.direction] ?? "Umumiy",
@@ -11318,8 +12125,8 @@ var learningProfile = query({
 });
 var learnedRefs = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { userId } = await resolveTownUser(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { userId } = await resolveTownUser(ctx, token2);
     const me = await findMe(ctx, userId);
     if (!me) return [];
     const rows = await ctx.db.query("townLearned").withIndex("by_player", (q2) => q2.eq("playerId", me._id)).collect();
@@ -11341,11 +12148,11 @@ var quizStart = mutation({
     /** Library: practise one chosen topic instead of the mixed set. */
     topicKey: v.optional(v.string())
   },
-  handler: async (ctx, { token, kind, plotId, topicKey }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, kind, plotId, topicKey }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const old = await activeQuiz(ctx, me._id);
     if (old) await ctx.db.patch(old._id, { status: "cancelled" });
-    const { topics, currentKey } = await buildTopics(ctx, token);
+    const { topics, currentKey } = await buildTopics(ctx, token2);
     if (topics.length === 0) throw new ConvexError("Hali savollar yo'q \u2014 ustozingizdan test biriktirishni so'rang");
     const learned = await learnedMap(ctx, me._id);
     let count = LEARN.LIBRARY_QUESTIONS;
@@ -11398,8 +12205,8 @@ var quizStart = mutation({
 });
 var quizState = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { userId } = await resolveTownUser(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { userId } = await resolveTownUser(ctx, token2);
     const me = await findMe(ctx, userId);
     if (!me) return null;
     const quiz = await activeQuiz(ctx, me._id);
@@ -11423,8 +12230,8 @@ var quizState = query({
 });
 var quizAnswer = mutation({
   args: { token: v.string(), quizId: v.id("townQuizzes"), index: v.number(), selectedIndex: v.number() },
-  handler: async (ctx, { token, quizId, index, selectedIndex }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, quizId, index, selectedIndex }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const quiz = await ctx.db.get(quizId);
     if (!quiz || quiz.playerId !== me._id || quiz.status !== "active") throw new ConvexError("Sessiya topilmadi");
     if (quiz.index !== index) throw new ConvexError("Bu savolga allaqachon javob berilgan");
@@ -11535,8 +12342,8 @@ var quizAnswer = mutation({
 });
 var quizCancel = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { me } = await requireMe(ctx, token2);
     const quiz = await activeQuiz(ctx, me._id);
     if (quiz) await ctx.db.patch(quiz._id, { status: "cancelled" });
     await syncRoster(ctx, me._id);
@@ -11544,8 +12351,8 @@ var quizCancel = mutation({
 });
 var setPlan = mutation({
   args: { token: v.string(), plotId: v.string(), kind: v.string(), design: v.string() },
-  handler: async (ctx, { token, plotId, kind, design }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, plotId, kind, design }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const row = await requireMyPlot(ctx, me, townKey, plotId);
     const k = BUILDING_KINDS[kind];
     if (!k || !k.designs.some((d) => d.id === design)) throw new ConvexError("Dizayn noto'g'ri");
@@ -11556,8 +12363,8 @@ var setPlan = mutation({
 });
 var upgradeKind = mutation({
   args: { token: v.string(), plotId: v.string() },
-  handler: async (ctx, { token, plotId }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, plotId }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const row = await requireMyPlot(ctx, me, townKey, plotId);
     const up = upgradeOf(PLOT_BY_ID[plotId], kindOf(row), row.floors);
     if (!up) throw new ConvexError("Bu binoni hozircha kattalashtirib bo'lmaydi");
@@ -11576,8 +12383,8 @@ async function settleBank(ctx, me, townKey, now) {
 }
 var bankDeposit = mutation({
   args: { token: v.string(), amount: v.number() },
-  handler: async (ctx, { token, amount }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, amount }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const a = Math.floor(amount);
     if (!(a > 0)) throw new ConvexError("Summa noto'g'ri");
     const bank = await settleBank(ctx, me, townKey, Date.now());
@@ -11587,8 +12394,8 @@ var bankDeposit = mutation({
 });
 var bankWithdraw = mutation({
   args: { token: v.string(), amount: v.number() },
-  handler: async (ctx, { token, amount }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, amount }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const bank = await settleBank(ctx, me, townKey, Date.now());
     const a = Math.min(Math.floor(amount), bank.bankBalance);
     if (!(a > 0)) throw new ConvexError("Bankda pul yo'q");
@@ -11598,8 +12405,8 @@ var bankWithdraw = mutation({
 });
 var qardTake = mutation({
   args: { token: v.string(), amount: v.number() },
-  handler: async (ctx, { token, amount }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, amount }) => {
+    const { me } = await requireMe(ctx, token2);
     const a = Math.floor(amount);
     if (!(a > 0)) throw new ConvexError("Summa noto'g'ri");
     const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).collect();
@@ -11610,8 +12417,8 @@ var qardTake = mutation({
 });
 var qardRepay = mutation({
   args: { token: v.string(), amount: v.number() },
-  handler: async (ctx, { token, amount }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, amount }) => {
+    const { me } = await requireMe(ctx, token2);
     const a = Math.min(Math.floor(amount), me.loan ?? 0);
     if (!(a > 0)) throw new ConvexError("Qarzingiz yo'q");
     await ctx.db.patch(me._id, { money: spend(me, a), loan: (me.loan ?? 0) - a });
@@ -11619,8 +12426,8 @@ var qardRepay = mutation({
 });
 var giveCharity = mutation({
   args: { token: v.string(), kind: v.union(v.literal("zakat"), v.literal("sadaqa")), amount: v.optional(v.number()) },
-  handler: async (ctx, { token, kind, amount }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, kind, amount }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const now = Date.now();
     const bank = await settleBank(ctx, me, townKey, now);
     const wealth = me.money + bank.bankBalance - (me.loan ?? 0);
@@ -11642,8 +12449,8 @@ var giveCharity = mutation({
 });
 var askHelp = mutation({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const now = Date.now();
     if (me.money >= BANK.HELP_POOR) throw new ConvexError("Yordam faqat puli juda kam o'yinchilarga beriladi");
     const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).first();
@@ -11659,8 +12466,8 @@ var askHelp = mutation({
 });
 var buyItem = mutation({
   args: { token: v.string(), item: v.string() },
-  handler: async (ctx, { token, item }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, item }) => {
+    const { me } = await requireMe(ctx, token2);
     const it = SHOP_ITEMS[item];
     if (!it) throw new ConvexError("Bunday mahsulot yo'q");
     const now = Date.now();
@@ -11680,8 +12487,8 @@ function checkPrice(price) {
 }
 var listPlot = mutation({
   args: { token: v.string(), plotId: v.string(), price: v.union(v.number(), v.null()) },
-  handler: async (ctx, { token, plotId, price }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, plotId, price }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const row = await requireMyPlot(ctx, me, townKey, plotId);
     if (row.dealId) throw new ConvexError("Bu hovli bo'yicha bitim ketyapti \u2014 avval uni bekor qiling");
     await ctx.db.patch(row._id, { salePrice: price === null ? void 0 : checkPrice(price) });
@@ -11715,8 +12522,8 @@ function formatPrice(n) {
 }
 var buyListedPlot = mutation({
   args: { token: v.string(), plotId: v.string(), price: v.number() },
-  handler: async (ctx, { token, plotId, price }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, plotId, price }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const row = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", townKey).eq("plotId", plotId)).first();
     if (!row || row.salePrice === void 0) throw new ConvexError("Bu hovli sotuvda emas");
     if (row.ownerId === me._id) throw new ConvexError("O'zingizning hovlingiz");
@@ -11742,8 +12549,8 @@ var buyListedPlot = mutation({
 });
 var listCar = mutation({
   args: { token: v.string(), price: v.union(v.number(), v.null()) },
-  handler: async (ctx, { token, price }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, price }) => {
+    const { me } = await requireMe(ctx, token2);
     if (!me.car) throw new ConvexError("Sizda mashina yo'q");
     if (me.carDealId) throw new ConvexError("Mashina bo'yicha bitim ketyapti \u2014 avval uni bekor qiling");
     await ctx.db.patch(me._id, { carSalePrice: price === null ? void 0 : checkPrice(price) });
@@ -11752,8 +12559,8 @@ var listCar = mutation({
 });
 var buyListedCar = mutation({
   args: { token: v.string(), sellerId: v.id("townPlayers"), price: v.number() },
-  handler: async (ctx, { token, sellerId, price }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, sellerId, price }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const seller = await ctx.db.get(sellerId);
     if (!seller || seller.townKey !== townKey || !seller.car || seller.carSalePrice === void 0) throw new ConvexError("Bu mashina sotuvda emas");
     if (seller._id === me._id) throw new ConvexError("O'zingizning mashinangiz");
@@ -11792,8 +12599,8 @@ async function releaseDealLock(ctx, deal) {
 }
 var cancelDeal = mutation({
   args: { token: v.string(), dealId: v.id("townDeals") },
-  handler: async (ctx, { token, dealId }) => {
-    const { me } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, dealId }) => {
+    const { me } = await requireMe(ctx, token2);
     const deal = await ctx.db.get(dealId);
     if (!deal || deal.sellerId !== me._id) throw new ConvexError("Bitim topilmadi");
     if (deal.status !== "pending") throw new ConvexError("Bitim allaqachon yakunlangan");
@@ -11908,8 +12715,8 @@ var finalizeDeal = internalMutation({
 });
 var myDeals = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin) return [];
     const me = await findMe(ctx, scope.session.userId);
     if (!me) return [];
@@ -11924,8 +12731,8 @@ var myDeals = query({
 });
 var insurePlot = mutation({
   args: { token: v.string(), plotId: v.string() },
-  handler: async (ctx, { token, plotId }) => {
-    const { me, townKey } = await requireMe(ctx, token);
+  handler: async (ctx, { token: token2, plotId }) => {
+    const { me, townKey } = await requireMe(ctx, token2);
     const row = await requireMyPlot(ctx, me, townKey, plotId);
     if (row.dealId) throw new ConvexError("Bitim jarayonidagi hovlini sug'urtalab bo'lmaydi");
     const value = estimateValue(PLOT_BY_ID[plotId], row);
@@ -11941,8 +12748,8 @@ var insurePlot = mutation({
     return { value, premium };
   }
 });
-async function requireTownAdmin(ctx, token) {
-  const scope = await getScope(ctx, token);
+async function requireTownAdmin(ctx, token2) {
+  const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || scope.session.role !== "teacher" || !scope.all) {
     throw new ConvexError("Faqat markaz administratori uchun");
   }
@@ -11950,8 +12757,8 @@ async function requireTownAdmin(ctx, token) {
 }
 var listClaims = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const { townKey } = await requireTownAdmin(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const { townKey } = await requireTownAdmin(ctx, token2);
     const claims = [];
     for (const status of ["pending", "approved", "rejected"]) {
       const rows = await ctx.db.query("townClaims").withIndex("by_town_status", (q2) => q2.eq("townKey", townKey).eq("status", status)).order("desc").take(status === "pending" ? 200 : 50);
@@ -11987,8 +12794,8 @@ var listClaims = query({
 });
 var decideClaim = mutation({
   args: { token: v.string(), claimId: v.id("townClaims"), approve: v.boolean(), note: v.optional(v.string()) },
-  handler: async (ctx, { token, claimId, approve, note }) => {
-    const { scope, townKey } = await requireTownAdmin(ctx, token);
+  handler: async (ctx, { token: token2, claimId, approve, note }) => {
+    const { scope, townKey } = await requireTownAdmin(ctx, token2);
     const claim = await ctx.db.get(claimId);
     if (!claim || claim.townKey !== townKey) throw new ConvexError("Da'vo topilmadi");
     if (claim.status !== "pending") throw new ConvexError("Da'vo allaqachon ko'rib chiqilgan");
@@ -12019,8 +12826,8 @@ var decideClaim = mutation({
 });
 var pendingClaimCount = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const scope = await getScope(ctx, token);
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     if (scope.platformAdmin || scope.session.role !== "teacher" || !scope.all) return 0;
     const rows = await ctx.db.query("townClaims").withIndex("by_town_status", (q2) => q2.eq("townKey", String(scope.centerId)).eq("status", "pending")).collect();
     return rows.length;
@@ -12035,14 +12842,14 @@ __export(transactions_exports, {
 });
 var list12 = query({
   args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    return await collectScopedHistory(ctx, token, "transactions");
+  handler: async (ctx, { token: token2 }) => {
+    return await collectScopedHistory(ctx, token2, "transactions");
   }
 });
 var redeemGift = mutation({
   args: { token: v.string(), studentId: v.id("students"), giftId: v.id("gifts") },
-  handler: async (ctx, { token, studentId, giftId }) => {
-    await requireStudentOwner(ctx, token, studentId);
+  handler: async (ctx, { token: token2, studentId, giftId }) => {
+    await requireStudentOwner(ctx, token2, studentId);
     const gift = await ctx.db.get(giftId);
     if (!gift) throw new ConvexError("Sovg'a topilmadi");
     const student = await ctx.db.get(studentId);
@@ -12087,6 +12894,7 @@ var modules = {
   "migrations": migrations_exports,
   "monthlyGoal": monthlyGoal_exports,
   "notifications": notifications_exports,
+  "pdpBot": pdpBot_exports,
   "pdpSync": pdpSync_exports,
   "quiz": quiz_exports,
   "studentStats": studentStats_exports,
@@ -12341,9 +13149,9 @@ var message = (e) => e instanceof Error ? e.message : String(e);
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const url = new URL(req.url);
-  const route = url.pathname.replace(/^\/(functions\/v1\/)?api/, "") || "/";
+  const route2 = url.pathname.replace(/^\/(functions\/v1\/)?api/, "") || "/";
   try {
-    if (req.method === "POST" && /^\/api\/(query|mutation|action)$/.test(route)) {
+    if (req.method === "POST" && /^\/api\/(query|mutation|action)$/.test(route2)) {
       const { path, args } = await req.json();
       try {
         const { value, tables } = await runFunction(path, args ?? {}, { from: "client" });
@@ -12354,11 +13162,22 @@ Deno.serve(async (req) => {
         return json({ status: "error", errorMessage: message(e), ...isConvexError ? { errorData: e.data } : {} });
       }
     }
-    if (req.method === "POST" && route === "/upload") {
+    if (req.method === "POST" && route2 === "/upload") {
       const result = await handleUpload(req, url);
       return result instanceof Response ? new Response(result.body, { status: result.status, headers: CORS }) : json(result);
     }
-    if (req.method === "POST" && route === "/cron") {
+    if (req.method === "POST" && route2 === "/telegram") {
+      const secret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
+      if (!secret || req.headers.get("x-telegram-bot-api-secret-token") !== secret) return json({ error: "forbidden" }, 403);
+      const update5 = await req.json();
+      try {
+        await runFunction("pdpBot:handleUpdate", { update: update5 });
+      } catch (err) {
+        console.error("telegram", err);
+      }
+      return json({ ok: true });
+    }
+    if (req.method === "POST" && route2 === "/cron") {
       if (!checkSecret(req.headers.get("x-cron-secret"))) return json({ error: "forbidden" }, 403);
       const body = await req.json().catch(() => ({}));
       if (body.fn) await runFunction(body.fn, body.args ?? {});

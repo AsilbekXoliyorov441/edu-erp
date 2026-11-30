@@ -21,7 +21,8 @@ npx supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
 echo "== secrets + function"
 npx supabase secrets set --project-ref "$REF" --yes \
   CRON_SECRET="$CRON_SECRET" GEMINI_API_KEY="${GEMINI_API_KEY:-}" GEMINI_MODEL="${GEMINI_MODEL:-}" \
-  PASSWORD_VAULT_KEY="$PASSWORD_VAULT_KEY" PDP_TOKEN="${PDP_TOKEN:-}"
+  PASSWORD_VAULT_KEY="$PASSWORD_VAULT_KEY" PDP_TOKEN="${PDP_TOKEN:-}" \
+  TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-}" TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}"
 node scripts/build-functions.mjs
 npx supabase functions deploy api --project-ref "$REF" --no-verify-jwt --use-api --yes
 

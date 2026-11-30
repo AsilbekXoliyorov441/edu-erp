@@ -574,7 +574,8 @@ function pickRefs({ topics, learned, currentKey, count, topicKey, random }) {
 
 async function loadQuestion(ctx, ref) {
   if (ref.startsWith('q:')) {
-    const id = ctx.db.normalizeId('testQuestions', ref.slice(2))
+    // awaited: on the Supabase backend normalizeId checks the id with a query (a Promise)
+    const id = await ctx.db.normalizeId('testQuestions', ref.slice(2))
     const q = id ? await ctx.db.get(id) : null
     if (!q) return null
     const test = await ctx.db.get(q.testId)

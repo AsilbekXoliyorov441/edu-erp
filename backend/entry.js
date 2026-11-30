@@ -1,6 +1,7 @@
 // The `api` edge function. Routes:
 //   POST /api/query | /api/mutation | /api/action   { path, args } -> { status, value | errorMessage }
 //   POST /upload?e=&s=                                file body -> { storageId }   (ctx.storage upload URLs)
+//   POST /telegram (X-Telegram-Bot-Api-Secret-Token)  Telegram webhook -> pdpBot.handleUpdate
 //   POST /cron   (x-cron-secret)                      { fn?, args? } -> runs one internal function and due jobs
 import { runFunction, runDueJobs, handleUpload, checkSecret } from './runtime.js'
 
@@ -41,6 +42,18 @@ Deno.serve(async (req) => {
     if (req.method === 'POST' && route === '/upload') {
       const result = await handleUpload(req, url)
       return result instanceof Response ? new Response(result.body, { status: result.status, headers: CORS }) : json(result)
+    }
+
+    if (req.method === 'POST' && route === '/telegram') {
+      const secret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET')
+      if (!secret || req.headers.get('x-telegram-bot-api-secret-token') !== secret) return json({ error: 'forbidden' }, 403)
+      const update = await req.json()
+      try {
+        await runFunction('pdpBot:handleUpdate', { update })
+      } catch (err) {
+        console.error('telegram', err) // 200 anyway, so Telegram doesn't redeliver forever
+      }
+      return json({ ok: true })
     }
 
     if (req.method === 'POST' && route === '/cron') {

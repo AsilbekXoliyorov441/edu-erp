@@ -332,12 +332,43 @@ export const autoStartLessons = internalAction({
     const groups = (await pdp(token, 'POST', 'education/v1/group/mentor', {})).filter(
       (g) =>
         g.status === 'STARTED' &&
-        settings.autoGroups.includes(baseName(g.name)) &&
+        (settings.autoGroups.includes(baseName(g.name)) || DEFAULT_AUTO_GROUPS.includes(baseName(g.name))) &&
         g.weekdays?.includes(weekday),
     )
 
     const out = []
     for (const g of groups) {
+      // Own group switched to manual (✋): never start it, but warn on Telegram once if the
+      // lesson is not open by start time, so a turned-off toggle can't silently cost a fine.
+      if (!settings.autoGroups.includes(baseName(g.name))) {
+        const start = minuteOfDay(g.lessonStartTime)
+        const end = minuteOfDay(g.lessonEndTime)
+        const key = `${g.id}:manual`
+        if (nowMin < start || nowMin >= end || handled.has(key)) continue
+        try {
+          const dash = await pdp(token, 'GET', `education/v1/time-table/dashboard?groupId=${g.id}`)
+          const lessons = lessonsOf(dash)
+          const open = lessons.find((l) => l.status === 'STARTED' || (l.status === 'COMPLETED' && l.lessonDateStr === day))
+          if (!open) {
+            await telegram(
+              card({
+                icon: '🚨',
+                title: 'Dars ochilmagan!',
+                group: g.name,
+                time: `${hhmm(start)} – ${hhmm(end)}`,
+                rows: [['🤖 Avtomatika', "✋ o'chirilgan (qo'lda rejim)"]],
+                footer: "Bu guruh uchun avtomatik ochish o'chiq. Hozir oching, aks holda jarima tushadi.",
+              }),
+              [[['▶️ Boshqarish', `g:${gid(g.id)}`]]],
+            )
+          }
+          await record(key, open ? 'manual: ochiq' : 'manual: ogohlantirildi')
+          out.push(`${g.name}: manual ${open ? 'ok' : 'alert'}`)
+        } catch (e) {
+          out.push(`${g.name}: manual xato ${e?.message ?? e}`)
+        }
+        continue
+      }
       const start = minuteOfDay(g.lessonStartTime)
       const end = minuteOfDay(g.lessonEndTime)
       const time = `${hhmm(start)} – ${hhmm(end)}`

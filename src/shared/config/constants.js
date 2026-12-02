@@ -44,8 +44,8 @@ export const TRANSACTION_TYPES = {
 }
 
 /** Monthly coin goal ("oylik maqsad"): a student who collects at least `PERCENT`% of the
- * coins possible in a calendar month keeps all of them; above `HALF_PERCENT`% they keep
- * half of that month's coins; at `HALF_PERCENT`% or below, that month's coins burn
+ * coins possible in a calendar month keeps all of them; at `HALF_PERCENT`% or above they keep
+ * half of that month's coins; below `HALF_PERCENT`%, that month's coins burn
  * when the month closes. Months before `START_MONTH` are never evaluated, so coins collected
  * earlier are never affected. Months are calendar months in Tashkent time (UTC+5). */
 export const MONTHLY_GOAL = {

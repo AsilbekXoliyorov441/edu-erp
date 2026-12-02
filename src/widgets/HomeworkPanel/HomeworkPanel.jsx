@@ -479,7 +479,7 @@ export function HomeworkPanel({ group, students, latestLessonNumber }) {
       {list === undefined ? (
         <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
       ) : list.length === 0 ? (
-        <EmptyState icon={BookOpenCheck} title="Hali uy vazifasi berilmagan" description="Birinchi vazifani bering — shundan keyin bu guruhda uy vazifasi coinini AI qo'yadi." />
+        <EmptyState icon={BookOpenCheck} title="Hali uy vazifasi berilmagan" description="Birinchi vazifani bering — vazifa berilgan darsdan keyingi darsda uy vazifasi coinini AI qo'yadi." />
       ) : (
         <div className="space-y-2">
           {list.map((h) => (

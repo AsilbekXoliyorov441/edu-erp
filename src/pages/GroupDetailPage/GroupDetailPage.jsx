@@ -91,11 +91,13 @@ export function GroupDetailPage() {
   const group = groups.find((g) => g.id === groupId)
   // a group with AI-checked homework has its "Uy vazifasi" coins given by the AI
   const homeworks = useGroupHomeworks(group?.id)
-  const aiHomework = (homeworks?.length ?? 0) > 0
   const groupLessons = lessons.filter((l) => l.groupId === group?.id)
   // Based on the highest existing lesson number, not the count — deleting lessons
   // leaves gaps, and count-based numbering would collide with a surviving lesson.
   const nextLessonNumber = groupLessons.length ? Math.max(...groupLessons.map((l) => l.lessonNumber)) + 1 : 1
+  // The AI gives the "Uy vazifasi" coins only when homework was actually set on the previous
+  // lesson; if none was (forgotten or not needed), the teacher grades that column by hand.
+  const aiHomework = (homeworks ?? []).some((h) => h.lessonNumber === nextLessonNumber - 1)
 
   const groupName = group?.name
   useEffect(() => {

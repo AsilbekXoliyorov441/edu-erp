@@ -207,7 +207,7 @@ export function summarizeProgress(earned, totalLessons, elapsedLessons = totalLe
   const remainingLessons = Math.max(0, totalLessons - elapsedLessons)
   const elapsedPossible = elapsedLessons * LESSON_MAX_COINS
   const reached = possible > 0 && earned >= goalCoins
-  const halfCoins = Math.floor((possible * MONTHLY_GOAL.HALF_PERCENT) / 100) + 1
+  const halfCoins = Math.ceil((possible * MONTHLY_GOAL.HALF_PERCENT) / 100)
   const halfReached = reached || (possible > 0 && earned >= halfCoins)
   return {
     earned,
@@ -216,7 +216,7 @@ export function summarizeProgress(earned, totalLessons, elapsedLessons = totalLe
     goalCoins,
     coinsToGoal: Math.max(0, goalCoins - earned),
     reached,
-    /** Above `HALF_PERCENT` — if the month closed now, half of its coins would be kept. */
+    /** At or above `HALF_PERCENT` — if the month closed now, half of its coins would be kept. */
     halfReached,
     halfCoins,
     coinsToHalf: Math.max(0, halfCoins - earned),
@@ -254,6 +254,6 @@ export function getProgressTone(progress) {
 /** UI tone for a percentage: goal reached, above the half line, or below it. */
 export function getGoalTone(percent) {
   if (percent >= MONTHLY_GOAL.PERCENT) return 'good'
-  if (percent > MONTHLY_GOAL.HALF_PERCENT) return 'warning'
+  if (percent >= MONTHLY_GOAL.HALF_PERCENT) return 'warning'
   return 'danger'
 }

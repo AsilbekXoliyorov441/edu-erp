@@ -21,7 +21,7 @@ export const listResults = query({
 
 /** Closes a month: every student who was on a roster that month and didn't reach the goal
  * loses coins earned in that calendar month (1st to last day, Tashkent time) — half of them
- * when they still got above `HALF_PERCENT`, all of them otherwise (see `getBurnAmount`) — as
+ * when they still got at least `HALF_PERCENT`, all of them otherwise (see `getBurnAmount`) — as
  * a `coin_burned` transaction. Coins from other months are never touched: the burn is capped
  * at the balance as of the month's end (so later coins are safe) and at the current balance
  * (so it never goes negative — coins already spent on a gift are gone either way). Runs daily

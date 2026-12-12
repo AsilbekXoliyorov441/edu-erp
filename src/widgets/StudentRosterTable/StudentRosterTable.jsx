@@ -13,6 +13,8 @@ import { useCurrentMonthGoal } from '@/entities/monthly-goal/model/store'
 import { getStudentBalance } from '@/shared/lib/stats'
 import { formatUzDate } from '@/shared/lib/date'
 import { ROUTES } from '@/shared/config/constants'
+import { useAuthStore } from '@/entities/session/model/store'
+import { InlinePasswordReveal } from '@/features/change-password/ui/RevealPasswordButton'
 
 const checkboxClass =
   'size-4 shrink-0 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed'
@@ -20,6 +22,7 @@ const checkboxClass =
 export function StudentRosterTable({ students, transactions }) {
   const [selectedIds, setSelectedIds] = useState([])
   const monthlyGoal = useCurrentMonthGoal()
+  const isAdmin = useAuthStore((s) => s.isSuperAdmin)
 
   if (students.length === 0) {
     return <EmptyState icon={Users} title="O'quvchilar yo'q" description="Guruhga birinchi o'quvchini qo'shing." />
@@ -107,6 +110,7 @@ export function StudentRosterTable({ students, transactions }) {
                     <KeyRound className="size-3" />
                     {student.login}
                   </span>
+                  {isAdmin && <InlinePasswordReveal student={student} />}
                 </td>
                 {monthlyGoal.active && (
                   <td className="py-3 pl-4">

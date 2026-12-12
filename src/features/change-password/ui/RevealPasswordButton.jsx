@@ -51,3 +51,46 @@ export function RevealPasswordButton({ student }) {
     </div>
   )
 }
+
+/** Compact variant for roster tables: an eye icon next to the login that reveals the password inline. */
+export function InlinePasswordReveal({ student }) {
+  const [revealed, setRevealed] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const { revealPassword } = useStudentPasswordActions()
+
+  const handleClick = async () => {
+    if (revealed) return setRevealed(null)
+    setLoading(true)
+    try {
+      setRevealed(await revealPassword(student.id))
+    } catch (err) {
+      toast.error(err.data ?? "Parolni ko'rib bo'lmadi")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <span className="inline-flex items-center gap-1">
+      {revealed && (
+        <span
+          className="rounded-lg bg-raised px-2 py-1 font-mono text-xs font-semibold text-fg"
+          title={revealed.initial ? "Boshlang'ich parol" : "O'quvchi almashtirgan parol"}
+        >
+          {revealed.password ?? "noma'lum"}
+        </span>
+      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-7"
+        onClick={handleClick}
+        disabled={loading}
+        aria-label={revealed ? 'Parolni yashirish' : "Parolni ko'rish"}
+        title={revealed ? 'Parolni yashirish' : "Parolni ko'rish"}
+      >
+        {revealed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+      </Button>
+    </span>
+  )
+}

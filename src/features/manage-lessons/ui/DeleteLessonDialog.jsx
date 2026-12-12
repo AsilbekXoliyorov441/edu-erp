@@ -30,7 +30,7 @@ export function DeleteLessonDialog({ lesson }) {
         <Button
           variant="ghost"
           size="icon"
-          className="size-8 text-muted-foreground hover:text-destructive"
+          className="size-8 text-muted hover:text-danger"
           aria-label="Darsni o'chirish"
         >
           <Trash2 className="size-4" />
@@ -40,7 +40,7 @@ export function DeleteLessonDialog({ lesson }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Darsni o'chirish</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong className="text-foreground">{lesson.lessonNumber}-dars</strong> (
+            <strong className="text-fg">{lesson.lessonNumber}-dars</strong> (
             {getMonthLabel(lesson.monthIndex)}) va unda berilgan barcha coinlar butunlay o'chiriladi. Bu amalni
             ortga qaytarib bo'lmaydi.
           </AlertDialogDescription>

@@ -17,14 +17,14 @@ function CodeBlock({ code, className, language = 'jsx' }) {
   }
 
   return (
-    <div className={cn('group relative overflow-hidden rounded-xl border border-border/60', className)}>
+    <div className={cn('group relative overflow-hidden rounded-xl border border-line/60', className)}>
       <button
         type="button"
         onClick={handleCopy}
-        className="absolute right-2 top-2 z-10 flex size-7 items-center justify-center rounded-lg bg-background/80 text-muted-foreground opacity-0 backdrop-blur transition-opacity hover:text-foreground group-hover:opacity-100"
+        className="absolute right-2 top-2 z-10 flex size-7 items-center justify-center rounded-lg bg-control text-muted opacity-0 transition-opacity hover:text-fg group-hover:opacity-100"
         aria-label="Nusxalash"
       >
-        {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+        {copied ? <Check className="size-3.5 text-ok" /> : <Copy className="size-3.5" />}
       </button>
       <Highlight theme={theme === 'dark' ? themes.oneDark : themes.oneLight} code={code.trim()} language={language}>
         {({ className: highlightClassName, style, tokens, getLineProps, getTokenProps }) => (

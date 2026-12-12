@@ -40,7 +40,7 @@ function ProgressDots({ total, answers, index }) {
             key={i}
             className={cn(
               'h-2.5 rounded-full transition-all',
-              a ? (a.correct ? 'w-8 bg-success' : 'w-8 bg-destructive') : i === index ? 'w-8 bg-primary' : 'w-2.5 bg-muted',
+              a ? (a.correct ? 'w-8 bg-ok' : 'w-8 bg-danger') : i === index ? 'w-8 bg-primary' : 'w-2.5 bg-raised',
             )}
           />
         )
@@ -53,29 +53,26 @@ function Intro({ data, onStart, starting }) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-5 p-8 text-center">
-        <span className="flex size-16 items-center justify-center rounded-2xl bg-success/15 text-success">
-          <ListChecks className="size-8" />
-        </span>
         <div className="space-y-1">
-          <h2 className="text-xl font-extrabold text-foreground">Darsdagi savol-javob</h2>
-          <p className="text-sm text-muted-foreground">{data.title}</p>
+          <h2 className="text-xl font-semibold text-fg">Darsdagi savol-javob</h2>
+          <p className="text-sm text-muted">{data.title}</p>
         </div>
         <ul className="w-full max-w-sm space-y-2 text-left text-sm">
-          <li className="flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2">
-            <ListChecks className="size-4 text-primary" /> {data.total} ta savol, ketma-ket
+          <li className="flex items-center gap-2 rounded-xl bg-raised px-3 py-2">
+            <ListChecks className="size-4 text-accent" /> {data.total} ta savol, ketma-ket
           </li>
-          <li className="flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2">
-            <Timer className="size-4 text-primary" /> Har bir savolga {data.secondsPerQuestion} soniya
+          <li className="flex items-center gap-2 rounded-xl bg-raised px-3 py-2">
+            <Timer className="size-4 text-accent" /> Har bir savolga {data.secondsPerQuestion} soniya
           </li>
-          <li className="flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2">
-            <Coins className="size-4 text-warning" /> Har bir to'g'ri javob — 1 coin
+          <li className="flex items-center gap-2 rounded-xl bg-raised px-3 py-2">
+            <Coins className="size-4 text-warn" /> Har bir to'g'ri javob — 1 coin
           </li>
         </ul>
-        <p className="text-xs text-muted-foreground">Boshlagandan keyin to'xtatib bo'lmaydi — sahifani yopsangiz ham vaqt ketaveradi.</p>
+        <p className="text-xs text-muted">Boshlagandan keyin to'xtatib bo'lmaydi — sahifani yopsangiz ham vaqt ketaveradi.</p>
         <Button size="lg" className="gap-2 px-8" onClick={onStart} disabled={starting || !data.open}>
           <Play className="size-4 fill-current" /> Boshlash
         </Button>
-        {!data.open && <p className="text-sm font-medium text-destructive">Ustoz savol-javobni yopgan.</p>}
+        {!data.open && <p className="text-sm font-medium text-danger">Ustoz savol-javobni yopgan.</p>}
       </CardContent>
     </Card>
   )
@@ -90,19 +87,19 @@ function Result({ data }) {
           initial={{ scale: 0, rotate: -30 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-          className="flex size-20 items-center justify-center rounded-full bg-warning/15 text-warning"
+          className="flex size-20 items-center justify-center rounded-full bg-warn-soft text-warn"
         >
           <Coins className="size-10" />
         </motion.span>
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-muted-foreground">Bugungi dars uchun savol-javobdan</p>
-          <p className="text-4xl font-black text-foreground">{correctCount} coin</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm font-semibold text-muted">Bugungi dars uchun savol-javobdan</p>
+          <p className="text-4xl font-semibold text-fg">{correctCount} coin</p>
+          <p className="text-sm text-muted">
             {data.total} ta savoldan {correctCount} tasiga to'g'ri javob berdingiz
           </p>
         </div>
         <ProgressDots total={data.total} answers={answers} index={-1} />
-        <p className="text-xs text-muted-foreground">Coinlar ustoz darsni saqlaganda hisobingizga tushadi.</p>
+        <p className="text-xs text-muted">Coinlar ustoz darsni saqlaganda hisobingizga tushadi.</p>
         <Button asChild variant="outline">
           <Link to={ROUTES.DASHBOARD}>Bosh sahifaga</Link>
         </Button>
@@ -156,19 +153,19 @@ function Question({ data, now, onAnswer }) {
               className="flex flex-col items-center gap-3"
             >
               {lastAnswer.correct ? (
-                <CheckCircle2 className="size-20 text-success" />
+                <CheckCircle2 className="size-20 text-ok" />
               ) : (
-                <XCircle className="size-20 text-destructive" />
+                <XCircle className="size-20 text-danger" />
               )}
-              <p className="text-2xl font-black text-foreground">
+              <p className="text-2xl font-semibold text-fg">
                 {lastAnswer.correct ? "To'g'ri! +1 coin" : lastAnswer.selectedIndex === -1 ? 'Vaqt tugadi' : "Noto'g'ri"}
               </p>
-              <p className="text-sm text-muted-foreground">Keyingi savol…</p>
+              <p className="text-sm text-muted">Keyingi savol…</p>
             </motion.div>
           ) : (
             <>
-              <p className="text-sm font-semibold text-muted-foreground">Tayyorlaning!</p>
-              <motion.p key={leadSec} initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-7xl font-black text-primary">
+              <p className="text-sm font-semibold text-muted">Tayyorlaning!</p>
+              <motion.p key={leadSec} initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-7xl font-semibold text-accent">
                 {Math.max(1, leadSec)}
               </motion.p>
             </>
@@ -184,28 +181,28 @@ function Question({ data, now, onAnswer }) {
     <AnimatePresence mode="wait">
       <motion.div key={attempt.index} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }}>
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-muted">
+          <div className="h-1.5 bg-raised">
             <div
-              className={cn('h-full transition-[width] duration-100 ease-linear', remainingSec <= 3 ? 'bg-destructive' : 'bg-primary')}
+              className={cn('h-full transition-[width] duration-100 ease-linear', remainingSec <= 3 ? 'bg-danger' : 'bg-primary')}
               style={{ width: `${(remainingMs / questionMs) * 100}%` }}
             />
           </div>
           <CardContent className="space-y-4 p-6">
-            <div className="flex items-center justify-between text-sm font-semibold text-muted-foreground">
+            <div className="flex items-center justify-between text-sm font-semibold text-muted">
               <span>
                 {attempt.index + 1}/{total}-savol
               </span>
-              <span className={cn('flex items-center gap-1 tabular-nums', remainingSec <= 3 && 'text-destructive')}>
+              <span className={cn('flex items-center gap-1 num', remainingSec <= 3 && 'text-danger')}>
                 <Timer className="size-4" /> {remainingSec}s
               </span>
             </div>
             {question.isCode ? (
               <CodeBlock code={question.text} />
             ) : (
-              <p className="text-lg font-semibold text-foreground">{question.text}</p>
+              <p className="text-lg font-semibold text-fg">{question.text}</p>
             )}
             {question.imageUrl && (
-              <img src={question.imageUrl} alt="Savol rasmi" className="max-h-64 w-full rounded-xl border border-border/60 object-contain" />
+              <img src={question.imageUrl} alt="Savol rasmi" className="max-h-64 w-full rounded-xl border border-line/60 object-contain" />
             )}
             <div className="space-y-2">
               {question.options.map((option, i) => (
@@ -216,12 +213,12 @@ function Question({ data, now, onAnswer }) {
                   disabled={picked !== null}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed',
-                    picked === null && 'border-border hover:border-primary/40 hover:bg-accent',
-                    picked === i && 'border-primary bg-primary/10',
-                    picked !== null && picked !== i && 'border-border opacity-50',
+                    picked === null && 'border-line hover:border-accent/40 hover:bg-accent-soft',
+                    picked === i && 'border-accent bg-accent-soft',
+                    picked !== null && picked !== i && 'border-line opacity-50',
                   )}
                 >
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-raised text-xs font-semibold">
                     {OPTION_LETTERS[i]}
                   </span>
                   <span className="min-w-0 flex-1">{option}</span>
@@ -287,7 +284,7 @@ export function LessonQuizPage() {
   )
 
   if (active === undefined || (quizId && data === undefined)) {
-    return <div className="py-20 text-center text-muted-foreground">Yuklanmoqda…</div>
+    return <div className="py-20 text-center text-muted">Yuklanmoqda…</div>
   }
 
   if (!quizId || !data) {

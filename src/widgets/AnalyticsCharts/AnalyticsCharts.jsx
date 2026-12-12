@@ -14,7 +14,7 @@ import {
   Tooltip,
   LabelList,
 } from 'recharts'
-import { BarChart3, Trophy, PieChart as PieChartIcon, LineChart as LineChartIcon } from 'lucide-react'
+import { PieChart as PieChartIcon, LineChart as LineChartIcon, BarChart3, Trophy } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { ChartTooltip } from '@/shared/ui/chart-tooltip'
@@ -136,8 +136,7 @@ export function AnalyticsCharts() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <LineChartIcon className="size-4 text-primary" /> Coinlar dinamikasi
+            <CardTitle>Coinlar dinamikasi
             </CardTitle>
             <CardDescription>
               {periodLabel} · {scopedGroupId ? "har bir dars bo'yicha" : "kunlar bo'yicha (barcha guruhlar)"}
@@ -151,30 +150,30 @@ export function AnalyticsCharts() {
                 <AreaChart data={trend} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <defs>
                     <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.25} />
-                      <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.25} />
+                      <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <CartesianGrid vertical={false} stroke="var(--line)" />
                   <XAxis
                     dataKey="label"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+                    tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
                     interval="preserveStartEnd"
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
-                    width={32}
+                    tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
+                    width={44}
                   />
-                  <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ stroke: 'var(--border)' }} />
+                  <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ stroke: 'var(--line)' }} />
                   <Area
                     type="monotone"
                     dataKey="total"
                     name="Coinlar"
-                    stroke="var(--primary)"
+                    stroke="var(--brand)"
                     strokeWidth={2}
                     fill="url(#trendFill)"
                   />
@@ -186,8 +185,7 @@ export function AnalyticsCharts() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Trophy className="size-4 text-coin-foreground dark:text-coin" /> Top o'quvchilar
+            <CardTitle>Top o'quvchilar
             </CardTitle>
             <CardDescription>{periodLabel} · eng ko'p coin yig'ganlar</CardDescription>
           </CardHeader>
@@ -201,7 +199,7 @@ export function AnalyticsCharts() {
                   layout="vertical"
                   margin={{ top: 4, right: 28, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid horizontal={false} stroke="var(--border)" />
+                  <CartesianGrid horizontal={false} stroke="var(--line)" />
                   <XAxis type="number" hide />
                   <YAxis
                     type="category"
@@ -209,17 +207,17 @@ export function AnalyticsCharts() {
                     tickLine={false}
                     axisLine={false}
                     width={72}
-                    tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+                    tick={{ fill: 'var(--fg-muted)', fontSize: 12 }}
                   />
-                  <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ fill: 'var(--accent)' }} />
+                  <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ fill: 'var(--accent-soft)' }} />
                   <Bar dataKey="total" name="Coinlar" radius={[0, 6, 6, 0]} barSize={16}>
                     {leaderboard.map((entry, index) => (
-                      <Cell key={entry.student.id} fill={index < 3 ? 'var(--coin)' : 'var(--primary)'} />
+                      <Cell key={entry.student.id} fill={index < 3 ? 'var(--coin)' : 'var(--accent)'} />
                     ))}
                     <LabelList
                       dataKey="total"
                       position="right"
-                      style={{ fill: 'var(--foreground)', fontSize: 11, fontWeight: 600 }}
+                      style={{ fill: 'var(--fg)', fontSize: 11, fontWeight: 600 }}
                     />
                   </Bar>
                 </BarChart>
@@ -230,8 +228,7 @@ export function AnalyticsCharts() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <PieChartIcon className="size-4 text-primary" /> Kategoriya bo'yicha taqsimot
+            <CardTitle>Kategoriya bo'yicha taqsimot
             </CardTitle>
             <CardDescription>{periodLabel} · {categoryDistribution.map((c) => c.label).join(' / ')}</CardDescription>
           </CardHeader>
@@ -254,7 +251,7 @@ export function AnalyticsCharts() {
                       outerRadius="88%"
                       paddingAngle={3}
                       cornerRadius={6}
-                      stroke="var(--card)"
+                      stroke="var(--surface)"
                       strokeWidth={2}
                     >
                       {categoryDistribution.map((entry, index) => (
@@ -277,8 +274,7 @@ export function AnalyticsCharts() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="size-4 text-primary" /> Guruhlar taqqoslanishi
+            <CardTitle>Guruhlar taqqoslanishi
             </CardTitle>
             <CardDescription>{periodLabel} · har bir guruhda berilgan coinlar</CardDescription>
           </CardHeader>
@@ -288,21 +284,21 @@ export function AnalyticsCharts() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={groupComparison} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <CartesianGrid vertical={false} stroke="var(--line)" />
                   <XAxis
                     dataKey="groupName"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+                    tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
-                    width={32}
+                    tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
+                    width={44}
                   />
-                  <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ fill: 'var(--accent)' }} />
-                  <Bar dataKey="total" name="Coinlar" fill="var(--primary)" radius={[6, 6, 0, 0]} maxBarSize={40} />
+                  <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ fill: 'var(--accent-soft)' }} />
+                  <Bar dataKey="total" name="Coinlar" fill="var(--brand)" radius={[6, 6, 0, 0]} maxBarSize={40} />
                 </BarChart>
               </ResponsiveContainer>
             )}

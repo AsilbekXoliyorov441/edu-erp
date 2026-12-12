@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { ArrowLeft, Calendar, Gift as GiftIconLucide, Users2 } from 'lucide-react'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
-import { Badge } from '@/shared/ui/badge'
 import { AnimatedNumber } from '@/shared/ui/animated-number'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { StudentAvatar } from '@/entities/student/ui/StudentAvatar'
@@ -88,68 +87,59 @@ export function StudentProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
-          <Link to={backTo} aria-label="Orqaga">
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <h2 className="text-lg font-semibold text-foreground">O'quvchi profili</h2>
-      </div>
+      <Link to={backTo} className="inline-flex w-fit items-center gap-1.5 text-sm text-faint transition-colors hover:text-fg">
+        <ArrowLeft className="size-[15px]" aria-hidden="true" /> {canManage ? (group?.name ?? 'Guruh') : 'Reyting'}
+      </Link>
 
-      <Card>
-        <CardContent className="flex flex-col items-center gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col items-center gap-3 sm:flex-row">
+      <section aria-label="O'quvchi" className="overflow-hidden rounded-2xl bg-brand text-on-brand">
+        <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
             <div className="flex flex-col items-center gap-1.5">
               <div className="relative">
-                <StudentAvatar student={student} size="lg" className={isSelf ? 'size-20 text-xl' : undefined} />
+                <StudentAvatar student={student} size="lg" className="size-20 text-xl ring-4 ring-white/25" />
                 {isSelf && <AvatarUploadButton className="absolute -right-1 -bottom-1" />}
               </div>
               {isSelf && student.avatar && <AvatarRemoveButton />}
-              {isSelf && !student.avatar && (
-                <span className="text-[11px] font-medium text-muted-foreground">Rasm qo'shing 📸</span>
-              )}
             </div>
-            <div className="text-center sm:text-left">
-              <h1 className="text-xl font-bold text-foreground">{student.fullName}</h1>
-              <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground sm:justify-start">
-                {group && <Badge variant="secondary">{group.name}</Badge>}
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold tracking-[-0.02em]">{student.fullName}</h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/80">
+                {group && <span>{group.name}</span>}
                 <span className="flex items-center gap-1">
-                  <Calendar className="size-3.5" /> {formatUzDate(student.joinedAt)} dan beri
+                  <Calendar className="size-3.5" aria-hidden="true" /> {formatUzDate(student.joinedAt)} dan beri
                 </span>
-                {rankEntry && <Badge variant="outline">Guruhda #{rankEntry.rank}</Badge>}
-                {canManage && (
-                  <Badge variant={student.hasPurchasePin ? 'success' : 'outline'}>
-                    {student.hasPurchasePin ? "Xarid PIN o'rnatilgan" : "Xarid PIN yo'q"}
-                  </Badge>
-                )}
-              </div>
+                {canManage && <span>{student.hasPurchasePin ? "Xarid PIN o'rnatilgan" : "Xarid PIN yo'q"}</span>}
+              </p>
+              {isSelf && !student.avatar && <p className="mt-1 text-xs text-white/70">Profil rasmini qo'shing.</p>}
             </div>
           </div>
-          <div className="text-center sm:text-right">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Joriy balans</p>
-            <p className="text-4xl font-extrabold tabular-nums text-coin-foreground dark:text-coin">
-              <AnimatedNumber value={balance} />
-              <span className="ml-1 text-lg font-semibold text-muted-foreground">coin</span>
-            </p>
-            {canManage && student.hasPurchasePin && (
-              <div className="mt-2 flex justify-center sm:justify-end">
-                <ResetPinButton student={student} />
-              </div>
-            )}
-            {isSelf && (
-              <div className="mt-2 flex justify-center sm:justify-end">
-                <ChangePasswordDialog />
-              </div>
-            )}
-            {canManage && isAdmin && (
-              <div className="mt-2">
-                <RevealPasswordButton student={student} />
+          <div className="flex items-stretch gap-px overflow-hidden rounded-xl bg-white/20">
+            <div className="bg-brand-hover/60 px-4 py-3">
+              <p className="text-xs text-white/75">Balans</p>
+              <p className="num text-2xl font-semibold">
+                <AnimatedNumber value={balance} /> <span className="text-sm font-medium text-white/75">coin</span>
+              </p>
+            </div>
+            <div className="bg-brand-hover/60 px-4 py-3">
+              <p className="text-xs text-white/75">Ishlatsa bo'ladi</p>
+              <p className="num text-2xl font-semibold">{available}</p>
+            </div>
+            {rankEntry && (
+              <div className="bg-brand-hover/60 px-4 py-3">
+                <p className="text-xs text-white/75">Guruhda</p>
+                <p className="num text-2xl font-semibold">#{rankEntry.rank}</p>
               </div>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+        {(canManage || isSelf) && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-white/15 bg-surface px-6 py-2.5 text-fg">
+            {canManage && student.hasPurchasePin && <ResetPinButton student={student} />}
+            {isSelf && <ChangePasswordDialog />}
+            {canManage && isAdmin && <RevealPasswordButton student={student} />}
+          </div>
+        )}
+      </section>
 
       <MonthlyGoalCard studentId={student.id} isSelf={role === ROLES.STUDENT} />
 
@@ -165,15 +155,15 @@ export function StudentProfilePage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardContent className="p-5">
-            <h3 className="mb-4 text-base font-semibold text-foreground">Tarix</h3>
+            <h3 className="mb-4 text-base font-semibold text-fg">Tarix</h3>
             <StudentTimeline studentId={student.id} transactions={transactions} coinEntries={coinEntries} gifts={gifts} />
           </CardContent>
         </Card>
 
         <Card className="lg:col-span-2">
           <CardContent className="p-5">
-            <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
-              <GiftIconLucide className="size-4 text-coin-foreground dark:text-coin" /> Coin Market
+            <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg">
+              <GiftIconLucide className="size-4 text-coin" /> Coin Market
             </h3>
             <GiftGrid
               gifts={gifts}

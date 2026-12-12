@@ -1,266 +1,378 @@
+/*
+ * admin-ui design tokens (Tailwind v4).
+ *
+ * The only file where a colour is written as a number. Components name a
+ * role (`bg-surface`, `text-muted`, `border-line`), never a hex and never a
+ * Tailwind palette colour (`bg-zinc-800` is banned: `--color-*: initial`).
+ *
+ * Dark is the reference look (measured from the GoWay console); light is its
+ * twin. `data-theme="dark"` on <html> switches every role at once; the
+ * attribute is set before the first paint (see lib/theme.ts).
+ *
+ * Per project, change ONLY the "brand" block (--accent*) and nothing else.
+ */
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 :root {
-  --background: #f5f8ff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #3b82f6;
-  --primary-hover: #2f6fe0;
-  --primary-foreground: #ffffff;
-  --secondary: #eaf1ff;
-  --secondary-foreground: #1e3a8a;
-  --muted: #eef2fa;
-  --muted-foreground: #64748b;
-  --accent: #e0eaff;
-  --accent-foreground: #1e3a8a;
-  --coin: #eab308;
-  --coin-foreground: #78350f;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #3b82f6;
-  --success: #3fae6a;
-  --success-foreground: #ffffff;
-  --warning: #e8a33d;
-  --warning-foreground: #ffffff;
-  --destructive: #e15757;
-  --destructive-foreground: #ffffff;
-  --radius: 1rem;
+  color-scheme: light;
 
-  /* Chart categorical slots — validated for CVD-safe adjacency, fixed order, never cycled. */
-  --chart-1: #2a78d6;
-  --chart-2: #1baf7a;
-  --chart-3: #eda100;
-  --chart-4: #008300;
-  --chart-5: #4a3aa7;
+  /* Blue-500 on white. Grounds: the page, a panel, a lit row, a control's fill. */
+  --canvas: #f7f5ff;
+  --surface: #ffffff;
+  --raised: #f4f0ff;
+  --control: #ede8fc;
 
-  /* Coin System UI tokens (lesson grading screen, sidebar, header). Prefixed `--cs-` so they
-   * don't collide with the shadcn tokens above (`--border`, `--accent`, `--muted`, …). */
-  --cs-bg: #f4f6fa;
-  --cs-surface: #ffffff;
-  --cs-border: #e3e8f0;
-  --cs-border-row: #edf0f5;
-  --cs-border-input: #dce2eb;
-  --cs-surface-muted: #f1f4f9;
-  --cs-surface-subtle: #f8fafc;
-  --cs-track: #e7ebf1;
-  --cs-text: #0f172a;
-  --cs-text-2: #334155;
-  --cs-text-3: #3b4352;
-  --cs-muted: #5b6475;
-  --cs-faint: #6b7486;
-  --cs-disabled: #b6bdc9;
-  --cs-accent: #2563eb;
-  --cs-accent-soft: #e9effd;
-  --cs-accent-dark: #1e51c1;
-  --cs-keldi: #15803d;
-  --cs-kechikdi: #b45309;
-  --cs-kechikdi-dot: #d97706;
-  --cs-kelmadi: #b91c1c;
-  --cs-danger-fill: #dc2626;
-  --cs-warn-soft: #fef3e2;
-  --cs-warn-text: #92400e;
-  --cs-danger-soft: #fdecec;
-  --cs-row-pending: #fffbf2;
-  --cs-row-absent: #fafbfc;
-  --cs-segment-absent: #f7f8fa;
-  --cs-hover: #f1f4f9;
-  --cs-score-hover: #e4eaf4;
-  --cs-nav-bg: #f7f9fc;
-  --cs-icon-idle: #64748b;
-  --cs-tab-text: #4b5565;
-  --cs-action-disabled: #c3c9d3;
-  --cs-avatar-bg: #e8edf5;
-  --cs-avatar-text: #1e293b;
-  --cs-on-accent: #ffffff;
+  --fg: #1e1640;
+  --fg-muted: #4f4870;
+  --fg-faint: #6c6590;
+
+  --line: #ebe6f8;
+  --line-strong: #d8d0f0;
+
+  /* Brand: blue-500 fills (sidebar, main button, chosen), blue-600 when it is text. */
+  --brand: #7c3aed;
+  --brand-hover: #6d28d9;
+  --brand-deep: #5b21b6;
+  --on-brand: #ffffff;
+  --accent: #6d28d9;
+  --accent-soft: #f1eaff;
+  --on-accent: #ffffff;
+
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --on-primary: #ffffff;
+
+  --ok: #15803d;
+  --ok-soft: #e3f7ea;
+  --warn: #b45309;
+  --warn-soft: #fff1dc;
+  --danger: #e11d48;
+  --danger-soft: #ffe8ee;
+  --info: #2563eb;
+  --info-soft: #e8f0ff;
+
+  --coin: #a16207;
+  --coin-soft: #fff3cf;
+
+  --person: #efe7ff;
+  --on-person: #6d28d9;
+
+  --chart-1: #7c3aed;
+  --chart-2: #f59e0b;
+  --chart-3: #ec4899;
+  --chart-4: #14b8a6;
+  --chart-5: #60a5fa;
+
+  --overlay: rgb(30 22 64 / 0.42);
+  --elevation: 0 18px 40px rgb(91 33 182 / 0.14), 0 2px 6px rgb(30 22 64 / 0.06);
+  --soft-shadow: 0 1px 2px rgb(30 22 64 / 0.04), 0 8px 24px rgb(91 33 182 / 0.06);
 }
 
-.dark {
-  --background: #0b1120;
-  --foreground: #e5eaf5;
-  --card: #111827;
-  --card-foreground: #e5eaf5;
-  --popover: #111827;
-  --popover-foreground: #e5eaf5;
-  --primary: #60a5fa;
-  --primary-hover: #7db4fb;
-  --primary-foreground: #0b1120;
-  --secondary: #1e293b;
-  --secondary-foreground: #cbd5e1;
-  --muted: #1a2333;
-  --muted-foreground: #94a3b8;
-  --accent: #1e2a4a;
-  --accent-foreground: #bfdbfe;
+:root[data-theme="dark"],
+:root.dark {
+  color-scheme: dark;
+
+  --canvas: #110c22;
+  --surface: #19132f;
+  --raised: #221a40;
+  --control: #2b224f;
+
+  --fg: #f3f0ff;
+  --fg-muted: #c6bee2;
+  --fg-faint: #9b92c0;
+
+  --line: #2a2250;
+  --line-strong: #3c3272;
+
+  --brand: #8b5cf6;
+  --brand-hover: #9d74ff;
+  --brand-deep: #6d28d9;
+  --on-brand: #ffffff;
+  --accent: #b89cff;
+  --accent-soft: #2c1f57;
+  --on-accent: #110c22;
+
+  --primary: #8b5cf6;
+  --primary-hover: #9d74ff;
+  --on-primary: #ffffff;
+
+  --ok: #5fd08f;
+  --ok-soft: #12291e;
+  --warn: #fbbf5b;
+  --warn-soft: #2f2312;
+  --danger: #ff7a98;
+  --danger-soft: #361626;
+  --info: #7fb0ff;
+  --info-soft: #172a4f;
+
   --coin: #fcd34d;
-  --coin-foreground: #451a03;
-  --border: #1f2937;
-  --input: #1f2937;
-  --ring: #60a5fa;
-  --success: #4ade80;
-  --success-foreground: #052e16;
-  --warning: #f5a524;
-  --warning-foreground: #451a03;
-  --destructive: #f87171;
-  --destructive-foreground: #450a0a;
+  --coin-soft: #2e2410;
 
-  --chart-1: #3987e5;
-  --chart-2: #199e70;
-  --chart-3: #c98500;
-  --chart-4: #008300;
-  --chart-5: #9085e9;
+  --person: #2c1f57;
+  --on-person: #c9b5ff;
 
-  --cs-bg: #0b1120;
-  --cs-surface: #111827;
-  --cs-border: #1f2937;
-  --cs-border-row: #1a2333;
-  --cs-border-input: #2a3546;
-  --cs-surface-muted: #1a2333;
-  --cs-surface-subtle: #0f172a;
-  --cs-track: #253045;
-  --cs-text: #e5eaf5;
-  --cs-text-2: #cbd5e1;
-  --cs-text-3: #b6c0d0;
-  --cs-muted: #94a3b8;
-  --cs-faint: #8a94a6;
-  --cs-disabled: #475569;
-  --cs-accent: #3b82f6;
-  --cs-accent-soft: #1e2a4a;
-  --cs-accent-dark: #93c5fd;
-  --cs-keldi: #16a34a;
-  --cs-kechikdi: #d97706;
-  --cs-kechikdi-dot: #f59e0b;
-  --cs-kelmadi: #dc2626;
-  --cs-danger-fill: #ef4444;
-  --cs-warn-soft: #3a2a12;
-  --cs-warn-text: #fcd34d;
-  --cs-danger-soft: #3b1717;
-  --cs-row-pending: #19170f;
-  --cs-row-absent: #0f1522;
-  --cs-segment-absent: #141c2b;
-  --cs-hover: #1a2333;
-  --cs-score-hover: #243049;
-  --cs-nav-bg: #0f172a;
-  --cs-icon-idle: #94a3b8;
-  --cs-tab-text: #a3adbd;
-  --cs-action-disabled: #3a4558;
-  --cs-avatar-bg: #1e293b;
-  --cs-avatar-text: #e2e8f0;
-  --cs-on-accent: #ffffff;
+  --chart-1: #a78bfa;
+  --chart-2: #fbbf24;
+  --chart-3: #f472b6;
+  --chart-4: #2dd4bf;
+  --chart-5: #7fb0ff;
+
+  --overlay: rgb(0 0 0 / 0.6);
+  --elevation: 0 16px 40px rgb(0 0 0 / 0.5);
+  --soft-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  /* Only the roles exist: no default palette. */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-control: var(--control);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-on-brand: var(--on-brand);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-on-primary: var(--on-primary);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-coin: var(--coin);
-  --color-coin-foreground: var(--coin-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-
+  --color-coin-soft: var(--coin-soft);
+  --color-person: var(--person);
+  --color-on-person: var(--on-person);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-overlay: var(--overlay);
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-  --radius-sm: calc(var(--radius) - 0.5rem);
-  --radius-md: calc(var(--radius) - 0.25rem);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 0.5rem);
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  /* A dense console scale: 13 px body. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+  --radius-3xl: 28px;
+
+  --shadow-pop: var(--elevation);
+  --shadow-soft: var(--soft-shadow);
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
   html {
-    color-scheme: light;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
   }
-
-  html.dark {
-    color-scheme: dark;
-  }
-
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
+    background: var(--canvas);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
-
-  ::selection {
-    @apply bg-primary/20;
-  }
-}
-
-@layer utilities {
-  .glass-panel {
-    @apply bg-card/70 dark:bg-card/60 backdrop-blur-xl border border-border/60 shadow-[0_8px_30px_-12px_rgba(30,64,175,0.15)] dark:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.5)];
-  }
-
-  .bg-app-gradient {
-    background-image:
-      radial-gradient(circle at 12% 8%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 45%),
-      radial-gradient(circle at 88% 6%, color-mix(in oklab, var(--coin) 14%, transparent), transparent 40%),
-      radial-gradient(circle at 50% 100%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 50%);
-  }
-
-  .cs-focus:focus-visible {
-    outline: 2px solid var(--cs-accent);
+  /* One focus ring, everywhere: the brand colour, 2 px, outside. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  /* A native select's list: its own ground and ink, or a dark page gets light words on a white list. */
+  select option,
+  select optgroup {
+    background-color: var(--surface);
+    color: var(--fg);
+  }
+  /* Numbers in tables and money keep one width. */
 
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  .num {
+    font-variant-numeric: tabular-nums;
   }
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-
-  @keyframes overlay-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  @keyframes overlay-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
-  }
-  @keyframes content-in {
-    from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  }
-  @keyframes content-out {
-    from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    to { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
-  }
-  .animate-overlay-in { animation: overlay-in 200ms ease-out; }
-  .animate-overlay-out { animation: overlay-out 200ms ease-in; }
-  .animate-content-in { animation: content-in 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-  .animate-content-out { animation: content-out 150ms ease-in; }
 }
+
+/*
+ * Motion: what opens grows in from where it comes, what closes leaves a little faster.
+ * Open 200 ms on an expo-out curve, close 140 ms. Reduced motion turns it all off (below).
+ */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* Lets `height: auto` be animated (an accordion opening). */
+  interpolate-size: allow-keywords;
+}
+
+/* A modal <dialog> (Dialog, Confirm, the palette): fades and rises in, the page dims behind it. */
+dialog.ui-modal,
+dialog.ui-sheet {
+  opacity: 0;
+  transition:
+    opacity 140ms var(--ease-in),
+    transform 140ms var(--ease-in),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+dialog.ui-modal {
+  transform: translateY(6px) scale(0.98);
+}
+dialog.ui-sheet {
+  transform: translateX(100%);
+}
+dialog.ui-modal[open],
+dialog.ui-sheet[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+}
+@starting-style {
+  dialog.ui-modal[open] {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  dialog.ui-sheet[open] {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+}
+dialog.ui-modal::backdrop,
+dialog.ui-sheet::backdrop {
+  background-color: transparent;
+  transition:
+    background-color 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+dialog.ui-modal[open]::backdrop,
+dialog.ui-sheet[open]::backdrop {
+  background-color: var(--overlay);
+}
+@starting-style {
+  dialog.ui-modal[open]::backdrop,
+  dialog.ui-sheet[open]::backdrop {
+    background-color: transparent;
+  }
+}
+
+/* Something that floats by its trigger (menu, popover, tooltip, pickers): `data-state` from usePresence. */
+.ui-float[data-state="open"] {
+  animation: float-in 180ms var(--ease-out);
+}
+.ui-float[data-state="closed"] {
+  animation: float-out 120ms var(--ease-in) forwards;
+}
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes float-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* A toast comes up from the corner and leaves the same way. */
+.ui-toast[data-state="open"] {
+  animation: toast-in 240ms var(--ease-out);
+}
+.ui-toast[data-state="closed"] {
+  animation: toast-out 160ms var(--ease-in) forwards;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* An accordion's part grows to its height. Browsers without ::details-content just open. */
+details.ui-fold::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 220ms var(--ease-out),
+    content-visibility 220ms allow-discrete;
+}
+details.ui-fold[open]::details-content {
+  block-size: auto;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Radix overlays (dialog, alert, select, menus) open and close with the same motion as ours. */
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes overlay-out { to { opacity: 0; } }
+@keyframes content-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); } }
+@keyframes content-out { to { opacity: 0; transform: translate(-50%, -48%) scale(0.98); } }
+@utility animate-overlay-in { animation: overlay-in 200ms var(--ease-out); }
+@utility animate-overlay-out { animation: overlay-out 140ms var(--ease-in); }
+@utility animate-content-in { animation: content-in 220ms var(--ease-out); }
+@utility animate-content-out { animation: content-out 140ms var(--ease-in); }

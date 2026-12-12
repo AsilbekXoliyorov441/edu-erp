@@ -129,7 +129,7 @@ export function AppRouter() {
           <Route
             path="oyinlar/shaharcha"
             element={
-              <Suspense fallback={<div className="py-20 text-center text-muted-foreground">Shaharcha yuklanmoqda…</div>}>
+              <Suspense fallback={<div className="py-20 text-center text-muted">Shaharcha yuklanmoqda…</div>}>
                 <TownPage />
               </Suspense>
             }

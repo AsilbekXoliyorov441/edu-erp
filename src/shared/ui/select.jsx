@@ -11,7 +11,7 @@ const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) 
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3.5 py-2 text-sm text-foreground shadow-sm outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+      'flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2.5 text-sm text-fg outline-none transition-colors hover:border-line-strong data-[state=open]:border-accent disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
       className,
     )}
     {...props}
@@ -30,7 +30,7 @@ const SelectContent = React.forwardRef(({ className, children, position = 'poppe
       ref={ref}
       position={position}
       className={cn(
-        'relative z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-xl glass-panel shadow-lg data-[state=open]:animate-content-in data-[state=closed]:animate-content-out',
+        'relative z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-xl border border-line bg-surface shadow-pop data-[state=open]:animate-content-in data-[state=closed]:animate-content-out',
         position === 'popper' && 'translate-y-1',
         className,
       )}
@@ -46,7 +46,7 @@ const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => 
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex w-full cursor-pointer select-none items-center rounded-lg py-2 pl-8 pr-2.5 text-sm text-foreground outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex w-full cursor-pointer select-none items-center h-8 rounded-md pl-8 pr-2 text-sm text-fg outline-none transition-colors focus:bg-raised data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}

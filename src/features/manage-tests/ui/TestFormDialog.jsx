@@ -78,7 +78,7 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
                   onClick={() => setPicked(s.key)}
                   className={cn(
                     'flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors',
-                    active ? 'text-white' : 'border-border bg-background text-muted-foreground hover:bg-secondary',
+                    active ? 'text-on-accent' : 'border-line bg-canvas text-muted hover:bg-raised',
                   )}
                   style={active ? { backgroundColor: s.color, borderColor: s.color } : undefined}
                 >
@@ -88,11 +88,11 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
               )
             })}
           </div>
-          {!picked && <p className="text-xs text-muted-foreground">Nomiga qarab tanlandi — kerak bo'lsa o'zgartiring.</p>}
+          {!picked && <p className="text-xs text-muted">Nomiga qarab tanlandi — kerak bo'lsa o'zgartiring.</p>}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="test-section">
-            Bo'lim <span className="font-normal text-muted-foreground">(ixtiyoriy)</span>
+            Bo'lim <span className="font-normal text-muted">(ixtiyoriy)</span>
           </Label>
           <Input
             id="test-section"
@@ -111,8 +111,8 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
                   className={cn(
                     'h-7 cursor-pointer rounded-full border px-2.5 text-xs font-medium transition-colors',
                     section.trim() === name
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border text-muted-foreground hover:bg-secondary',
+                      ? 'border-accent bg-primary text-on-primary'
+                      : 'border-line text-muted hover:bg-raised',
                   )}
                 >
                   {name}
@@ -120,7 +120,7 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
               ))}
             </div>
           )}
-          <p className="text-xs text-muted-foreground">Bo'sh qolsa, mavzu “{DEFAULT_SECTION}” bo'limida turadi.</p>
+          <p className="text-xs text-muted">Bo'sh qolsa, mavzu “{DEFAULT_SECTION}” bo'limida turadi.</p>
         </div>
       </div>
       <DialogFooter>

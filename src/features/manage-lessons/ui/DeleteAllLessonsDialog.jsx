@@ -34,7 +34,7 @@ export function DeleteAllLessonsDialog({ lessons }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Barcha darslarni o'chirish</AlertDialogTitle>
           <AlertDialogDescription>
-            Bu guruhning barcha <strong className="text-foreground">{lessons.length} ta darsi</strong> va ularda
+            Bu guruhning barcha <strong className="text-fg">{lessons.length} ta darsi</strong> va ularda
             berilgan barcha coinlar butunlay o'chiriladi. Keyingi dars 1-darsdan qayta boshlanadi. Bu amalni ortga
             qaytarib bo'lmaydi.
           </AlertDialogDescription>

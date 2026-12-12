@@ -15,7 +15,7 @@ import { formatUzDate } from '@/shared/lib/date'
 import { ROUTES } from '@/shared/config/constants'
 
 const checkboxClass =
-  'size-4 shrink-0 cursor-pointer accent-[var(--primary)] disabled:cursor-not-allowed'
+  'size-4 shrink-0 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed'
 
 export function StudentRosterTable({ students, transactions }) {
   const [selectedIds, setSelectedIds] = useState([])
@@ -37,8 +37,8 @@ export function StudentRosterTable({ students, transactions }) {
   return (
     <div className="space-y-3">
       {selectedStudents.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/40 px-3 py-2">
-          <span className="text-sm text-muted-foreground">{selectedStudents.length} o'quvchi tanlandi</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/60 bg-raised px-3 py-2">
+          <span className="text-sm text-muted">{selectedStudents.length} o'quvchi tanlandi</span>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={() => setSelectedIds([])}>
               Bekor qilish
@@ -59,7 +59,7 @@ export function StudentRosterTable({ students, transactions }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b border-border/60 text-left text-xs text-muted-foreground">
+            <tr className="border-b border-line/60 text-left text-xs text-muted">
               <th className="w-8 py-2.5">
                 <input
                   type="checkbox"
@@ -84,7 +84,7 @@ export function StudentRosterTable({ students, transactions }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: index * 0.02 }}
-                className="border-b border-border/40 last:border-0"
+                className="border-b border-line/40 last:border-0"
               >
                 <td className="py-3">
                   <input
@@ -98,12 +98,12 @@ export function StudentRosterTable({ students, transactions }) {
                 <td className="py-3">
                   <Link to={ROUTES.studentProfile(student.id)} className="flex items-center gap-2.5 hover:underline">
                     <StudentAvatar student={student} size="sm" />
-                    <span className="font-medium text-foreground">{student.fullName}</span>
+                    <span className="font-medium text-fg">{student.fullName}</span>
                   </Link>
                 </td>
-                <td className="py-3 text-muted-foreground">{formatUzDate(student.joinedAt)}</td>
+                <td className="py-3 text-muted">{formatUzDate(student.joinedAt)}</td>
                 <td className="py-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-raised px-2 py-1 font-mono text-xs text-muted">
                     <KeyRound className="size-3" />
                     {student.login}
                   </span>

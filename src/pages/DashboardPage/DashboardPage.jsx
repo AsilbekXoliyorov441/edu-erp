@@ -1,50 +1,369 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight, Users2 } from 'lucide-react'
-import { StatsOverview } from '@/widgets/StatsOverview/StatsOverview'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { BookOpen, CalendarClock, ChevronRight, Coins, Gift, PartyPopper, UserCheck, Users } from 'lucide-react'
 import { AnalyticsCharts } from '@/widgets/AnalyticsCharts/AnalyticsCharts'
 import { MonthlyGoalOverview } from '@/widgets/MonthlyGoal/MonthlyGoalOverview'
-import { Card, CardContent } from '@/shared/ui/card'
+import { Segmented } from '@/shared/kit/components/ui/Segmented'
+import { useCurrentMonthGoal } from '@/entities/monthly-goal/model/store'
+import { Table, THead, Th, TBody, Tr, Td } from '@/shared/ui/table'
+import { cn } from '@/shared/lib/utils'
+import { Bar, Kpi } from '@/shared/ui/metric'
+import { attendanceTone } from '@/shared/ui/metric-tone'
 import { useGroupStore } from '@/entities/group/model/store'
 import { useStudentStore } from '@/entities/student/model/store'
+import { useLessonStore } from '@/entities/lesson/model/store'
+import { useCoinEntryStore } from '@/entities/coin-entry/model/store'
+import { useAttendanceStore } from '@/entities/attendance/model/store'
+import { useGiftOrders } from '@/entities/gift-order/model/store'
+import { ORDER_STATUS } from '@/entities/gift-order/model/status'
+import { useAuthStore } from '@/entities/session/model/store'
+import { getAtRiskStudents, getGroupAttendanceOverview, getGroupStats } from '@/shared/lib/stats'
+import { LESSON_WEEKDAYS, getDayKey, getGroupSchedule, getMonthKey, getPreviousMonthKey } from '@/shared/lib/stats/monthlyGoal'
+import { formatMonthKey, formatRelativeUz, formatUzDate } from '@/shared/lib/date'
 import { ROUTES, STUDENT_STATUS } from '@/shared/config/constants'
 
-export function DashboardPage() {
-  const groups = useGroupStore((s) => s.items)
-  const students = useStudentStore((s) => s.items)
+const WEEKDAYS = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba']
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+const fmt = (n) => Math.round(Number(n ?? 0)).toLocaleString('ru-RU')
+
+/** Tashkent "now" as { weekday, hh:mm, date words }. */
+function tashkentNow() {
+  const d = new Date(Date.now() + 5 * 3600_000)
+  const hh = String(d.getUTCHours()).padStart(2, '0')
+  const mm = String(d.getUTCMinutes()).padStart(2, '0')
+  return { weekday: d.getUTCDay(), time: `${hh}:${mm}`, words: `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}, ${WEEKDAYS[d.getUTCDay()].toLowerCase()}` }
+}
+
+function greeting(time) {
+  const h = Number(time.slice(0, 2))
+  return h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : 'Xayrli kech'
+}
+
+const LESSON_STATE = {
+  done: { label: "O'tildi", cls: 'bg-ok-soft text-ok' },
+  now: { label: 'Hozir', cls: 'bg-brand text-on-brand' },
+  next: { label: 'Keyin', cls: 'bg-control text-muted' },
+  missed: { label: 'Boshlanmadi', cls: 'bg-danger-soft text-danger' },
+}
+
+/** A card with a title row: the one frame every block on this page shares. */
+function Panel({ title, hint, action, children, className, label }) {
+  return (
+    <section aria-label={label ?? title} className={cn('flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft', className)}>
+      <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-fg">{title}</h2>
+          {hint && <p className="mt-0.5 text-xs text-faint">{hint}</p>}
+        </div>
+        {action}
+      </header>
+      {children}
+    </section>
+  )
+}
+
+function MoreLink({ to, children }) {
+  return (
+    <Link to={to} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-accent hover:underline">
+      {children} <ChevronRight className="size-3.5" aria-hidden="true" />
+    </Link>
+  )
+}
+
+/** Today's lessons, in time order: what to open next is on top of the page. */
+function todayRows(today, groups, lessons, students) {
+  const todayKey = getDayKey()
+  return groups
+    .filter((g) => LESSON_WEEKDAYS[getGroupSchedule(g, lessons.filter((l) => l.groupId === g.id))]?.includes(today.weekday))
+    .sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''))
+    .map((g) => {
+      const held = lessons.some((l) => l.groupId === g.id && getDayKey(l.date) === todayKey)
+      const now = today.time
+      const state = held ? 'done' : g.startTime && g.endTime && now >= g.startTime && now < g.endTime ? 'now' : g.endTime && now >= g.endTime ? 'missed' : 'next'
+      return { group: g, state, count: students.filter((s) => s.groupId === g.id && s.status === STUDENT_STATUS.ACTIVE).length }
+    })
+}
+
+function TodayPanel({ rows }) {
+  const navigate = useNavigate()
+  const done = rows.filter((r) => r.state === 'done').length
+  return (
+    <Panel
+      title="Bugungi darslar"
+      hint={rows.length ? `${done} / ${rows.length} o'tildi` : 'Jadvalga ko‘ra bugun dars yo‘q'}
+      action={<MoreLink to={ROUTES.GROUPS}>Guruhlar</MoreLink>}
+    >
+      {rows.length === 0 ? (
+        <div className="flex grow flex-col items-center justify-center gap-2 px-5 pb-8 pt-4 text-center">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><CalendarClock className="size-5" aria-hidden="true" /></span>
+          <p className="text-sm text-muted">Bugun bo'sh kun. Keyingi darslar jadval bo'yicha shu yerda chiqadi.</p>
+        </div>
+      ) : (
+        <ul className="divide-y divide-line border-t border-line">
+          {rows.map(({ group, state, count }) => (
+            <li key={group.id}>
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.groupDetail(group.id))}
+                className={cn('group flex w-full items-center gap-4 px-5 py-3 text-left transition-colors hover:bg-raised', state === 'now' && 'bg-accent-soft/60')}
+              >
+                <span className="num w-[104px] shrink-0 text-sm">
+                  <span className={cn('font-semibold', state === 'done' ? 'text-faint' : 'text-fg')}>{group.startTime ?? '—'}</span>
+                  <span className="text-faint">{group.endTime ? ` – ${group.endTime}` : ''}</span>
+                </span>
+                <span className={cn('min-w-0 grow truncate text-sm font-semibold', state === 'done' ? 'text-muted' : 'text-fg')}>{group.name}</span>
+                <span className="num hidden shrink-0 items-center gap-1 text-xs text-faint sm:flex"><Users className="size-3.5" aria-hidden="true" /> {count}</span>
+                <span className={cn('w-[92px] shrink-0 rounded-full py-1 text-center text-xs font-semibold', LESSON_STATE[state].cls)}>{LESSON_STATE[state].label}</span>
+                <ChevronRight className="size-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  )
+}
+
+/** Everything that waits for the teacher, in one place, one tab per kind: low attendance,
+ * coins about to burn, gifts to confirm. The tab with work in it opens first. */
+function AttentionPanel({ atRisk, goalRisk, pending }) {
+  const tabs = [
+    { value: 'attendance', label: 'Davomat', count: atRisk.length },
+    { value: 'goal', label: 'Maqsad', count: goalRisk.length },
+    { value: 'orders', label: 'Buyurtma', count: pending.length },
+  ]
+  const [tab, setTab] = useState(() => tabs.find((t) => t.count > 0)?.value ?? 'attendance')
+  const total = atRisk.length + goalRisk.length + pending.length
+
+  const row = (key, to, title, sub, right) => (
+    <li key={key}>
+      <Link to={to} className="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-raised">
+        <span className="min-w-0 grow">
+          <span className="block truncate text-sm font-medium text-fg">{title}</span>
+          <span className="block truncate text-xs text-faint">{sub}</span>
+        </span>
+        {right}
+      </Link>
+    </li>
+  )
+
+  const list = {
+    attendance: atRisk.map((s) =>
+      row(s.studentId, ROUTES.studentProfile(s.studentId), s.fullName, s.groupName, (
+        <>
+          <Bar value={s.attendanceRate} tone="danger" className="w-14 shrink-0" />
+          <span className="num w-10 shrink-0 text-right text-sm font-semibold text-danger">{Math.round(s.attendanceRate)}%</span>
+        </>
+      )),
+    ),
+    goal: goalRisk.map(({ student, group, progress: p }) =>
+      row(student.id, ROUTES.studentProfile(student.id), student.fullName, `${group?.name ?? '—'} · yana ${p.coinsToHalf ?? p.coinsToGoal} coin`, (
+        <span className="num shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-xs font-semibold text-warn">{Math.round(p.percent)}%</span>
+      )),
+    ),
+    orders: pending.map((o) =>
+      row(o.id, ROUTES.ORDERS, o.giftName, `${o.studentName} · ${formatRelativeUz(o.createdAt)}`, (
+        <span className="num shrink-0 text-sm font-semibold text-coin">{fmt(o.giftPrice)}</span>
+      )),
+    ),
+  }
+  const empty = {
+    attendance: 'Hamma 70% dan yuqori qatnashyapti.',
+    goal: "Oylik maqsadda xavf ostidagi o'quvchi yo'q.",
+    orders: 'Tasdiqlanmagan buyurtma yo‘q.',
+  }
 
   return (
-    <div className="space-y-6">
-      <StatsOverview />
-      <MonthlyGoalOverview />
-      <AnalyticsCharts />
+    <Panel title="E'tibor kerak" hint={total ? `${total} ta narsa sizni kutyapti` : 'Hammasi joyida'} label="E'tibor talab qiladi">
+      <div className="px-5 pb-3">
+        <Segmented label="Turi" size="sm" value={tab} onChange={setTab} options={tabs} className="w-full [&>button]:grow" />
+      </div>
+      {list[tab].length === 0 ? (
+        <p className="mx-5 mb-5 flex items-center gap-2 rounded-xl bg-ok-soft px-3 py-2.5 text-sm font-medium text-ok">
+          <PartyPopper className="size-4 shrink-0" aria-hidden="true" /> {empty[tab]}
+        </p>
+      ) : (
+        <ul className="scrollbar-thin max-h-[300px] divide-y divide-line overflow-y-auto border-t border-line">{list[tab]}</ul>
+      )}
+      {tab === 'orders' && pending.length > 0 && (
+        <div className="border-t border-line px-5 py-2.5"><MoreLink to={ROUTES.ORDERS}>Barcha buyurtmalar</MoreLink></div>
+      )}
+    </Panel>
+  )
+}
 
-      <div>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-foreground">Tezkor havolalar</h2>
-          <Link to={ROUTES.GROUPS} className="flex items-center gap-1 text-sm text-primary hover:underline">
-            Barchasi <ArrowRight className="size-3.5" />
+/** The teacher's overview, read top to bottom in the order of the day:
+ * who I am and what today holds → the month in five figures → today's lessons and what waits for me
+ * → every group's health → the monthly goal in full → trends. */
+export function DashboardPage() {
+  const navigate = useNavigate()
+  const groups = useGroupStore((s) => s.items)
+  const students = useStudentStore((s) => s.items)
+  const lessons = useLessonStore((s) => s.items)
+  const coinEntries = useCoinEntryStore((s) => s.items)
+  const attendance = useAttendanceStore((s) => s.items)
+  const { items: orders } = useGiftOrders()
+  const centerName = useAuthStore((s) => s.centerName)
+  const fullName = useAuthStore((s) => s.fullName)
+  const { progress } = useCurrentMonthGoal()
+  const today = tashkentNow()
+
+  const m = useMemo(() => {
+    const month = getMonthKey()
+    const prev = getPreviousMonthKey(month)
+    const inMonth = (key) => new Set(lessons.filter((l) => getMonthKey(l.date) === key).map((l) => l.id))
+    const thisIds = inMonth(month)
+    const prevIds = inMonth(prev)
+    const sum = (ids) => coinEntries.filter((e) => ids.has(e.lessonId)).reduce((s, e) => s + e.value, 0)
+    const coinsNow = sum(thisIds)
+    const coinsPrev = sum(prevIds)
+    const att = attendance.filter((a) => thisIds.has(a.lessonId))
+    const attended = att.filter((a) => a.status === 'present' || a.status === 'late').length
+    const active = students.filter((s) => s.status === STUDENT_STATUS.ACTIVE)
+    return {
+      month,
+      lessonsThisMonth: thisIds.size,
+      coinsNow,
+      coinsDelta: coinsPrev ? Math.round(((coinsNow - coinsPrev) / coinsPrev) * 100) : null,
+      attendanceRate: att.length ? Math.round((attended / att.length) * 100) : null,
+      absences: att.filter((a) => a.status === 'absent').length,
+      active: active.length,
+      perGroup: groups.length ? Math.round(active.length / groups.length) : 0,
+      toDeliver: orders.filter((o) => o.status === ORDER_STATUS.ORDERED).length,
+      totalCoins: coinEntries.reduce((s, e) => s + e.value, 0),
+    }
+  }, [lessons, coinEntries, attendance, students, groups, orders])
+
+  const pending = useMemo(() => orders.filter((o) => o.status === ORDER_STATUS.PENDING), [orders])
+  const atRisk = useMemo(() => getAtRiskStudents({ students, groups, attendance }), [students, groups, attendance])
+  const goalRisk = useMemo(() => {
+    const byId = new Map(groups.map((g) => [g.id, g]))
+    return students
+      .filter((s) => s.status === STUDENT_STATUS.ACTIVE)
+      .map((s) => ({ student: s, group: byId.get(s.groupId), progress: progress?.get(s.id) }))
+      .filter((r) => r.progress && r.progress.possible > 0 && !r.progress.reached && !r.progress.halfReached)
+      .sort((a, b) => a.progress.percent - b.progress.percent)
+  }, [students, groups, progress])
+  const rows = todayRows(today, groups, lessons, students)
+  const groupRows = useMemo(
+    () =>
+      groups
+        .map((g) => ({
+          g,
+          st: getGroupStats(g, students, lessons, coinEntries),
+          rate: getGroupAttendanceOverview(lessons.filter((l) => l.groupId === g.id), attendance).attendanceRate,
+        }))
+        .sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101)),
+    [groups, students, lessons, coinEntries, attendance],
+  )
+  const first = (fullName ?? '').trim().split(/\s+/)[0]
+  const left = rows.filter((r) => r.state === 'next' || r.state === 'now').length
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-faint">
+            <span className="num">{today.words} · {today.time}</span>
+            {centerName ? ` · ${centerName}` : ''}
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-fg">
+            {greeting(today.time)}{first ? `, ${first}` : ''}
+          </h1>
+        </div>
+        <p className="text-sm text-muted">
+          {rows.length === 0 ? 'Bugun dars yo‘q' : left ? <>Bugun yana <b className="text-fg">{left} ta dars</b> bor</> : 'Bugungi darslar tugadi'}
+          {pending.length > 0 && <> · <Link to={ROUTES.ORDERS} className="font-semibold text-accent hover:underline">{pending.length} ta yangi buyurtma</Link></>}
+        </p>
+      </header>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <Kpi icon={Users} tone="brand" label="Faol o'quvchilar" value={fmt(m.active)} note={`${groups.length} guruh · o'rtacha ${m.perGroup} tadan`} />
+        <Kpi
+          icon={UserCheck}
+          tone="ok"
+          label={`Davomat · ${formatMonthKey(m.month)}`}
+          value={m.attendanceRate ?? '—'}
+          unit={m.attendanceRate != null ? '%' : undefined}
+          bar={m.attendanceRate}
+          barTone={attendanceTone(m.attendanceRate)}
+          note={`${m.absences} ta qoldirilgan dars`}
+        />
+        <Kpi icon={Coins} tone="coin" label="Berilgan coin · shu oy" value={fmt(m.coinsNow)} delta={m.coinsDelta} note={m.coinsDelta != null ? "o'tgan oyga nisbatan" : `Jami: ${fmt(m.totalCoins)}`} />
+        <Kpi icon={BookOpen} tone="info" label="Darslar · shu oy" value={fmt(m.lessonsThisMonth)} note={`Jami berilgan: ${fmt(m.totalCoins)} coin`} />
+        <Kpi
+          icon={Gift}
+          tone="pink"
+          label="Yangi buyurtmalar"
+          value={fmt(pending.length)}
+          note={m.toDeliver ? `${m.toDeliver} ta topshirilishi kerak` : 'Topshiriladigani yo‘q'}
+          to={ROUTES.ORDERS}
+        />
+      </div>
+
+      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <TodayPanel rows={rows} />
+        <AttentionPanel atRisk={atRisk} goalRisk={goalRisk} pending={pending} />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold tracking-[-0.01em] text-fg">Guruhlar holati</h2>
+            <p className="text-sm text-faint">Butun davr bo'yicha. Davomati past guruhlar tepada.</p>
+          </div>
+          <Link to={ROUTES.GROUPS} className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent">
+            Guruhlar sahifasi <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {groups.map((group) => (
-            <Link key={group.id} to={ROUTES.groupDetail(group.id)}>
-              <Card className="h-full transition-transform hover:-translate-y-0.5 hover:shadow-md">
-                <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
-                    <Users2 className="size-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">{group.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {students.filter((s) => s.groupId === group.id && s.status === STUDENT_STATUS.ACTIVE).length} o'quvchi
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        <Table label="Guruhlar holati">
+          <THead>
+            <Th>Guruh</Th>
+            <Th align="end" width="w-24">O'quvchi</Th>
+            <Th width="w-56" className="max-md:hidden">Davomat</Th>
+            <Th align="end" width="w-28">O'rtacha coin</Th>
+            <Th width="w-32" className="max-sm:hidden">Oxirgi dars</Th>
+            <Th width="w-10"><span className="sr-only">Ochish</span></Th>
+          </THead>
+          <TBody>
+            {groupRows.map(({ g, st, rate }) => {
+              return (
+                <Tr key={g.id} onOpen={() => navigate(ROUTES.groupDetail(g.id))}>
+                  <Td>
+                    <Link to={ROUTES.groupDetail(g.id)} className="font-medium text-fg hover:underline">{g.name}</Link>
+                    <span className="block text-xs text-faint">{st.lessonCount} dars o'tilgan</span>
+                  </Td>
+                  <Td align="end">{st.studentCount}</Td>
+                  <Td className="max-md:hidden">
+                    {rate == null ? (
+                      <span className="text-faint">—</span>
+                    ) : (
+                      <span className="flex items-center gap-2.5">
+                        <Bar value={rate} tone={attendanceTone(rate)} />
+                        <span className="num w-10 shrink-0 text-right text-sm">{Math.round(rate)}%</span>
+                      </span>
+                    )}
+                  </Td>
+                  <Td align="end">{st.avgCoins}</Td>
+                  <Td className="num text-muted max-sm:hidden">{st.lastLessonDate ? formatUzDate(st.lastLessonDate) : '—'}</Td>
+                  <Td><ChevronRight className="size-4 text-faint" aria-hidden="true" /></Td>
+                </Tr>
+              )
+            })}
+          </TBody>
+        </Table>
       </div>
+
+
+      <MonthlyGoalOverview />
+
+      <section aria-label="Tahlil" className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-lg font-bold tracking-[-0.01em] text-fg">Tahlil</h2>
+          <p className="text-sm text-faint">Coinlar dinamikasi, top o'quvchilar va guruhlar taqqoslanishi — filtr faqat shu bo'limga ta'sir qiladi.</p>
+        </div>
+        <AnalyticsCharts />
+      </section>
     </div>
   )
 }

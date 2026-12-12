@@ -1,23 +1,25 @@
 import { cva } from 'class-variance-authority'
 
+/** admin-ui buttons: `default` is the ONE main action of a screen (ink, not brand);
+ * everything else is `secondary`/`outline`; `ghost` in rows; `destructive` for what removes. */
 export const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 outline-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-[15px]',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover active:scale-[0.98]',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80 active:scale-[0.98]',
-        outline: 'border border-border bg-card/50 hover:bg-accent hover:text-accent-foreground active:scale-[0.98]',
-        ghost: 'hover:bg-accent hover:text-accent-foreground active:scale-[0.98]',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-[0.98]',
-        coin: 'bg-coin text-coin-foreground shadow-sm hover:brightness-105 active:scale-[0.98]',
-        link: 'text-primary underline-offset-4 hover:underline',
+        default: 'bg-primary text-on-primary hover:bg-primary-hover',
+        secondary: 'bg-control text-fg hover:bg-line-strong',
+        outline: 'border border-line bg-surface text-fg hover:border-line-strong hover:bg-raised',
+        ghost: 'text-muted hover:bg-raised hover:text-fg',
+        destructive: 'bg-danger-soft text-danger hover:bg-danger hover:text-on-accent',
+        coin: 'bg-coin-soft text-coin hover:bg-control',
+        link: 'h-auto px-0 text-accent underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-10 px-4 py-2 [&_svg]:size-4',
-        sm: 'h-8 rounded-lg px-3 text-xs [&_svg]:size-3.5',
-        lg: 'h-12 rounded-2xl px-6 text-base [&_svg]:size-5',
-        icon: 'h-10 w-10 [&_svg]:size-4',
+        default: 'h-8 px-3 text-sm',
+        sm: 'h-7 gap-1.5 px-2.5 text-xs',
+        lg: 'h-9 px-4 text-sm',
+        icon: 'size-8 text-sm',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

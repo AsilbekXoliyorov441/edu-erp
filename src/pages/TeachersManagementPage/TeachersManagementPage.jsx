@@ -35,7 +35,7 @@ export function TeachersManagementPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{teachers.length} ta xodim</p>
+        <p className="text-sm text-muted">{teachers.length} ta xodim</p>
         <div className="flex items-center gap-2">
           {isDirector && <CreateEduAdminDialog />}
           <CreateTeacherDialog />
@@ -53,7 +53,7 @@ export function TeachersManagementPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead>
-              <tr className="border-b border-border/60 text-left text-xs text-muted-foreground">
+              <tr className="border-b border-line/60 text-left text-xs text-muted">
                 <th className="py-2.5 font-medium">Ustoz</th>
                 <th className="py-2.5 font-medium">Username</th>
                 <th className="py-2.5 font-medium">Guruhlar</th>
@@ -68,11 +68,11 @@ export function TeachersManagementPage() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: index * 0.03 }}
-                  className="border-b border-border/40 last:border-0"
+                  className="border-b border-line/40 last:border-0"
                 >
                   <td className="py-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">{teacher.fullName}</span>
+                      <span className="font-medium text-fg">{teacher.fullName}</span>
                       {teacher.tenantRole === TENANT_ROLES.DIRECTOR && (
                         <Badge variant="coin" className="gap-1">
                           <Crown className="size-3" /> Direktor
@@ -86,14 +86,14 @@ export function TeachersManagementPage() {
                     </div>
                   </td>
                   <td className="py-3">
-                    <span className="inline-flex items-center rounded-lg bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
+                    <span className="inline-flex items-center rounded-lg bg-raised px-2 py-1 font-mono text-xs text-muted">
                       {teacher.username}
                     </span>
                   </td>
-                  <td className="py-3 text-muted-foreground">{teacher.groupCount} ta guruh</td>
+                  <td className="py-3 text-muted">{teacher.groupCount} ta guruh</td>
                   <td className="py-3">
                     {teacher.tenantRole === TENANT_ROLES.DIRECTOR ? (
-                      <span className="text-xs text-muted-foreground">—</span>
+                      <span className="text-xs text-muted">—</span>
                     ) : (
                       <Switch
                         checked={teacher.isSuperAdmin}

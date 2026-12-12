@@ -12,7 +12,7 @@ export const PinInput = React.forwardRef(({ value, onChange, className, ...props
     value={value}
     onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
     className={cn(
-      'h-12 w-full rounded-xl border border-input bg-card px-4 text-center font-mono text-2xl tracking-[0.6em] text-foreground shadow-sm outline-none transition-colors placeholder:tracking-normal placeholder:text-sm placeholder:font-sans placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+      'h-12 w-full rounded-xl border border-line-strong bg-surface px-4 text-center font-mono text-2xl tracking-[0.6em] text-fg outline-none transition-colors placeholder:tracking-normal placeholder:text-sm placeholder:font-sans placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50',
       className,
     )}
     {...props}

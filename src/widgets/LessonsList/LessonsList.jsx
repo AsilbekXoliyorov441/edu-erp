@@ -16,10 +16,10 @@ export function LessonsList({ lessons, coinEntries }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">{sorted.length} ta dars</p>
+        <p className="text-sm text-muted">{sorted.length} ta dars</p>
         <DeleteAllLessonsDialog lessons={sorted} />
       </div>
-      <div className="divide-y divide-border/50">
+      <div className="divide-y divide-line/50">
         {sorted.map((lesson, index) => {
           const entries = coinEntries.filter((e) => e.lessonId === lesson.id)
           const total = entries.reduce((sum, e) => sum + e.value, 0)
@@ -34,14 +34,11 @@ export function LessonsList({ lessons, coinEntries }) {
               className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                  <Calendar className="size-4" />
-                </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground">
-                    {lesson.lessonNumber}-dars <span className="text-muted-foreground">• {getMonthLabel(lesson.monthIndex)}</span>
+                  <p className="text-sm font-medium text-fg">
+                    {lesson.lessonNumber}-dars <span className="text-muted">• {getMonthLabel(lesson.monthIndex)}</span>
                   </p>
-                  <p className="text-xs text-muted-foreground">{formatUzDate(lesson.date, { withTime: true })}</p>
+                  <p className="text-xs text-muted">{formatUzDate(lesson.date, { withTime: true })}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 pl-12 sm:pl-0">

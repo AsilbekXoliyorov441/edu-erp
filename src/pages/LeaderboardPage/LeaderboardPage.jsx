@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Medal, Trophy } from 'lucide-react'
-import { Card, CardContent } from '@/shared/ui/card'
+import { Trophy } from 'lucide-react'
+import { Card } from '@/shared/ui/card'
+import { Table, THead, Th, TBody, Tr, Td } from '@/shared/ui/table'
+import { Bar, Kpi } from '@/shared/ui/metric'
+import { fmtNum } from '@/shared/ui/metric-tone'
 import { Badge } from '@/shared/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { EmptyState } from '@/shared/ui/empty-state'
@@ -17,11 +19,39 @@ import { getLeaderboardFromStats } from '@/shared/lib/stats'
 import { ROLES, ROUTES } from '@/shared/config/constants'
 import { cn } from '@/shared/lib/utils'
 
-const MEDAL_STYLES = [
-  'bg-linear-to-br from-amber-300 to-amber-500 text-amber-950',
-  'bg-linear-to-br from-slate-300 to-slate-400 text-slate-900',
-  'bg-linear-to-br from-orange-300 to-orange-500 text-orange-950',
-]
+/** The first three, side by side: second, first, third, the first one raised. */
+function Podium({ entries, groupName, selfId }) {
+  const order = [entries[1], entries[0], entries[2]].filter(Boolean)
+  const height = { 1: 'sm:pt-10', 2: 'sm:pt-5', 3: 'sm:pt-2' }
+  return (
+    <section aria-label="Eng yaxshi uchtalik" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+      {order.map((e) => (
+        <Link
+          key={e.student.id}
+          to={ROUTES.studentProfile(e.student.id)}
+          className={cn(
+            'flex flex-col items-center gap-2 rounded-2xl border px-4 pb-5 text-center transition-colors',
+            e.rank === 1 ? 'border-brand bg-brand pt-6 text-on-brand hover:bg-brand-hover' : 'border-line bg-surface pt-5 hover:border-brand/50',
+            height[e.rank],
+            e.student.id === selfId && 'ring-2 ring-brand ring-offset-2 ring-offset-canvas',
+          )}
+        >
+          <span className={cn('text-xs font-semibold tracking-[0.06em] uppercase', e.rank === 1 ? 'text-white/80' : 'text-faint')}>
+            {e.rank}-o'rin
+          </span>
+          <StudentAvatar student={e.student} size="lg" className={e.rank === 1 ? 'ring-4 ring-white/30' : ''} />
+          <span className="flex flex-col">
+            <span className="truncate text-base font-semibold">{e.student.fullName}</span>
+            <span className={cn('text-xs', e.rank === 1 ? 'text-white/75' : 'text-faint')}>{groupName(e.student.groupId)}</span>
+          </span>
+          <span className={cn('num text-2xl font-semibold tracking-[-0.02em]', e.rank === 1 ? 'text-white' : 'text-fg')}>
+            {fmtNum(e.total)} <span className={cn('text-sm font-medium', e.rank === 1 ? 'text-white/75' : 'text-muted')}>coin</span>
+          </span>
+        </Link>
+      ))}
+    </section>
+  )
+}
 
 export function LeaderboardPage() {
   const role = useAuthStore((s) => s.role)
@@ -46,8 +76,15 @@ export function LeaderboardPage() {
     [period, students, stats, scopedGroupId],
   )
 
+  const groupNameById = new Map(groups.map((g) => [g.id, g.name]))
+  const groupName = (id) => groupNameById.get(id) ?? '—'
+  const total = ranking.reduce((s, r) => s + r.total, 0)
+  const top = ranking[0]?.total ?? 0
+  const sorted = ranking.map((r) => r.total).sort((a, b) => a - b)
+  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0
+
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-5">
       {role === ROLES.STUDENT && <MonthlyGoalCard studentId={userId} isSelf compact />}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -81,51 +118,52 @@ export function LeaderboardPage() {
       </div>
 
       {ranking.length === 0 ? (
-        <EmptyState icon={Trophy} title="Reyting bo'sh" description="Bu filtr bo'yicha hali o'quvchi topilmadi." />
-      ) : (
         <Card>
-          <CardContent className="divide-y divide-border/50 p-2 sm:p-3">
-            <AnimatePresence initial={false}>
+          <EmptyState icon={Trophy} title="Reyting bo'sh" description="Bu filtr bo'yicha hali o'quvchi topilmadi." />
+        </Card>
+      ) : (
+        <>
+          <Podium entries={ranking.slice(0, 3)} groupName={groupName} selfId={role === ROLES.STUDENT ? userId : null} />
+
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Kpi label="Reytingda" value={ranking.length} unit="o'quvchi" />
+            <Kpi label="Jami coin" value={fmtNum(total)} note={period === 'all' ? 'joriy balanslar yig‘indisi' : `${period}-oyda yig‘ilgan`} />
+            <Kpi label="O'rtacha" value={fmtNum(total / ranking.length)} unit="coin" note={`Mediana: ${fmtNum(median)}`} />
+            <Kpi label="1-o'rin bilan farq" value={ranking[1] ? fmtNum(ranking[0].total - ranking[1].total) : '—'} unit="coin" note="1- va 2-o'rin orasida" />
+          </div>
+
+          <Table label="Reyting">
+            <THead>
+              <Th width="w-14" align="end">#</Th>
+              <Th>O'quvchi</Th>
+              <Th className="max-md:hidden">Guruh</Th>
+              <Th width="w-64" className="max-lg:hidden">Yetakchiga nisbatan</Th>
+              <Th align="end" width="w-28">Coin</Th>
+            </THead>
+            <TBody>
               {ranking.map((entry) => {
                 const isSelf = role === ROLES.STUDENT && entry.student.id === userId
                 return (
-                  <motion.div
-                    key={entry.student.id}
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ layout: { type: 'spring', stiffness: 300, damping: 30 } }}
-                  >
-                    <Link
-                      to={ROUTES.studentProfile(entry.student.id)}
-                      className={cn(
-                        'flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent/60',
-                        isSelf && 'bg-secondary/70 ring-1 ring-primary/30',
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                          entry.rank <= 3 ? MEDAL_STYLES[entry.rank - 1] : 'bg-muted text-muted-foreground',
-                        )}
-                      >
-                        {entry.rank <= 3 ? <Medal className="size-4" /> : entry.rank}
-                      </div>
-                      <StudentAvatar student={entry.student} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-foreground">
-                          {entry.student.fullName} {isSelf && <span className="text-xs text-primary">(Siz)</span>}
-                        </p>
-                      </div>
-                      <Badge variant="coin">{entry.total} coin</Badge>
-                    </Link>
-                  </motion.div>
+                  <Tr key={entry.student.id} selected={isSelf}>
+                    <Td align="end" className="font-semibold text-faint">{entry.rank}</Td>
+                    <Td>
+                      <Link to={ROUTES.studentProfile(entry.student.id)} className="flex items-center gap-2.5">
+                        <StudentAvatar student={entry.student} size="sm" />
+                        <span className="truncate font-medium text-fg hover:underline">{entry.student.fullName}</span>
+                        {isSelf && <Badge>Siz</Badge>}
+                      </Link>
+                    </Td>
+                    <Td className="text-muted max-md:hidden">{groupName(entry.student.groupId)}</Td>
+                    <Td className="max-lg:hidden">
+                      <Bar value={top ? (entry.total / top) * 100 : 0} />
+                    </Td>
+                    <Td align="end" className="font-semibold text-fg">{fmtNum(entry.total)}</Td>
+                  </Tr>
                 )
               })}
-            </AnimatePresence>
-          </CardContent>
-        </Card>
+            </TBody>
+          </Table>
+        </>
       )}
     </div>
   )

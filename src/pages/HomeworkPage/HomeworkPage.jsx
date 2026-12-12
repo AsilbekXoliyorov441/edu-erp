@@ -77,10 +77,10 @@ function HandInForm({ homework, onDone }) {
       {files.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {files.map((f, i) => (
-            <span key={`${f.name}:${i}`} className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1.5 text-xs font-medium">
+            <span key={`${f.name}:${i}`} className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-raised px-2.5 py-1.5 text-xs font-medium">
               {f.type === 'application/pdf' ? <FileText className="size-3.5" /> : <ImagePlus className="size-3.5" />}
               <span className="max-w-[160px] truncate">{f.name}</span>
-              <button type="button" aria-label="Olib tashlash" onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))} className="cursor-pointer text-muted-foreground hover:text-foreground">
+              <button type="button" aria-label="Olib tashlash" onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))} className="cursor-pointer text-muted hover:text-fg">
                 <X className="size-3.5" />
               </button>
             </span>
@@ -106,7 +106,7 @@ function HandInForm({ homework, onDone }) {
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Topshirish
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         Vazifani o'zingiz bajaring: AI yordamida yozilgan ish aniqlansa, coin kamaytiriladi va ustozga ko'rinadi.
       </p>
     </div>
@@ -119,12 +119,12 @@ function FilesHomework({ homework, now }) {
   const open = homework.dueAt > now
   const canHandIn = open && (!sub || sub.status === 'failed')
   return (
-    <Card className={cn(canHandIn && 'border-primary/40')}>
+    <Card className={cn(canHandIn && 'border-accent/40')}>
       <CardContent className="space-y-4 p-5">
         <HomeworkHeader homework={homework} now={now} />
         {sub && <Verdict sub={sub} maxCoins={homework.maxCoins} />}
         {canHandIn && <HandInForm homework={homework} />}
-        {!open && !sub && <p className="text-sm font-medium text-destructive">Muddat tugagan — topshirilmadi.</p>}
+        {!open && !sub && <p className="text-sm font-medium text-danger">Muddat tugagan — topshirilmadi.</p>}
       </CardContent>
     </Card>
   )
@@ -141,10 +141,10 @@ function homeworkState(lesson, now) {
 }
 
 const STATE_STYLE = {
-  open: 'border-primary bg-primary/10 text-primary',
-  done: 'border-success/50 bg-success/10 text-success',
-  missed: 'border-destructive/40 bg-destructive/5 text-destructive',
-  none: 'border-border bg-card text-muted-foreground',
+  open: 'border-accent bg-accent-soft text-accent',
+  done: 'border-ok/40 bg-ok-soft text-ok',
+  missed: 'border-danger/40 bg-danger-soft text-danger',
+  none: 'border-line bg-surface text-muted',
 }
 
 /** The lessons as a scrollable row of chips: which ones have homework, and its state. */
@@ -168,10 +168,10 @@ function LessonPicker({ lessons, selectedId, onSelect, now }) {
               className={cn(
                 'flex h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border px-3 text-xs font-semibold transition-colors',
                 STATE_STYLE[state],
-                selected && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+                selected && 'ring-2 ring-accent ring-offset-canvas',
               )}
             >
-              <span className="flex items-center gap-1 text-sm font-black">
+              <span className="flex items-center gap-1 text-sm font-semibold">
                 {state === 'done' && <Check className="size-3.5" />}
                 {state === 'open' && <CircleDot className="size-3.5" />}
                 {l.number}-dars
@@ -184,7 +184,7 @@ function LessonPicker({ lessons, selectedId, onSelect, now }) {
           <button
             type="button"
             onClick={() => setAll((v) => !v)}
-            className="flex h-14 cursor-pointer items-center rounded-xl border border-dashed border-border px-3 text-xs font-semibold text-muted-foreground hover:bg-accent"
+            className="flex h-14 cursor-pointer items-center rounded-xl border border-dashed border-line px-3 text-xs font-semibold text-muted hover:bg-accent-soft"
           >
             {all ? 'Faqat vazifali darslar' : `Hamma darslar (+${hidden})`}
           </button>
@@ -220,8 +220,8 @@ export function HomeworkPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Uy vazifalari</h2>
-        <p className="text-sm text-muted-foreground">Darsni tanlang — vazifa bo'lsa, masalalarni shu yerda ishlang. AI darhol tekshiradi va coin tushadi.</p>
+        <h2 className="text-lg font-semibold text-fg">Uy vazifalari</h2>
+        <p className="text-sm text-muted">Darsni tanlang — vazifa bo'lsa, masalalarni shu yerda ishlang. AI darhol tekshiradi va coin tushadi.</p>
       </div>
       {lessons.length === 0 ? (
         <EmptyState icon={BookOpenCheck} title="Hali dars o'tilmagan" description="Darslar va ularning uy vazifalari shu yerda paydo bo'ladi." />

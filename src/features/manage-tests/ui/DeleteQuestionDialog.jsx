@@ -28,7 +28,7 @@ export function DeleteQuestionDialog({ testId, question }) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-destructive" aria-label="Savolni o'chirish">
+        <Button variant="ghost" size="icon" className="size-8 text-muted hover:text-danger" aria-label="Savolni o'chirish">
           <Trash2 className="size-4" />
         </Button>
       </AlertDialogTrigger>

@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Loader2, ShieldAlert } from 'lucide-react'
 import { useMyTownDeals, useTownActions } from '@/entities/town/model/store'
 import { DEAL, dealStep, formatMoney } from '@/shared/config/town'
+import { Badge } from '@/shared/ui/badge'
 import { cn } from '@/shared/lib/utils'
 
 function useNow(ms) {
@@ -41,24 +42,21 @@ function DealRow({ deal, now, compact }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border p-3 shadow-sm',
-        selling
-          ? 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100'
-          : 'border-sky-300 bg-sky-50 text-sky-950 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-100',
+        'rounded-xl border border-line bg-surface px-4 py-3 text-fg',
       )}
       role="status"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-2xl" aria-hidden="true">{step.icon}</span>
+        <Badge variant={selling ? 'warning' : 'default'}>{selling ? 'Sotuv' : 'Xarid'}</Badge>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">
+          <p className="text-sm font-semibold">
             {selling
               ? `${deal.label} sotilmoqda — @${deal.other}, ${formatMoney(deal.price)}`
               : `${deal.label} — @${deal.other}dan sotib olyapsiz, ${formatMoney(deal.price)}`}
           </p>
-          {!compact && <p className="text-xs opacity-80">{step.title}: {step.desc}</p>}
+          {!compact && <p className="text-xs text-muted">{step.title}: {step.desc}</p>}
         </div>
-        <span className="rounded-lg bg-black/10 px-2 py-1 font-mono text-sm font-bold tabular-nums dark:bg-white/10">
+        <span className="num rounded-md bg-control px-2 py-0.5 text-sm font-medium">
           {clock(deal.closesAt - now)} qoldi
         </span>
         {selling && (
@@ -66,18 +64,18 @@ function DealRow({ deal, now, compact }) {
             type="button"
             onClick={cancel}
             disabled={busy}
-            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+            className="flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-danger-soft px-2.5 text-xs font-medium text-danger transition-colors hover:bg-danger hover:text-on-accent disabled:opacity-60"
           >
             {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldAlert className="size-3.5" />}
             Bu men emasman — bekor qilish
           </button>
         )}
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-        <div className={cn('h-full rounded-full transition-[width] duration-1000', selling ? 'bg-amber-500' : 'bg-sky-500')} style={{ width: `${Math.round(frac * 100)}%` }} />
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-control">
+        <div className={cn('h-full rounded-full transition-[width] duration-1000', selling ? 'bg-warn' : 'bg-accent')} style={{ width: `${Math.round(frac * 100)}%` }} />
       </div>
       {!compact && !selling && (
-        <p className="mt-1.5 text-[11px] opacity-70">Pulingiz bitim tugaguncha bankda saqlanadi. Egasi bekor qilsa, to'liq qaytariladi.</p>
+        <p className="mt-1.5 text-xs text-faint">Pulingiz bitim tugaguncha bankda saqlanadi. Egasi bekor qilsa, to'liq qaytariladi.</p>
       )}
     </div>
   )

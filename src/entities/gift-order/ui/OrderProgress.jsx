@@ -21,18 +21,18 @@ export function OrderProgress({ status, className }) {
           <li key={step.key} className="flex flex-1 items-center gap-1.5">
             <span
               className={cn(
-                'flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
-                done ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
-                index === current && status !== 'delivered' && 'ring-4 ring-primary/15',
+                'flex size-5 shrink-0 items-center justify-center rounded-full text-2xs font-semibold',
+                done ? 'bg-primary text-on-primary' : 'bg-raised text-muted',
+                index === current && status !== 'delivered' && ' ring-accent/40',
               )}
             >
               {done ? <Check className="size-3" strokeWidth={3} /> : index + 1}
             </span>
-            <span className={cn('truncate text-xs', done ? 'font-medium text-foreground' : 'text-muted-foreground')}>
+            <span className={cn('truncate text-xs', done ? 'font-medium text-fg' : 'text-muted')}>
               {step.label}
             </span>
             {index < STEPS.length - 1 && (
-              <span className={cn('h-px min-w-3 flex-1', index < current ? 'bg-primary' : 'bg-border')} />
+              <span className={cn('h-px min-w-3 flex-1', index < current ? 'bg-primary' : 'bg-line')} />
             )}
           </li>
         )

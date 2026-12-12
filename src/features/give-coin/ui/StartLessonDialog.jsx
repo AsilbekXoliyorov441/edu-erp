@@ -47,8 +47,8 @@ function savedSeconds() {
 function SecondsPicker({ value, onChange }) {
   return (
     <div className="mb-4">
-      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-        <Timer className="size-4 text-primary" /> Har bir savolga vaqt
+      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fg">
+        <Timer className="size-4 text-accent" /> Har bir savolga vaqt
       </p>
       <div className="grid grid-cols-4 gap-2">
         {LESSON_QUIZ.SECONDS_OPTIONS.map((sec) => (
@@ -57,8 +57,8 @@ function SecondsPicker({ value, onChange }) {
             type="button"
             onClick={() => onChange(sec)}
             className={cn(
-              'h-10 rounded-xl border-2 text-sm font-bold transition-colors',
-              value === sec ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-accent',
+              'h-10 rounded-xl border-2 text-sm font-semibold transition-colors',
+              value === sec ? 'border-accent bg-accent-soft text-accent' : 'border-line hover:bg-accent-soft',
             )}
           >
             {sec}s
@@ -86,18 +86,18 @@ function TopicPicker({ group, selected, onToggle }) {
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Mavzuni qidirish"
-          className="h-10 w-full rounded-xl border border-border bg-background pr-3 pl-9 text-sm outline-none focus:border-primary"
+          className="h-10 w-full rounded-xl border border-line bg-canvas pr-3 pl-9 text-sm outline-none focus:border-accent"
         />
       </div>
       <div className="max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
         {topics.length === 0 && (
-          <p className="py-6 text-center text-sm text-muted-foreground">Savollari bor mavzu topilmadi.</p>
+          <p className="py-6 text-center text-sm text-muted">Savollari bor mavzu topilmadi.</p>
         )}
         {topics.map((t) => {
           const checked = selected.includes(t.id)
@@ -108,20 +108,20 @@ function TopicPicker({ group, selected, onToggle }) {
               onClick={() => onToggle(t.id)}
               className={cn(
                 'flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition-colors',
-                checked ? 'border-primary bg-primary/5' : 'border-border hover:bg-accent',
+                checked ? 'border-accent bg-accent-soft' : 'border-line hover:bg-accent-soft',
               )}
             >
               <span
                 className={cn(
                   'flex size-5 shrink-0 items-center justify-center rounded-md border-2',
-                  checked ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40',
+                  checked ? 'border-accent bg-primary text-on-primary' : 'border-line-strong/40',
                 )}
               >
                 {checked && <Check className="size-3.5" strokeWidth={3} />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-foreground">{t.title}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="block truncate text-sm font-semibold text-fg">{t.title}</span>
+                <span className="text-xs text-muted">
                   {t.questionCount} savol{t.attached ? ' · guruhga biriktirilgan' : ''}
                 </span>
               </span>
@@ -201,17 +201,17 @@ export function StartLessonDialog({ group, onStart, disabled, lessons = [] }) {
               </DialogHeader>
               <div className="py-4">
                 {gradedToday && !day && (
-                  <p className="mb-3 flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                  <p className="mb-3 flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2 text-sm font-medium text-accent">
                     <CalendarCheck className="size-4 shrink-0" /> Bugungi dars allaqachon baholangan.
                   </p>
                 )}
                 <LessonCalendar group={group} lessons={lessons} selected={day} onSelect={setDay} />
               </div>
               <DialogFooter className="items-center gap-3 sm:justify-between">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted">
                   {day ? (
                     <>
-                      Tanlangan: <b className="text-foreground">{formatDayKey(day)}</b>
+                      Tanlangan: <b className="text-fg">{formatDayKey(day)}</b>
                     </>
                   ) : (
                     'Kunni tanlang'
@@ -226,7 +226,7 @@ export function StartLessonDialog({ group, onStart, disabled, lessons = [] }) {
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <ListChecks className="size-5 text-primary" /> Savol-javob testi
+                  <ListChecks className="size-5 text-accent" /> Savol-javob testi
                 </DialogTitle>
                 <DialogDescription>
                   Qaysi mavzulardan tuzay? Har bir o'quvchiga {LESSON_QUIZ.QUESTION_COUNT} ta tasodifiy savol

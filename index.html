@@ -5,13 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <title>Coin System — PDP Frontend</title>
+    <title>Coin System</title>
     <script>
       (function () {
         try {
@@ -19,8 +13,9 @@
           var theme = stored ? JSON.parse(stored) : null;
           var isDark =
             theme === 'dark' ||
-            (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (isDark) document.documentElement.classList.add('dark');
+          document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
         } catch (e) {}
       })();
     </script>

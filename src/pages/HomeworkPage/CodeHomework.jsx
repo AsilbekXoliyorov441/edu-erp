@@ -86,18 +86,18 @@ function Exercise({ homework, index, text, answer, result, solution, locked }) {
   }
 
   return (
-    <div className={cn('space-y-3 rounded-2xl border p-4', done ? 'border-success/40 bg-success/5' : 'border-border/70 bg-card')}>
+    <div className={cn('space-y-3 rounded-xl border p-4', done ? 'border-ok/40 bg-ok-soft' : 'border-line/70 bg-surface')}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
           <span
             className={cn(
-              'flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-black',
-              done ? 'bg-success text-white' : 'bg-primary/10 text-primary',
+              'flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-semibold',
+              done ? 'bg-ok text-on-accent' : 'bg-accent-soft text-accent',
             )}
           >
             {done ? <Check className="size-4" /> : index + 1}
           </span>
-          <p className="pt-0.5 text-sm leading-relaxed whitespace-pre-line text-foreground">{text}</p>
+          <p className="pt-0.5 text-sm leading-relaxed whitespace-pre-line text-fg">{text}</p>
         </div>
         {result && <Badge variant={scoreTone(result.score)} className="shrink-0">{result.score}/10</Badge>}
       </div>
@@ -116,18 +116,18 @@ function Exercise({ homework, index, text, answer, result, solution, locked }) {
       />
 
       {result && (
-        <div className="flex items-start gap-2.5 rounded-xl bg-muted/60 px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
-          <Bot className="mt-0.5 size-4 shrink-0 text-primary" />
+        <div className="flex items-start gap-2.5 rounded-xl bg-raised px-3.5 py-2.5 text-sm leading-relaxed text-fg">
+          <Bot className="mt-0.5 size-4 shrink-0 text-accent" />
           <p className="whitespace-pre-line">{result.feedback}</p>
         </div>
       )}
 
       {solution && (
         <div className="space-y-1.5">
-          <p className="flex items-center gap-1.5 text-xs font-bold text-success">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-ok">
             <Lightbulb className="size-3.5" /> {homework.solutions?.[index] ? 'Ustoz yechimi' : 'Namunaviy yechim (AI)'}
           </p>
-          <pre className="overflow-x-auto rounded-xl border border-success/30 bg-[#282c34] p-3 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-[#abb2bf]">
+          <pre className="overflow-x-auto rounded-xl border border-ok/40 bg-[#282c34] p-3 font-mono text-sm leading-relaxed whitespace-pre-wrap text-[#abb2bf]">
             {solutionCode(solution)}
           </pre>
         </div>
@@ -140,7 +140,7 @@ function Exercise({ homework, index, text, answer, result, solution, locked }) {
               <Pencil className="size-3.5" /> Tahrirlash
             </Button>
           ) : (
-            <Button size="sm" disabled={busy} onClick={() => save(true)} className="bg-success text-white hover:bg-success/90">
+            <Button size="sm" disabled={busy} onClick={() => save(true)} className="bg-ok text-on-accent hover:bg-ok-soft">
               {busy ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />} Done
             </Button>
           )}
@@ -181,12 +181,12 @@ export function CodeHomework({ homework, now }) {
         <CardContent className="space-y-3 p-5">
           <HomeworkHeader homework={homework} now={now} />
           {!handedIn && open && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Har bir masalani muharrirda yozing va <b>Done</b> ni bosing. Hammasi tayyor bo'lgach — <b>Yakunlash</b>. Kodni o'zingiz yozing: boshqa joydan qo'yilgan (paste) kod AI
               va ustozga ko'rinadi, coin kamayadi.
             </p>
           )}
-          {!open && !handedIn && <p className="text-sm font-medium text-destructive">Muddat tugagan — vazifa yuborilmadi.</p>}
+          {!open && !handedIn && <p className="text-sm font-medium text-danger">Muddat tugagan — vazifa yuborilmadi.</p>}
           {sub && sub.status !== 'draft' && <Verdict sub={sub} maxCoins={homework.maxCoins} />}
         </CardContent>
       </Card>
@@ -205,13 +205,13 @@ export function CodeHomework({ homework, now }) {
       ))}
 
       {!locked && (
-        <div className="sticky bottom-20 z-[5] flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_10px_30px_rgba(15,23,42,.10)] lg:bottom-4">
+        <div className="sticky bottom-20 z-[5] flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-[0_10px_30px_rgba(15,23,42,.10)] lg:bottom-4">
           <div className="min-w-0 space-y-1">
-            <p className="text-sm font-bold text-foreground">
+            <p className="text-sm font-semibold text-fg">
               {doneCount}/{homework.exercises.length} masala tayyor
             </p>
-            <div className="h-1.5 w-40 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-success transition-[width]" style={{ width: `${(doneCount / homework.exercises.length) * 100}%` }} />
+            <div className="h-1.5 w-40 overflow-hidden rounded-full bg-raised">
+              <div className="h-full rounded-full bg-ok transition-[width]" style={{ width: `${(doneCount / homework.exercises.length) * 100}%` }} />
             </div>
           </div>
           <Button onClick={send} disabled={!allDone || sending} title={allDone ? undefined : 'Avval hamma masalada Done ni bosing'}>

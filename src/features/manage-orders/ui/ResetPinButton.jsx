@@ -42,7 +42,7 @@ export function ResetPinButton({ student }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Xarid PIN-kodini tiklash</AlertDialogTitle>
           <AlertDialogDescription>
-            <b className="text-foreground">{student.fullName}</b>ning PIN-kodi o'chiriladi. Keyingi buyurtmada o'quvchi
+            <b className="text-fg">{student.fullName}</b>ning PIN-kodi o'chiriladi. Keyingi buyurtmada o'quvchi
             yangi PIN o'rnatadi. Buni faqat o'quvchining o'zi so'raganda qiling — ehtimol uning hisobiga boshqa odam kirgan.
           </AlertDialogDescription>
         </AlertDialogHeader>

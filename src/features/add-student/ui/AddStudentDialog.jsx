@@ -40,7 +40,7 @@ export function AddStudentDialog({ group }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-1.5">
+        <Button variant="secondary">
           <UserPlus className="size-4" /> O'quvchi qo'shish
         </Button>
       </DialogTrigger>

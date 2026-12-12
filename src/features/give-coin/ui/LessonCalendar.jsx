@@ -68,17 +68,17 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
           aria-label="Oldingi oy"
-          className="flex size-9 cursor-pointer items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-lg hover:bg-raised"
         >
           <ChevronLeft className="size-4" />
         </button>
-        <p className="text-sm font-bold text-foreground">{formatUzMonthYear(year, mon - 1)}</p>
+        <p className="text-sm font-semibold text-fg">{formatUzMonthYear(year, mon - 1)}</p>
         <button
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, 1))}
           disabled={!canGoNext}
           aria-label="Keyingi oy"
-          className="flex size-9 cursor-pointer items-center justify-center rounded-lg hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-gray-800"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-lg hover:bg-raised disabled:cursor-not-allowed disabled:opacity-30"
         >
           <ChevronRight className="size-4" />
         </button>
@@ -86,7 +86,7 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
 
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAY_LABELS.map((w) => (
-          <span key={w} className="pb-1 text-[11px] font-semibold text-muted-foreground">
+          <span key={w} className="pb-1 text-2xs font-semibold text-muted">
             {w}
           </span>
         ))}
@@ -113,20 +113,20 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
               }
               className={cn(
                 'relative flex aspect-square flex-col items-center justify-center rounded-lg text-sm font-semibold transition-colors',
-                d.status === 'graded' && 'cursor-not-allowed bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300',
-                d.status === 'missed' && 'cursor-pointer bg-red-50 text-red-600 ring-1 ring-red-200 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30',
-                d.status === 'lesson' && 'cursor-pointer bg-gray-100 text-foreground hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700',
-                d.status === 'off' && 'cursor-pointer text-muted-foreground hover:bg-gray-100 dark:hover:bg-gray-800',
-                d.status === 'upcoming' && 'cursor-not-allowed border border-dashed border-gray-300 text-muted-foreground dark:border-gray-700',
-                d.status === 'future' && 'cursor-not-allowed text-muted-foreground/40',
-                d.isToday && 'outline-2 outline-offset-1 outline-blue-500',
-                isSelected && 'bg-blue-600 text-white ring-2 ring-blue-300 hover:bg-blue-600',
+                d.status === 'graded' && 'cursor-not-allowed bg-accent-soft text-accent',
+                d.status === 'missed' && 'cursor-pointer bg-danger-soft text-danger ring-1 ring-danger/40 hover:bg-danger-soft',
+                d.status === 'lesson' && 'cursor-pointer bg-raised text-fg hover:bg-raised',
+                d.status === 'off' && 'cursor-pointer text-muted hover:bg-raised',
+                d.status === 'upcoming' && 'cursor-not-allowed border border-dashed border-line-strong text-muted',
+                d.status === 'future' && 'cursor-not-allowed text-muted/40',
+                d.isToday && 'outline-2 outline-offset-1 outline-accent',
+                isSelected && 'bg-accent text-on-accent ring-2 ring-accent/40 hover:bg-accent',
               )}
             >
               {d.day}
               {d.status === 'graded' && <Check className="absolute right-0.5 bottom-0.5 size-3" strokeWidth={3} />}
               {d.count > 1 && (
-                <span className="absolute -top-1.5 -right-1.5 rounded-full bg-red-500 px-1 text-[9px] leading-4 font-black text-white">
+                <span className="absolute -top-1.5 -right-1.5 rounded-full bg-danger px-1 text-2xs leading-4 font-semibold text-on-accent">
                   {d.count}×
                 </span>
               )}
@@ -135,28 +135,28 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
         })}
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-2xs text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded bg-blue-100 dark:bg-blue-500/20" /> Baholangan
+          <span className="size-3 rounded bg-accent-soft" /> Baholangan
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded bg-red-50 ring-1 ring-red-200 dark:bg-red-500/10" /> Qoldirilgan dars kuni
+          <span className="size-3 rounded bg-danger-soft ring-1 ring-danger/40" /> Qoldirilgan dars kuni
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded bg-gray-100 dark:bg-gray-800" /> Dars kuni
+          <span className="size-3 rounded bg-raised" /> Dars kuni
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded bg-blue-600" /> Tanlangan
+          <span className="size-3 rounded bg-accent" /> Tanlangan
         </span>
       </div>
 
-      <div className="rounded-xl bg-gray-100 px-3 py-2.5 text-sm dark:bg-gray-800/60">
-        <p className="font-medium text-foreground">
-          Bu oy: <span className="text-blue-600 dark:text-blue-400">{graded} ta dars baholangan</span>
+      <div className="rounded-xl bg-raised px-3 py-2.5 text-sm">
+        <p className="font-medium text-fg">
+          Bu oy: <span className="text-accent">{graded} ta dars baholangan</span>
           {missed.length > 0 && (
             <>
               {' • '}
-              <span className="text-red-600 dark:text-red-400">{missed.length} ta dars kuni qoldirilgan</span>
+              <span className="text-danger">{missed.length} ta dars kuni qoldirilgan</span>
             </>
           )}
         </p>
@@ -170,8 +170,8 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
                 className={cn(
                   'cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold',
                   d.key === selected
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50 dark:bg-gray-900 dark:ring-red-500/30',
+                    ? 'bg-accent text-on-accent'
+                    : 'bg-surface text-danger ring-1 ring-danger/40 hover:bg-danger-soft',
                 )}
               >
                 {formatDayKey(d.key)}

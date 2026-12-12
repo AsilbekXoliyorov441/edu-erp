@@ -9,12 +9,11 @@ import { cn } from '@/shared/lib/utils'
 const GRID =
   'grid grid-cols-[28px_minmax(200px,1fr)_136px_236px_236px_84px_44px] items-center gap-x-[12px]'
 
-const AVATAR_PALETTE = ['#A21CAF', '#BE185D', '#C2410C', '#0F766E', '#4338CA', '#7C3AED', '#0369A1', '#B45309', '#BE123C']
 
 const ATTENDANCE_OPTIONS = [
-  { value: 'present', label: 'Keldi', icon: Check, strokeWidth: 2.6, color: 'var(--cs-keldi)' },
-  { value: 'late', label: 'Kechikdi', icon: Clock, strokeWidth: 2.4, color: 'var(--cs-kechikdi)' },
-  { value: 'absent', label: 'Kelmadi', icon: X, strokeWidth: 2.6, color: 'var(--cs-kelmadi)' },
+  { value: 'present', label: 'Keldi', icon: Check, strokeWidth: 2.6, color: 'var(--ok)' },
+  { value: 'late', label: 'Kechikdi', icon: Clock, strokeWidth: 2.4, color: 'var(--warn)' },
+  { value: 'absent', label: 'Kelmadi', icon: X, strokeWidth: 2.6, color: 'var(--danger)' },
 ]
 
 const FILTERS = [
@@ -23,27 +22,18 @@ const FILTERS = [
   { value: 'absent', label: 'Kelmaganlar' },
 ]
 
-function hashString(str) {
-  let hash = 0
-  for (let i = 0; i < str.length; i += 1) {
-    hash = (hash << 5) - hash + str.charCodeAt(i)
-    hash |= 0
-  }
-  return Math.abs(hash)
-}
-
 /** Monthly-goal bar colors: ≥80% on track, 60–79% close, below 60% at risk. */
 function goalColors(percent) {
-  if (percent >= 80) return { fill: 'var(--cs-accent)', text: 'var(--cs-accent-dark)' }
-  if (percent >= 60) return { fill: 'var(--cs-kechikdi-dot)', text: 'var(--cs-kechikdi)' }
-  return { fill: 'var(--cs-danger-fill)', text: 'var(--cs-kelmadi)' }
+  if (percent >= 80) return { fill: 'var(--accent)', text: 'var(--accent)' }
+  if (percent >= 60) return { fill: 'var(--warn)', text: 'var(--warn)' }
+  return { fill: 'var(--danger)', text: 'var(--danger)' }
 }
 
 function Toolbar({ query, onQueryChange, filter, onFilterChange, counts, onAllPresent, onAllMax, onClear }) {
   const searchId = useId()
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-[12px] border-b border-[var(--cs-border)] px-[16px] py-[14px]">
+    <div className="flex flex-wrap items-center justify-between gap-[12px] border-b border-line px-[16px] py-[14px]">
       <div className="flex flex-wrap items-center gap-[10px]">
         <div className="relative">
           <label htmlFor={searchId} className="sr-only">
@@ -51,7 +41,7 @@ function Toolbar({ query, onQueryChange, filter, onFilterChange, counts, onAllPr
           </label>
           <Search
             size={16}
-            className="pointer-events-none absolute top-1/2 left-[12px] -translate-y-1/2 text-[var(--cs-faint)]"
+            className="pointer-events-none absolute top-1/2 left-[12px] -translate-y-1/2 text-faint"
             aria-hidden="true"
           />
           <input
@@ -60,14 +50,14 @@ function Toolbar({ query, onQueryChange, filter, onFilterChange, counts, onAllPr
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="O'quvchini qidirish"
-            className="cs-focus h-[40px] w-[230px] rounded-[10px] border border-[var(--cs-border-input)] bg-[var(--cs-surface-subtle)] pr-[12px] pl-[36px] text-[14px] text-[var(--cs-text)] outline-none placeholder:text-[var(--cs-faint)]"
+            className="h-[40px] w-[230px] rounded-xl border border-line-strong bg-raised pr-[12px] pl-[36px] text-base text-fg outline-none placeholder:text-faint"
           />
         </div>
 
         <div
           role="tablist"
           aria-label="Filtr"
-          className="flex gap-[2px] rounded-[11px] border border-[var(--cs-border)] bg-[var(--cs-surface-muted)] p-[3px]"
+          className="flex gap-[2px] rounded-xl border border-line bg-raised p-[3px]"
         >
           {FILTERS.map((item) => {
             const active = filter === item.value
@@ -79,19 +69,19 @@ function Toolbar({ query, onQueryChange, filter, onFilterChange, counts, onAllPr
                 aria-selected={active}
                 onClick={() => onFilterChange(item.value)}
                 className={cn(
-                  'cs-focus flex h-[34px] cursor-pointer items-center gap-[8px] rounded-[8px] pr-[10px] pl-[12px] text-[13.5px] font-semibold transition-colors',
+                  'flex h-[34px] cursor-pointer items-center gap-[8px] rounded-lg pr-[10px] pl-[12px] text-sm font-semibold transition-colors',
                   active
-                    ? 'bg-[var(--cs-surface)] text-[var(--cs-text)] shadow-[0_1px_2px_rgba(15,23,42,.12)]'
-                    : 'bg-transparent text-[var(--cs-tab-text)]',
+                    ? 'bg-surface text-fg shadow-[0_1px_2px_rgba(15,23,42,.12)]'
+                    : 'bg-transparent text-muted',
                 )}
               >
                 {item.label}
                 <span
                   className={cn(
-                    'flex h-[20px] min-w-[22px] items-center justify-center rounded-[99px] px-[6px] text-[12px] font-bold',
+                    'flex h-[20px] min-w-[22px] items-center justify-center rounded-xl px-[6px] text-xs font-semibold',
                     active
-                      ? 'bg-[var(--cs-accent-soft)] text-[var(--cs-accent-dark)]'
-                      : 'bg-[var(--cs-border)] text-[var(--cs-text-3)]',
+                      ? 'bg-accent-soft text-accent'
+                      : 'bg-line text-muted',
                   )}
                 >
                   {counts[item.value]}
@@ -106,15 +96,15 @@ function Toolbar({ query, onQueryChange, filter, onFilterChange, counts, onAllPr
         <button
           type="button"
           onClick={onAllPresent}
-          className="cs-focus flex h-[40px] cursor-pointer items-center gap-[8px] rounded-[10px] border border-[var(--cs-border-input)] bg-[var(--cs-surface)] px-[14px] text-[14px] font-semibold text-[var(--cs-text)] transition-colors hover:bg-[var(--cs-hover)]"
+          className="flex h-[40px] cursor-pointer items-center gap-[8px] rounded-xl border border-line-strong bg-surface px-[14px] text-base font-semibold text-fg transition-colors hover:bg-raised"
         >
-          <UserCheck size={16} strokeWidth={2.2} color="var(--cs-keldi)" aria-hidden="true" />
+          <UserCheck size={16} strokeWidth={2.2} color="var(--ok)" aria-hidden="true" />
           Hammasi keldi
         </button>
         <button
           type="button"
           onClick={onAllMax}
-          className="cs-focus flex h-[40px] cursor-pointer items-center gap-[8px] rounded-[10px] bg-[var(--cs-accent-soft)] px-[14px] text-[14px] font-bold text-[var(--cs-accent-dark)]"
+          className="flex h-[40px] cursor-pointer items-center gap-[8px] rounded-xl bg-accent-soft px-[14px] text-base font-semibold text-accent"
         >
           <Sparkles size={16} aria-hidden="true" />
           Hammasiga maksimal
@@ -122,7 +112,7 @@ function Toolbar({ query, onQueryChange, filter, onFilterChange, counts, onAllPr
         <button
           type="button"
           onClick={onClear}
-          className="cs-focus flex h-[40px] cursor-pointer items-center gap-[8px] rounded-[10px] bg-transparent px-[12px] text-[14px] font-semibold text-[var(--cs-text-3)] transition-colors hover:bg-[var(--cs-hover)]"
+          className="flex h-[40px] cursor-pointer items-center gap-[8px] rounded-xl bg-transparent px-[12px] text-base font-semibold text-muted transition-colors hover:bg-raised"
         >
           <RotateCcw size={16} aria-hidden="true" />
           Ballarni tozalash
@@ -138,7 +128,7 @@ function HeaderRow({ onColumnMax, locked }) {
       role="row"
       className={cn(
         GRID,
-        'h-[52px] border-b border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-[16px] text-[12.5px] font-bold text-[var(--cs-muted)]',
+        'h-[52px] border-b border-line bg-raised px-[16px] text-xs font-semibold text-muted',
       )}
     >
       <div role="columnheader">#</div>
@@ -147,8 +137,8 @@ function HeaderRow({ onColumnMax, locked }) {
       {COIN_CATEGORY_LIST.map((category) => (
         <div key={category.key} role="columnheader" className="flex items-center justify-between pr-[4px]">
           <div className="flex flex-col">
-            <span className="text-[var(--cs-text-2)]">{category.label}</span>
-            <span className="text-[11.5px] font-medium text-[var(--cs-faint)]">
+            <span className="text-fg">{category.label}</span>
+            <span className="text-2xs font-medium text-faint">
               {category.key === locked ? 'AI tekshiradi' : category.input === 'cells' ? `har katak = 1 coin` : `0–${category.max} ball`}
             </span>
           </div>
@@ -158,7 +148,7 @@ function HeaderRow({ onColumnMax, locked }) {
             onClick={() => onColumnMax(category.key)}
             aria-label={`${category.label}: kelganlarga maksimal ball`}
             title={`${category.label}: kelganlarga maksimal ball`}
-            className="cs-focus flex h-[30px] cursor-pointer items-center gap-[4px] rounded-[8px] border border-[var(--cs-border-input)] bg-[var(--cs-surface)] px-[8px] text-[12px] font-bold text-[var(--cs-accent-dark)] transition-colors hover:bg-[var(--cs-hover)]"
+            className="flex h-[30px] cursor-pointer items-center gap-[4px] rounded-lg border border-line-strong bg-surface px-[8px] text-xs font-semibold text-accent transition-colors hover:bg-raised"
           >
             <ArrowUpToLine size={13} strokeWidth={2.4} aria-hidden="true" />
             Max
@@ -182,8 +172,8 @@ function ScoreSegment({ studentName, category, value, disabled, onChange }) {
       role="group"
       aria-label={`${studentName}: ${category.label}`}
       className={cn(
-        'inline-flex gap-[2px] rounded-[11px] border border-[var(--cs-border)] p-[3px]',
-        disabled ? 'bg-[var(--cs-segment-absent)]' : 'bg-[var(--cs-surface-muted)]',
+        'inline-flex gap-[2px] rounded-xl border border-line p-[3px]',
+        disabled ? 'bg-raised' : 'bg-raised',
       )}
     >
       {Array.from({ length: category.max + 1 }, (_, n) => {
@@ -197,12 +187,12 @@ function ScoreSegment({ studentName, category, value, disabled, onChange }) {
             aria-label={`${studentName}: ${category.label} — ${n} ball`}
             onClick={() => onChange(n)}
             className={cn(
-              'cs-focus flex h-[40px] w-[36px] items-center justify-center rounded-[8px] text-[15px] transition-colors',
+              'flex h-[40px] w-[36px] items-center justify-center rounded-lg text-base transition-colors',
               disabled
-                ? 'cursor-not-allowed bg-transparent font-semibold text-[var(--cs-disabled)]'
+                ? 'cursor-not-allowed bg-transparent font-semibold text-faint'
                 : selected
-                  ? 'cursor-pointer bg-[var(--cs-accent)] font-extrabold text-[var(--cs-on-accent)] shadow-[0_1px_2px_rgba(15,23,42,.18)]'
-                  : 'cursor-pointer bg-transparent font-semibold text-[var(--cs-text-2)] hover:bg-[var(--cs-score-hover)]',
+                  ? 'cursor-pointer bg-accent font-semibold text-on-accent shadow-[0_1px_2px_rgba(15,23,42,.18)]'
+                  : 'cursor-pointer bg-transparent font-semibold text-fg hover:bg-control',
             )}
           >
             {n}
@@ -221,8 +211,8 @@ function ScoreCells({ studentName, category, slots, disabled, onToggle }) {
       role="group"
       aria-label={`${studentName}: ${category.label} — ${slots.length} coin`}
       className={cn(
-        'inline-flex gap-[4px] rounded-[11px] border border-[var(--cs-border)] p-[3px]',
-        disabled ? 'bg-[var(--cs-segment-absent)]' : 'bg-[var(--cs-surface-muted)]',
+        'inline-flex gap-[4px] rounded-xl border border-line p-[3px]',
+        disabled ? 'bg-raised' : 'bg-raised',
       )}
     >
       {Array.from({ length: category.max }, (_, i) => {
@@ -239,12 +229,12 @@ function ScoreCells({ studentName, category, slots, disabled, onToggle }) {
             onClick={() => onToggle(n)}
             whileTap={disabled ? undefined : { scale: 0.88 }}
             className={cn(
-              'cs-focus flex h-[40px] w-[38px] items-center justify-center rounded-[8px] border text-[15px] transition-colors',
+              'flex h-[40px] w-[38px] items-center justify-center rounded-lg border text-base transition-colors',
               disabled
-                ? 'cursor-not-allowed border-transparent bg-transparent font-semibold text-[var(--cs-disabled)]'
+                ? 'cursor-not-allowed border-transparent bg-transparent font-semibold text-faint'
                 : on
-                  ? 'cursor-pointer border-[var(--cs-accent)] bg-[var(--cs-accent)] font-extrabold text-[var(--cs-on-accent)] shadow-[0_1px_2px_rgba(15,23,42,.18)]'
-                  : 'cursor-pointer border-dashed border-[var(--cs-border-input)] bg-[var(--cs-surface)] font-semibold text-[var(--cs-faint)] opacity-70 hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-dark)] hover:opacity-100',
+                  ? 'cursor-pointer border-accent bg-accent font-semibold text-on-accent shadow-[0_1px_2px_rgba(15,23,42,.18)]'
+                  : 'cursor-pointer border-dashed border-line-strong bg-surface font-semibold text-faint opacity-70 hover:border-accent hover:text-accent hover:opacity-100',
             )}
           >
             {n}
@@ -256,26 +246,26 @@ function ScoreCells({ studentName, category, slots, disabled, onToggle }) {
 }
 
 function TotalCell({ status, ungraded, total }) {
-  const chip = 'inline-flex h-[26px] items-center whitespace-nowrap rounded-full px-[10px] text-[12px] font-bold'
+  const chip = 'inline-flex h-[26px] items-center whitespace-nowrap rounded-full px-[10px] text-xs font-semibold'
   if (status === 'absent') {
-    return <span className={cn(chip, 'bg-[var(--cs-danger-soft)] text-[var(--cs-kelmadi)]')}>Kelmadi</span>
+    return <span className={cn(chip, 'bg-danger-soft text-danger')}>Kelmadi</span>
   }
   if (ungraded) {
-    return <span className={cn(chip, 'bg-[var(--cs-warn-soft)] text-[var(--cs-warn-text)]')}>kutilmoqda</span>
+    return <span className={cn(chip, 'bg-warn-soft text-warn')}>kutilmoqda</span>
   }
   const full = total === LESSON_MAX_COINS
   return (
     <span
       className={cn(
-        'inline-flex items-baseline rounded-[10px] px-[10px] py-[4px]',
-        full && 'bg-[var(--cs-accent-soft)]',
+        'inline-flex items-baseline rounded-xl px-[10px] py-[4px]',
+        full && 'bg-accent-soft',
       )}
     >
-      <span className={cn('text-[18px] font-extrabold', full ? 'text-[var(--cs-accent-dark)]' : 'text-[var(--cs-text)]')}>
+      <span className={cn('text-lg font-semibold', full ? 'text-accent' : 'text-fg')}>
         {total}
       </span>
       <span
-        className={cn('text-[12.5px] font-semibold', full ? 'text-[var(--cs-accent-dark)]' : 'text-[var(--cs-muted)]')}
+        className={cn('text-xs font-semibold', full ? 'text-accent' : 'text-muted')}
       >
         /{LESSON_MAX_COINS}
       </span>
@@ -294,11 +284,11 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
       className={cn(
         GRID,
         'px-[16px] py-[10px]',
-        !isFirst && 'border-t border-[var(--cs-border-row)]',
-        isAbsent ? 'bg-[var(--cs-row-absent)]' : ungraded ? 'bg-[var(--cs-row-pending)]' : 'bg-[var(--cs-surface)]',
+        !isFirst && 'border-t border-line',
+        isAbsent ? 'bg-raised' : ungraded ? 'bg-warn-soft' : 'bg-surface',
       )}
     >
-      <div role="cell" className="text-[13px] font-semibold text-[var(--cs-faint)]">
+      <div role="cell" className="text-sm font-semibold text-faint">
         {index}
       </div>
 
@@ -306,20 +296,20 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-[38px] shrink-0 items-center justify-center rounded-full text-[15px] font-bold text-white',
+            'flex size-[38px] shrink-0 items-center justify-center rounded-full bg-person text-sm font-semibold text-on-person',
             isAbsent && 'opacity-50',
           )}
-          style={{ backgroundColor: AVATAR_PALETTE[hashString(student.id) % AVATAR_PALETTE.length] }}
+          
         >
           {name.trim().charAt(0).toUpperCase() || '?'}
         </span>
         <div className="flex min-w-0 flex-col gap-[5px]">
-          <span className="truncate text-[15px] font-bold text-[var(--cs-text)]">{name}</span>
+          <span className="truncate text-base font-semibold text-fg">{name}</span>
           {goal && (
-            <div className="flex items-center gap-[8px] text-[12px] text-[var(--cs-muted)]">
+            <div className="flex items-center gap-[8px] text-xs text-muted">
               <span className="shrink-0">Oylik maqsad</span>
               <span
-                className="h-[6px] w-[56px] shrink-0 overflow-hidden rounded-[99px] bg-[var(--cs-track)]"
+                className="h-[6px] w-[56px] shrink-0 overflow-hidden rounded-xl bg-control"
                 role="progressbar"
                 aria-label={`${name}: oylik maqsad`}
                 aria-valuemin={0}
@@ -327,11 +317,11 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
                 aria-valuenow={Math.round(goalPercent)}
               >
                 <span
-                  className="block h-full rounded-[99px]"
+                  className="block h-full rounded-xl"
                   style={{ width: `${Math.min(100, goalPercent)}%`, backgroundColor: goal.fill }}
                 />
               </span>
-              <span className="font-bold" style={{ color: goal.text }}>
+              <span className="font-semibold" style={{ color: goal.text }}>
                 {Math.round(goalPercent)}%
               </span>
             </div>
@@ -351,9 +341,9 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
               title={option.label}
               onClick={() => session.setAttendance(student.id, option.value)}
               className={cn(
-                'cs-focus flex size-[40px] cursor-pointer items-center justify-center rounded-[10px] border transition-colors',
+                'flex size-[40px] cursor-pointer items-center justify-center rounded-xl border transition-colors',
                 !selected &&
-                  'border-[var(--cs-border-input)] bg-[var(--cs-surface)] text-[var(--cs-icon-idle)] hover:bg-[var(--cs-hover)]',
+                  'border-line-strong bg-surface text-faint hover:bg-raised',
               )}
               style={selected ? { backgroundColor: option.color, borderColor: option.color, color: '#FFFFFF' } : undefined}
             >
@@ -372,7 +362,7 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
             maxLength={300}
             placeholder="Sabab (bo'sh qolsa: sababsiz)"
             aria-label={`${name}: kelmaganlik sababi`}
-            className="cs-focus h-[46px] w-full rounded-[11px] border border-[var(--cs-border-input)] bg-[var(--cs-surface)] px-[14px] text-[14px] text-[var(--cs-text)] placeholder:text-[var(--cs-faint)]"
+            className="h-[46px] w-full rounded-xl border border-line-strong bg-surface px-[14px] text-base text-fg placeholder:text-faint"
           />
         </div>
       ) : (
@@ -381,7 +371,7 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
             {category.key === session.locked ? (
               <span
                 title="Bu guruhda uy vazifasini AI tekshiradi — coin o'quvchi topshirganda darhol tushadi. Tuzatish: Uy vazifalari bo'limida."
-                className="inline-flex h-[46px] items-center gap-[6px] rounded-[11px] border border-dashed border-[var(--cs-border-input)] px-[12px] text-[13px] font-semibold text-[var(--cs-muted)]"
+                className="inline-flex h-[46px] items-center gap-[6px] rounded-xl border border-dashed border-line-strong px-[12px] text-sm font-semibold text-muted"
               >
                 <Bot size={16} aria-hidden="true" /> AI qo'yadi
               </span>
@@ -418,10 +408,10 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
           aria-label={`${name} — hammasiga maksimal ball`}
           title="Hammasiga maksimal"
           className={cn(
-            'cs-focus flex size-[40px] items-center justify-center rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface)] transition-colors',
+            'flex size-[40px] items-center justify-center rounded-xl border border-line bg-surface transition-colors',
             isAbsent
-              ? 'cursor-not-allowed text-[var(--cs-action-disabled)]'
-              : 'cursor-pointer text-[var(--cs-accent-dark)] hover:bg-[var(--cs-hover)]',
+              ? 'cursor-not-allowed text-faint'
+              : 'cursor-pointer text-accent hover:bg-raised',
           )}
         >
           <Sparkles size={17} aria-hidden="true" />
@@ -435,7 +425,7 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
  * their original 1-based `index`, so numbering stays stable while filtering. */
 export function GradingTable({ rows, query, onQueryChange, filter, onFilterChange, counts, session, goalProgress }) {
   return (
-    <section className="overflow-hidden rounded-[16px] border border-[var(--cs-border)] bg-[var(--cs-surface)]">
+    <section className="overflow-hidden rounded-xl border border-line bg-surface">
       <Toolbar
         query={query}
         onQueryChange={onQueryChange}
@@ -452,7 +442,7 @@ export function GradingTable({ rows, query, onQueryChange, filter, onFilterChang
           <HeaderRow onColumnMax={session.fillColumnMax} locked={session.locked} />
           {rows.length === 0 ? (
             <div role="row">
-              <div role="cell" className="px-[16px] py-[40px] text-center text-[14px] text-[var(--cs-muted)]">
+              <div role="cell" className="px-[16px] py-[40px] text-center text-base text-muted">
                 Hech kim topilmadi. Filtr yoki qidiruvni o'zgartirib ko'ring.
               </div>
             </div>

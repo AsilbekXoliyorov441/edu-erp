@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from 'convex/react'
+import { useAction, useMutation, useQuery } from 'convex/react'
 import { api } from '@convex/_generated/api'
 import { useAuthStore } from '@/entities/session/model/store'
 
@@ -38,6 +38,7 @@ export function useHomeworkActions() {
   const submit = useMutation(api.homework.submit)
   const saveAnswer = useMutation(api.homework.saveAnswer)
   const finish = useMutation(api.homework.finish)
+  const generateAi = useAction(api.homeworkActions.generate)
 
   /** Uploads each file to storage, then hands the homework in. Returns `{ ok, error }`. */
   const handIn = async (homeworkId, text, files) => {
@@ -54,6 +55,8 @@ export function useHomeworkActions() {
 
   return {
     create: (fields) => create({ token, ...fields }),
+    /** AI draft: `{ title, exercises: [{ text, solution }] }`. */
+    generate: (fields) => generateAi({ token, ...fields }),
     remove: (homeworkId) => remove({ token, homeworkId }),
     setCoins: (submissionId, coins, feedback) => setCoins({ token, submissionId, coins, ...(feedback ? { feedback } : {}) }),
     recheck: (submissionId) => recheck({ token, submissionId }),

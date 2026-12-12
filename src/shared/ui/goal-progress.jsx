@@ -12,7 +12,7 @@ export function GoalProgressBar({ percent, tone = getGoalTone(percent), size = '
   return (
     <div
       className={cn(
-        'relative w-full rounded-full bg-gray-100 dark:bg-gray-800',
+        'relative w-full rounded-full bg-raised',
         size === 'lg' ? 'h-4' : size === 'sm' ? 'h-1.5' : 'h-2.5',
         className,
       )}
@@ -26,12 +26,12 @@ export function GoalProgressBar({ percent, tone = getGoalTone(percent), size = '
         style={{ width: `${clamped}%` }}
       />
       <div
-        className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-gray-300 dark:bg-gray-600"
+        className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-control"
         style={{ left: `${MONTHLY_GOAL.HALF_PERCENT}%` }}
-        title={`${MONTHLY_GOAL.HALF_PERCENT}% dan oshsa — yarmi saqlanadi`}
+        title={`${MONTHLY_GOAL.HALF_PERCENT}% va undan yuqori — yarmi saqlanadi`}
       />
       <div
-        className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-gray-500 dark:bg-gray-400"
+        className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-fg"
         style={{ left: `${MONTHLY_GOAL.PERCENT}%` }}
         title={`${MONTHLY_GOAL.PERCENT}% — hammasi saqlanadi`}
       />
@@ -39,7 +39,7 @@ export function GoalProgressBar({ percent, tone = getGoalTone(percent), size = '
   )
 }
 
-/** Thin bar over the three outcome zones (≤50% burns, 50–70% half kept, 70%+ all kept),
+/** Thin bar over the three outcome zones (<50% burns, 50–70% half kept, 70%+ all kept),
  * with the student's progress as a blue fill — for tables and lists. */
 export function GoalZoneTrack({ percent, className }) {
   const clamped = Math.max(0, Math.min(percent, 100))
@@ -48,13 +48,13 @@ export function GoalZoneTrack({ percent, className }) {
   return (
     <div className={cn('relative h-2 w-full overflow-hidden rounded-full', className)}>
       <div className="absolute inset-0 flex">
-        <div className="bg-red-100 dark:bg-red-500/15" style={{ width: `${half}%` }} />
-        <div className="bg-amber-100 dark:bg-amber-500/15" style={{ width: `${goal - half}%` }} />
-        <div className="flex-1 bg-blue-100 dark:bg-blue-500/15" />
+        <div className="bg-danger-soft" style={{ width: `${half}%` }} />
+        <div className="bg-warn-soft" style={{ width: `${goal - half}%` }} />
+        <div className="flex-1 bg-accent-soft" />
       </div>
-      <div className="absolute inset-y-0 left-0 rounded-full bg-blue-500 transition-[width] duration-500" style={{ width: `${clamped}%` }} />
-      <div className="absolute inset-y-0 w-px bg-white dark:bg-gray-900" style={{ left: `${half}%` }} />
-      <div className="absolute inset-y-0 w-px bg-white dark:bg-gray-900" style={{ left: `${goal}%` }} />
+      <div className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-500" style={{ width: `${clamped}%` }} />
+      <div className="absolute inset-y-0 w-px bg-surface" style={{ left: `${half}%` }} />
+      <div className="absolute inset-y-0 w-px bg-surface" style={{ left: `${goal}%` }} />
     </div>
   )
 }
@@ -62,7 +62,7 @@ export function GoalZoneTrack({ percent, className }) {
 /** Compact "64%" + zone track, for tables and lists. `progress` null → no lessons yet. */
 export function GoalProgressInline({ progress, className }) {
   if (!progress || progress.possible === 0) {
-    return <span className={cn('text-xs text-muted-foreground', className)}>Dars yo'q</span>
+    return <span className={cn('text-xs text-muted', className)}>Dars yo'q</span>
   }
   const tone = getGoalTone(progress.percent)
   return (
@@ -71,7 +71,7 @@ export function GoalProgressInline({ progress, className }) {
       title={`${progress.earned} / ${progress.possible} coin (${progress.totalLessons} ta dars)`}
     >
       <GoalZoneTrack percent={progress.percent} className="flex-1" />
-      <span className={cn('w-10 text-right text-xs font-semibold tabular-nums', GOAL_TONE_TEXT[tone])}>
+      <span className={cn('w-10 text-right text-xs font-semibold num', GOAL_TONE_TEXT[tone])}>
         {Math.round(progress.percent)}%
       </span>
     </div>

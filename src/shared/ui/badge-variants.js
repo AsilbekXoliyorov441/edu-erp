@@ -1,17 +1,18 @@
 import { cva } from 'class-variance-authority'
 
+/** A word and its tone, square-ish (radius 6), 20 px tall. Never colour alone. */
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
+  'inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium [&_svg]:size-3',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary/10 text-primary',
-        secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        success: 'border-transparent bg-success/15 text-success',
-        warning: 'border-transparent bg-warning/15 text-warning',
-        destructive: 'border-transparent bg-destructive/15 text-destructive',
-        coin: 'border-transparent bg-coin/15 text-coin-foreground dark:text-coin',
-        outline: 'border-border text-foreground',
+        default: 'bg-accent-soft text-accent',
+        secondary: 'bg-control text-muted',
+        success: 'bg-ok-soft text-ok',
+        warning: 'bg-warn-soft text-warn',
+        destructive: 'bg-danger-soft text-danger',
+        coin: 'bg-coin-soft text-coin',
+        outline: 'border border-line text-muted',
       },
     },
     defaultVariants: { variant: 'default' },

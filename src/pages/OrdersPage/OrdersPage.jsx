@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { AlertTriangle, CheckCircle2, Clock3, Coins, Inbox, PackageCheck, Search, ShoppingBag, Store } from 'lucide-react'
+import { Stat } from '@/shared/ui/page'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -37,35 +38,23 @@ const FILTERS = [
   { key: 'all', label: 'Hammasi', match: () => true },
 ]
 
-function StatTile({ icon: Icon, label, value, tone }) {
-  return (
-    <Card>
-      <CardContent className="flex items-center gap-3 p-4">
-        <div className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', tone)}>
-          <Icon className="size-5" />
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-xs text-muted-foreground">{label}</p>
-          <p className="text-xl font-bold tabular-nums text-foreground">{value}</p>
-        </div>
-      </CardContent>
-    </Card>
-  )
+function StatTile({ label, value }) {
+  return <Stat label={label} value={value} />
 }
 
 function OrderMeta({ order }) {
   if (order.status === ORDER_STATUS.ORDERED || order.status === ORDER_STATUS.DELIVERED) {
     const at = order.status === ORDER_STATUS.DELIVERED ? order.deliveredAt : order.orderedAt
     return (
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         {order.status === ORDER_STATUS.DELIVERED ? 'Topshirdi' : 'Buyurtma berdi'}:{' '}
-        <span className="text-foreground">{order.handledByName ?? '—'}</span> · {formatUzDate(at, { withTime: true })}
+        <span className="text-fg">{order.handledByName ?? '—'}</span> · {formatUzDate(at, { withTime: true })}
       </p>
     )
   }
   if (order.status === ORDER_STATUS.REJECTED) {
     return (
-      <p className="text-xs text-destructive">
+      <p className="text-xs text-danger">
         Rad etildi{order.handledByName ? ` (${order.handledByName})` : ''}
         {order.rejectReason ? `: ${order.rejectReason}` : ''}
       </p>
@@ -85,25 +74,25 @@ function TeacherOrderCard({ order, index }) {
             <GiftThumb image={order.giftImage} icon={order.giftIcon} name={order.giftName} />
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="line-clamp-1 font-semibold text-foreground">{order.giftName}</p>
+                <p className="line-clamp-1 font-semibold text-fg">{order.giftName}</p>
                 <Badge variant="coin">{order.giftPrice} coin</Badge>
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <Link to={ROUTES.studentProfile(order.studentId)} className="font-medium text-primary hover:underline">
+                <Link to={ROUTES.studentProfile(order.studentId)} className="font-medium text-accent hover:underline">
                   {order.studentName}
                 </Link>
-                <span className="flex items-center gap-1.5 text-muted-foreground">
+                <span className="flex items-center gap-1.5 text-muted">
                   <GroupIcon direction={order.groupDirection} className="size-5 rounded-md" iconClassName="size-3" />
                   {order.groupName}
                 </span>
-                <span className="text-xs text-muted-foreground" title={formatUzDate(order.createdAt, { withTime: true })}>
+                <span className="text-xs text-muted" title={formatUzDate(order.createdAt, { withTime: true })}>
                   {formatRelativeUz(order.createdAt)}
                 </span>
               </div>
               {isPending && order.studentBalance != null && (
-                <p className={cn('flex items-center gap-1 text-xs', short ? 'text-destructive' : 'text-muted-foreground')}>
+                <p className={cn('flex items-center gap-1 text-xs', short ? 'text-danger' : 'text-muted')}>
                   {short ? <AlertTriangle className="size-3.5" /> : <Coins className="size-3.5" />}
-                  Balansi: <b className="tabular-nums">{order.studentBalance} coin</b>
+                  Balansi: <b className="num">{order.studentBalance} coin</b>
                   {short && " — yetarli emas, rad eting"}
                 </p>
               )}
@@ -151,24 +140,24 @@ function TeacherOrders({ orders }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={Clock3} label="Yangi so'rovlar" value={pendingCount} tone="bg-warning/15 text-warning" />
+        <StatTile icon={Clock3} label="Yangi so'rovlar" value={pendingCount} tone="bg-warn-soft text-warn" />
         <StatTile
           icon={CheckCircle2}
           label="Topshirilishi kerak"
           value={orders.filter((o) => o.status === ORDER_STATUS.ORDERED).length}
-          tone="bg-primary/10 text-primary"
+          tone="bg-accent-soft text-accent"
         />
         <StatTile
           icon={PackageCheck}
           label="Topshirilgan"
           value={orders.filter((o) => o.status === ORDER_STATUS.DELIVERED).length}
-          tone="bg-success/15 text-success"
+          tone="bg-ok-soft text-ok"
         />
-        <StatTile icon={Coins} label="Sovg'alarga sarflangan" value={`${spent} coin`} tone="bg-coin/15 text-coin-foreground dark:text-coin" />
+        <StatTile icon={Coins} label="Sovg'alarga sarflangan" value={`${spent} coin`} tone="bg-coin-soft text-coin" />
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1" role="tablist">
+        <div className="flex gap-1 overflow-x-auto rounded-xl bg-raised p-1" role="tablist">
           {FILTERS.map((f) => {
             const count = scoped.filter(f.match).length
             const selected = f.key === filter
@@ -181,14 +170,14 @@ function TeacherOrders({ orders }) {
                 onClick={() => setFilter(f.key)}
                 className={cn(
                   'flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-                  selected ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                  selected ? 'bg-surface text-fg ' : 'text-muted hover:text-fg',
                 )}
               >
                 {f.label}
                 <span
                   className={cn(
-                    'rounded-full px-1.5 text-xs tabular-nums',
-                    f.key === 'pending' && count > 0 ? 'bg-warning text-warning-foreground' : 'bg-muted text-muted-foreground',
+                    'rounded-full px-1.5 text-xs num',
+                    f.key === 'pending' && count > 0 ? 'bg-warn text-on-accent' : 'bg-raised text-muted',
                   )}
                 >
                   {count}
@@ -199,7 +188,7 @@ function TeacherOrders({ orders }) {
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative sm:w-56">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="O'quvchi yoki sovg'a" className="pl-9" />
           </div>
           {groups.length > 1 && (
@@ -250,9 +239,9 @@ function StudentOrders({ orders }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatTile icon={Coins} label="Balans" value={`${balance} coin`} tone="bg-coin/15 text-coin-foreground dark:text-coin" />
-        <StatTile icon={Clock3} label="Band qilingan" value={`${reserved} coin`} tone="bg-warning/15 text-warning" />
-        <StatTile icon={ShoppingBag} label="Ishlatish mumkin" value={`${balance - reserved} coin`} tone="bg-success/15 text-success" />
+        <StatTile icon={Coins} label="Balans" value={`${balance} coin`} tone="bg-coin-soft text-coin" />
+        <StatTile icon={Clock3} label="Band qilingan" value={`${reserved} coin`} tone="bg-warn-soft text-warn" />
+        <StatTile icon={ShoppingBag} label="Ishlatish mumkin" value={`${balance - reserved} coin`} tone="bg-ok-soft text-ok" />
       </div>
 
       <PinSettingsCard />
@@ -284,8 +273,8 @@ function StudentOrders({ orders }) {
                   <div className="flex items-start gap-3">
                     <GiftThumb image={order.giftImage} icon={order.giftIcon} name={order.giftName} />
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="line-clamp-2 font-semibold text-foreground">{order.giftName}</p>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <p className="line-clamp-2 font-semibold text-fg">{order.giftName}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                         <Badge variant="coin">{order.giftPrice} coin</Badge>
                         <span>{formatUzDate(order.createdAt, { withTime: true })}</span>
                       </div>
@@ -294,21 +283,21 @@ function StudentOrders({ orders }) {
                   </div>
                   <OrderProgress status={order.status} />
                   {order.status === ORDER_STATUS.PENDING && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning/10 px-3 py-2">
-                      <p className="text-xs text-foreground">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warn-soft px-3 py-2">
+                      <p className="text-xs text-fg">
                         Ustoz tasdiqlashini kutmoqda. {order.giftPrice} coin band qilingan, hali yechilmagan.
                       </p>
                       <CancelOrderButton order={order} />
                     </div>
                   )}
                   {order.status === ORDER_STATUS.ORDERED && (
-                    <p className="rounded-xl bg-primary/5 px-3 py-2 text-xs text-foreground">
+                    <p className="rounded-xl bg-accent-soft px-3 py-2 text-xs text-fg">
                       Ustozingiz buyurtma berdi — balansingizdan {order.giftPrice} coin yechildi. Sovg'a tez orada qo'lingizga
                       beriladi.
                     </p>
                   )}
                   {order.status === ORDER_STATUS.REJECTED && (
-                    <p className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                    <p className="rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">
                       Rad etildi{order.rejectReason ? `: ${order.rejectReason}` : ''}. Coinlaringiz yechilmadi.
                     </p>
                   )}
@@ -329,9 +318,9 @@ export function OrdersPage() {
   if (loading) {
     return (
       <div className="space-y-3">
-        <Skeleton className="h-20 w-full rounded-2xl" />
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
       </div>
     )
   }

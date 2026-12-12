@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, PenLine, Search, ShoppingBag, ShoppingCart } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { Card, CardContent } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { GiftGrid } from '@/widgets/GiftGrid/GiftGrid'
@@ -54,17 +53,17 @@ export function CoinMarketPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {isTeacher ? (
-          <p className="text-sm text-muted-foreground">{visibleGifts.length} ta mahsulot</p>
+          <p className="text-sm text-muted">{visibleGifts.length} ta mahsulot</p>
         ) : (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             {available != null && (
-              <span className="text-muted-foreground">
-                Ishlatish mumkin: <b className="text-coin-foreground tabular-nums dark:text-coin">{available} coin</b>
+              <span className="text-muted">
+                Ishlatish mumkin: <b className="text-coin num">{available} coin</b>
               </span>
             )}
             {reserved > 0 && (
-              <span className="text-muted-foreground">
-                Band qilingan: <b className="tabular-nums text-foreground">{reserved} coin</b>
+              <span className="text-muted">
+                Band qilingan: <b className="num text-fg">{reserved} coin</b>
               </span>
             )}
           </div>
@@ -89,7 +88,7 @@ export function CoinMarketPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Sovg'a qidirish..." className="pl-10" />
         </div>
         <Select value={category} onValueChange={setCategory}>
@@ -117,8 +116,7 @@ export function CoinMarketPage() {
         </Select>
       </div>
 
-      <Card>
-        <CardContent className="p-5">
+      <div>
           <GiftGrid
             gifts={visibleGifts}
             balance={isTeacher ? null : available}
@@ -126,7 +124,7 @@ export function CoinMarketPage() {
             actions={
               isTeacher
                 ? (gift) => (
-                    <div className="flex items-center justify-center gap-1">
+                    <div className="flex items-center justify-end gap-0.5">
                       <GiftFormDialog
                         gift={gift}
                         trigger={
@@ -144,20 +142,15 @@ export function CoinMarketPage() {
                         gift={gift}
                         available={available}
                         trigger={
-                          <Button size="sm" className="w-full gap-1.5">
-                            <ShoppingCart /> Buyurtma
+                          <Button size="sm">
+                            <ShoppingCart /> Olish
                           </Button>
                         }
                       />
-                    ) : (
-                      <Button size="sm" variant="outline" className="w-full" disabled>
-                        {available == null ? '...' : `Yana ${gift.price - available} coin`}
-                      </Button>
-                    )
+                    ) : null
             }
           />
-        </CardContent>
-      </Card>
+      </div>
     </div>
   )
 }

@@ -29,12 +29,12 @@ export function RemovedStudentsList({ students, transactions }) {
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-dashed border-border">
+    <div className="mt-4 rounded-xl border border-dashed border-line">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+        className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-muted hover:text-fg"
       >
         <span className="flex items-center gap-2">
           <UserX className="size-4" /> Chiqarilgan o'quvchilar ({students.length})
@@ -43,12 +43,12 @@ export function RemovedStudentsList({ students, transactions }) {
       </button>
 
       {open && (
-        <ul className="divide-y divide-border border-t border-border">
+        <ul className="divide-y divide-line border-t border-line">
           {students.map((student) => (
             <li key={student.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">{student.fullName}</p>
-                <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                <p className="truncate text-sm font-medium text-fg">{student.fullName}</p>
+                <p className="flex items-center gap-1 text-xs text-muted">
                   <Coins className="size-3" /> {getStudentBalance(student.id, transactions)} coin saqlangan
                 </p>
               </div>

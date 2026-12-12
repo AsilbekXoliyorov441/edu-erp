@@ -30,16 +30,16 @@ export function RevealPasswordButton({ student }) {
         {revealed ? 'Yashirish' : "Parolni ko'rish"}
       </Button>
       {revealed && (
-        <div className="rounded-lg bg-muted px-3 py-2 text-left text-xs">
+        <div className="rounded-lg bg-raised px-3 py-2 text-left text-xs">
           <p>
-            <span className="text-muted-foreground">Login: </span>
-            <span className="font-mono font-semibold text-foreground">{student.login}</span>
+            <span className="text-muted">Login: </span>
+            <span className="font-mono font-semibold text-fg">{student.login}</span>
           </p>
           <p>
-            <span className="text-muted-foreground">Parol: </span>
-            <span className="font-mono font-semibold text-foreground">{revealed.password ?? "noma'lum"}</span>
+            <span className="text-muted">Parol: </span>
+            <span className="font-mono font-semibold text-fg">{revealed.password ?? "noma'lum"}</span>
           </p>
-          <p className="mt-0.5 text-muted-foreground">
+          <p className="mt-0.5 text-muted">
             {revealed.initial
               ? "Boshlang'ich parol — o'quvchi hali almashtirmagan"
               : revealed.changedAt

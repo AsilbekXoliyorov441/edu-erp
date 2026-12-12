@@ -73,7 +73,7 @@ export function ChangePasswordDialog() {
           <div className="space-y-1.5">
             <Label htmlFor="pw-new">Yangi parol</Label>
             <Input id="pw-new" type={type} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />
-            <p className="text-xs text-muted-foreground">Kamida 6 ta belgi, login bilan bir xil bo'lmasin.</p>
+            <p className="text-xs text-muted">Kamida 6 ta belgi, login bilan bir xil bo'lmasin.</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pw-repeat">Yangi parolni takrorlang</Label>
@@ -83,7 +83,7 @@ export function ChangePasswordDialog() {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="flex items-center gap-1.5 text-xs font-medium text-muted hover:text-fg"
           >
             {show ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
             {show ? 'Parollarni yashirish' : "Parollarni ko'rsatish"}

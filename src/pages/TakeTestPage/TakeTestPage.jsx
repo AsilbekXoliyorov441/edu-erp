@@ -107,13 +107,13 @@ export function TakeTestPage() {
               {currentQuestion.isCode ? (
                 <CodeBlock code={currentQuestion.text} />
               ) : (
-                <p className="text-lg font-semibold text-foreground">{currentQuestion.text}</p>
+                <p className="text-lg font-semibold text-fg">{currentQuestion.text}</p>
               )}
               {currentQuestion.imageUrl && (
                 <img
                   src={currentQuestion.imageUrl}
                   alt="Savol rasmi"
-                  className="max-h-64 w-full rounded-xl border border-border/60 object-contain"
+                  className="max-h-64 w-full rounded-xl border border-line/60 object-contain"
                 />
               )}
 
@@ -129,14 +129,14 @@ export function TakeTestPage() {
                       disabled={Boolean(selected) || busy}
                       className={cn(
                         'flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed',
-                        !selected && 'border-border hover:border-primary/40 hover:bg-accent',
-                        isSelected && selected.correct && 'border-success bg-success/15 text-success',
-                        isSelected && !selected.correct && 'border-destructive bg-destructive/15 text-destructive',
-                        !isSelected && isCorrectOption && 'border-success bg-success/10 text-success',
-                        selected && !isSelected && !isCorrectOption && 'border-border opacity-50',
+                        !selected && 'border-line hover:border-accent/40 hover:bg-accent-soft',
+                        isSelected && selected.correct && 'border-ok bg-ok-soft text-ok',
+                        isSelected && !selected.correct && 'border-danger bg-danger-soft text-danger',
+                        !isSelected && isCorrectOption && 'border-ok bg-ok-soft text-ok',
+                        selected && !isSelected && !isCorrectOption && 'border-line opacity-50',
                       )}
                     >
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-raised text-xs font-semibold">
                         {OPTION_LETTERS[index]}
                       </span>
                       <span className="min-w-0 flex-1">{option}</span>
@@ -156,8 +156,8 @@ export function TakeTestPage() {
                   exit={{ scale: 0, opacity: 0 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 18 }}
                   className={cn(
-                    'pointer-events-none absolute right-4 top-4 flex size-12 items-center justify-center rounded-full shadow-lg',
-                    selected.correct ? 'bg-success text-success-foreground' : 'bg-destructive text-destructive-foreground',
+                    'pointer-events-none absolute right-4 top-4 flex size-12 items-center justify-center rounded-full ',
+                    selected.correct ? 'bg-ok text-on-accent' : 'bg-danger text-on-accent',
                   )}
                 >
                   {selected.correct ? <CheckCircle2 className="size-7" /> : <XCircle className="size-7" />}
@@ -176,7 +176,7 @@ export function TakeTestPage() {
                 <div
                   className={cn(
                     'mb-2 flex size-16 items-center justify-center rounded-full',
-                    result.percent >= 50 ? 'bg-success/15 text-success' : 'bg-destructive/15 text-destructive',
+                    result.percent >= 50 ? 'bg-ok-soft text-ok' : 'bg-danger-soft text-danger',
                   )}
                 >
                   {result.percent >= 50 ? <CheckCircle2 className="size-8" /> : <XCircle className="size-8" />}

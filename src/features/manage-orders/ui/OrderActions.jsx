@@ -73,11 +73,11 @@ export function OrderActions({ order }) {
           description={
             <div className="space-y-2 text-sm">
               <p>
-                <b className="text-foreground">{order.studentName}</b> uchun{' '}
-                <b className="text-foreground">{order.giftName}</b> buyurtma qilinganini tasdiqlaysiz.
+                <b className="text-fg">{order.studentName}</b> uchun{' '}
+                <b className="text-fg">{order.giftName}</b> buyurtma qilinganini tasdiqlaysiz.
               </p>
               <p>
-                O'quvchi balansidan <b className="text-foreground">{order.giftPrice} coin</b> yechiladi va unga xabar
+                O'quvchi balansidan <b className="text-fg">{order.giftPrice} coin</b> yechiladi va unga xabar
                 boradi.
               </p>
             </div>
@@ -95,7 +95,7 @@ export function OrderActions({ order }) {
           confirmVariant="destructive"
           description={
             <p className="text-sm">
-              <b className="text-foreground">{order.giftName}</b> rad etiladi. O'quvchining coinlari yechilmaydi, unga
+              <b className="text-fg">{order.giftName}</b> rad etiladi. O'quvchining coinlari yechilmaydi, unga
               sababi bilan xabar boradi.
             </p>
           }
@@ -105,7 +105,7 @@ export function OrderActions({ order }) {
             return ok
           }}
           trigger={
-            <Button size="sm" variant="outline" className="gap-1.5 text-destructive hover:text-destructive">
+            <Button size="sm" variant="outline" className="gap-1.5 text-danger hover:text-danger">
               <XCircle /> Rad etish
             </Button>
           }
@@ -133,7 +133,7 @@ export function OrderActions({ order }) {
         confirmLabel="Ha, topshirildi"
         description={
           <p className="text-sm">
-            <b className="text-foreground">{order.giftName}</b> <b className="text-foreground">{order.studentName}</b>ga
+            <b className="text-fg">{order.giftName}</b> <b className="text-fg">{order.studentName}</b>ga
             qo'liga berilganini tasdiqlang.
           </p>
         }

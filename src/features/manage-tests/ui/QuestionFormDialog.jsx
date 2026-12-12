@@ -99,7 +99,7 @@ function QuestionFormBody({ testId, question, onDone }) {
       <div className="space-y-4 py-4">
         <div className="flex items-center justify-between">
           <Label htmlFor="question-text">Savol matni</Label>
-          <Label htmlFor="question-code-toggle" className="flex cursor-pointer items-center gap-1.5 text-xs font-normal text-muted-foreground">
+          <Label htmlFor="question-code-toggle" className="flex cursor-pointer items-center gap-1.5 text-xs font-normal text-muted">
             <Code2 className="size-3.5" /> Kod formatida
             <Switch id="question-code-toggle" checked={isCode} onCheckedChange={setIsCode} />
           </Label>
@@ -119,11 +119,11 @@ function QuestionFormBody({ testId, question, onDone }) {
           <Label>Rasm (ixtiyoriy)</Label>
           {imagePreview ? (
             <div className="relative w-fit">
-              <img src={imagePreview} alt="Savol rasmi" className="max-h-48 rounded-xl border border-border/60 object-contain" />
+              <img src={imagePreview} alt="Savol rasmi" className="max-h-48 rounded-xl border border-line/60 object-contain" />
               <button
                 type="button"
                 onClick={handleRemoveImage}
-                className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm"
+                className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-danger text-on-accent"
                 aria-label="Rasmni o'chirish"
               >
                 <X className="size-3.5" />
@@ -146,7 +146,7 @@ function QuestionFormBody({ testId, question, onDone }) {
                 onClick={() => setCorrectIndex(index)}
                 className={cn(
                   'flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors',
-                  correctIndex === index ? 'bg-success/15 text-success' : 'text-muted-foreground hover:bg-accent',
+                  correctIndex === index ? 'bg-ok-soft text-ok' : 'text-muted hover:bg-accent-soft',
                 )}
                 aria-label={`${OPTION_LETTERS[index]} variantini to'g'ri deb belgilash`}
               >
@@ -165,13 +165,13 @@ function QuestionFormBody({ testId, question, onDone }) {
 
         <Label
           htmlFor="question-exam-toggle"
-          className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-border/70 p-3 font-normal"
+          className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-line/70 p-3 font-normal"
         >
           <span className="space-y-0.5">
-            <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <span className="flex items-center gap-1.5 text-sm font-medium text-fg">
               <Lock className="size-3.5" /> Faqat darsda
             </span>
-            <span className="block text-xs text-muted-foreground">
+            <span className="block text-xs text-muted">
               Mahallada va o'quvchining mustaqil testida chiqmaydi — darsdagi savol-javobda birinchi navbatda so'raladi.
             </span>
           </span>

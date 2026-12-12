@@ -32,7 +32,7 @@ const MESSAGES = {
   ],
   halfSafe: [
     "Coinlaringizning yarmi allaqachon xavfsiz 👍 70% ga yetish uchun yana {n} coin — shunda hammasi saqlanadi!",
-    "Yaxshi! 50% chegarasidan o'tdingiz. Endi 70% sari — yana {n} coin va bu oygi hamma coinlaringiz sizniki 🚀",
+    "Yaxshi! 50% chegarasiga yetdingiz. Endi 70% sari — yana {n} coin va bu oygi hamma coinlaringiz sizniki 🚀",
   ],
   lost: [
     "Bu oy maqsadga yetishning imkoni qolmadi 😔 Lekin har bir dars tajriba — keyingi oyni kuchli boshlaymiz!",

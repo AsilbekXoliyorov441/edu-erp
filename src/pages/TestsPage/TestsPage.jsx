@@ -47,10 +47,9 @@ function SubjectMark({ subject, size = 'md' }) {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center font-black text-white',
-        size === 'lg' ? 'size-14 rounded-2xl text-base' : 'size-11 rounded-2xl text-[13px]',
+        'flex shrink-0 items-center justify-center rounded-lg border border-line bg-raised font-semibold text-muted',
+        size === 'lg' ? 'size-10 text-sm' : 'size-8 text-xs',
       )}
-      style={{ backgroundColor: subject.color }}
       aria-hidden="true"
     >
       {subject.short}
@@ -70,7 +69,7 @@ function useSubjectParam() {
 function SearchBox({ value, onChange, placeholder }) {
   return (
     <div className="relative min-w-[200px] flex-1">
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
       <Input
         type="search"
         value={value}
@@ -116,30 +115,30 @@ function SubjectTile({ subject, tests, index, onOpen, warning }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 8) * 0.04 }}
       whileHover={{ y: -3 }}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors hover:border-primary/40"
+      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-surface text-left transition-colors hover:border-accent/40"
     >
       <span className="h-1.5 w-full" style={{ backgroundColor: subject.color }} aria-hidden="true" />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
           <SubjectMark subject={subject} size="lg" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-bold text-foreground">{subject.label}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="truncate text-lg font-semibold text-fg">{subject.label}</p>
+            <p className="text-sm text-muted">
               {tests.length} mavzu · {questions} savol
             </p>
           </div>
-          <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="flex items-center gap-1 font-medium text-muted-foreground">
+          <span className="flex items-center gap-1 font-medium text-muted">
             <FolderOpen className="size-3.5" /> {sections.length} bo'lim
           </span>
           {named.slice(0, 3).map((name) => (
-            <span key={name} className="rounded-md bg-secondary px-1.5 py-0.5 font-medium text-foreground/80">
+            <span key={name} className="rounded-md bg-raised px-1.5 py-0.5 font-medium text-fg/80">
               {name}
             </span>
           ))}
-          {named.length > 3 && <span className="text-muted-foreground">+{named.length - 3}</span>}
+          {named.length > 3 && <span className="text-muted">+{named.length - 3}</span>}
         </div>
         {warning}
       </div>
@@ -149,15 +148,15 @@ function SubjectTile({ subject, tests, index, onOpen, warning }) {
 
 function SectionHeader({ title, count, color, action }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3 border-b border-border pb-2">
-      <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+    <div className="mb-3 flex items-center justify-between gap-3 border-b border-line pb-2">
+      <h3 className="flex items-center gap-2 text-base font-semibold text-fg">
         {color ? (
           <span className="size-3 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
         ) : (
-          <FolderOpen className="size-4 text-muted-foreground" aria-hidden="true" />
+          <FolderOpen className="size-4 text-muted" aria-hidden="true" />
         )}
         {title}
-        <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-muted-foreground">{count}</span>
+        <span className="rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-muted">{count}</span>
       </h3>
       {action}
     </div>
@@ -170,12 +169,12 @@ function Breadcrumb({ subject, onBack }) {
       <button
         type="button"
         onClick={onBack}
-        className="flex cursor-pointer items-center gap-1 font-medium text-muted-foreground hover:text-foreground"
+        className="flex cursor-pointer items-center gap-1 font-medium text-muted hover:text-fg"
       >
         <ArrowLeft className="size-4" /> Testlar
       </button>
-      <ChevronRight className="size-3.5 text-muted-foreground" />
-      <span className="font-semibold text-foreground">{subject.label}</span>
+      <ChevronRight className="size-3.5 text-muted" />
+      <span className="font-semibold text-fg">{subject.label}</span>
     </nav>
   )
 }
@@ -198,12 +197,12 @@ function SectionChips({ sections, value, onChange }) {
               className={cn(
                 'flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors',
                 active
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:bg-secondary',
+                  ? 'border-accent bg-primary text-on-primary'
+                  : 'border-line bg-canvas text-muted hover:bg-raised',
               )}
             >
               {s.label}
-              <span className={cn('tabular-nums', active ? 'opacity-80' : 'opacity-60')}>{s.count}</span>
+              <span className={cn('num', active ? 'opacity-80' : 'opacity-60')}>{s.count}</span>
             </button>
           )
         },
@@ -222,16 +221,16 @@ function TopicCard({ topic, index, showSubject }) {
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.03 }}>
-      <Card className="h-full transition-colors hover:border-primary/40">
+      <Card className="h-full transition-colors hover:border-accent/40">
         <CardContent className="flex items-start gap-3 p-4">
           <Link to={ROUTES.testDetail(topic.id)} className="flex min-w-0 flex-1 items-start gap-3">
             <SubjectMark subject={subject} />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-foreground" title={topic.title}>
+              <p className="truncate font-semibold text-fg" title={topic.title}>
                 {topic.title}
               </p>
               {showSubject && (
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="truncate text-xs text-muted">
                   {subject.label} › {getTestSection(topic)}
                 </p>
               )}
@@ -247,7 +246,7 @@ function TopicCard({ topic, index, showSubject }) {
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {groupNames.length === 0 ? (
-                  <span className="flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                  <span className="flex items-center gap-1 text-xs font-medium text-warn">
                     <CircleAlert className="size-3.5" /> Guruhga ulanmagan
                   </span>
                 ) : (
@@ -255,16 +254,16 @@ function TopicCard({ topic, index, showSubject }) {
                     {shown.map((name) => (
                       <span
                         key={name}
-                        className="flex items-center gap-1 rounded-md bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+                        className="flex items-center gap-1 rounded-md bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent"
                       >
                         <Users2 className="size-3" /> {name}
                       </span>
                     ))}
-                    {hidden > 0 && <span className="text-xs text-muted-foreground">+{hidden}</span>}
+                    {hidden > 0 && <span className="text-xs text-muted">+{hidden}</span>}
                   </>
                 )}
                 {topic.questionCount === 0 && (
-                  <span className="flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                  <span className="flex items-center gap-1 text-xs font-medium text-danger">
                     <CircleAlert className="size-3.5" /> Savol yo'q
                   </span>
                 )}
@@ -275,7 +274,7 @@ function TopicCard({ topic, index, showSubject }) {
             <TestFormDialog
               test={topic}
               trigger={
-                <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" aria-label="Tahrirlash">
+                <Button variant="ghost" size="icon" className="size-8 text-muted" aria-label="Tahrirlash">
                   <Pencil className="size-3.5" />
                 </Button>
               }
@@ -345,8 +344,7 @@ function TeacherTestsPage() {
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Testlar</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="num text-sm text-muted">
           {topics.length} mavzu · {totalQuestions} savol
           {unassignedCount > 0 && (
             <>
@@ -354,7 +352,7 @@ function TeacherTestsPage() {
               <button
                 type="button"
                 onClick={() => setGroupFilter(UNASSIGNED)}
-                className="cursor-pointer font-medium text-amber-600 hover:underline dark:text-amber-400"
+                className="cursor-pointer font-medium text-warn hover:underline"
               >
                 {unassignedCount} tasi guruhga ulanmagan
               </button>
@@ -402,11 +400,11 @@ function TeacherTestsPage() {
         {header}
         <Breadcrumb subject={subject} onBack={() => goTo(null)} />
 
-        <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-4">
           <SubjectMark subject={subject} size="lg" />
           <div className="min-w-0 flex-1">
-            <p className="text-xl font-bold text-foreground">{subject.label}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xl font-semibold text-fg">{subject.label}</p>
+            <p className="text-sm text-muted">
               {subjectTopics.length} mavzu · {groupTestsBySection(subjectTopics).length} bo'lim ·{' '}
               {subjectTopics.reduce((sum, t) => sum + t.questionCount, 0)} savol
             </p>
@@ -430,7 +428,7 @@ function TeacherTestsPage() {
         </div>
 
         {sections.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Bu filtr bo'yicha mavzu topilmadi.</p>
+          <p className="py-8 text-center text-sm text-muted">Bu filtr bo'yicha mavzu topilmadi.</p>
         ) : (
           <div className="space-y-7">
             {sections.map((section) => (
@@ -443,7 +441,7 @@ function TeacherTestsPage() {
                       defaultSubject={subject.key}
                       defaultSection={section.name === DEFAULT_SECTION ? '' : section.name}
                       trigger={
-                        <Button variant="ghost" size="sm" className="h-8 gap-1 text-xs text-muted-foreground">
+                        <Button variant="ghost" size="sm" className="h-8 gap-1 text-xs text-muted">
                           <Plus className="size-3.5" /> Shu bo'limga
                         </Button>
                       }
@@ -474,7 +472,7 @@ function TeacherTestsPage() {
 
       {searchResults ? (
         searchResults.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">“{query.trim()}” bo'yicha mavzu topilmadi.</p>
+          <p className="py-8 text-center text-sm text-muted">“{query.trim()}” bo'yicha mavzu topilmadi.</p>
         ) : (
           <div className="space-y-7">
             {searchResults.map(({ subject: s, tests }) => (
@@ -495,7 +493,7 @@ function TeacherTestsPage() {
           </div>
         )
       ) : subjects.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">Bu guruh uchun mavzu topilmadi.</p>
+        <p className="py-8 text-center text-sm text-muted">Bu guruh uchun mavzu topilmadi.</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {subjects.map(({ subject: s, tests }, index) => {
@@ -509,7 +507,7 @@ function TeacherTestsPage() {
                 onOpen={() => goTo(s.key)}
                 warning={
                   unassigned > 0 && (
-                    <span className="flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                    <span className="flex items-center gap-1 text-xs font-medium text-warn">
                       <CircleAlert className="size-3.5" /> {unassigned} tasi guruhga ulanmagan
                     </span>
                   )
@@ -521,7 +519,7 @@ function TeacherTestsPage() {
             trigger={
               <button
                 type="button"
-                className="flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                className="flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line text-sm font-medium text-muted transition-colors hover:border-accent/40 hover:text-fg"
               >
                 <Plus className="size-5" /> Yangi mavzu
               </button>
@@ -540,19 +538,19 @@ function StudentTestCard({ test, index, bestPercent }) {
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.03 }}>
       <Link to={ROUTES.takeTest(test.id)}>
-        <Card className="h-full transition-colors hover:border-primary/40">
+        <Card className="h-full transition-colors hover:border-accent/40">
           <CardContent className="flex items-center gap-3 p-4">
             <SubjectMark subject={subject} />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-foreground">{test.title}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="truncate font-semibold text-fg">{test.title}</p>
+              <p className="text-xs text-muted">
                 {test.questionCount} ta savol{bestPercent === null ? ' · hali yechilmagan' : ''}
               </p>
             </div>
             {bestPercent !== null ? (
               <Badge variant={bestPercent >= 80 ? 'success' : bestPercent >= 50 ? 'warning' : 'destructive'}>{bestPercent}%</Badge>
             ) : (
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+              <ChevronRight className="size-4 shrink-0 text-muted" />
             )}
           </CardContent>
         </Card>
@@ -575,8 +573,8 @@ function StudentTestsPage() {
 
   const header = (
     <div>
-      <h2 className="text-lg font-semibold text-foreground">Testlar</h2>
-      <p className="text-sm text-muted-foreground">
+      <h2 className="text-lg font-semibold text-fg">Testlar</h2>
+      <p className="text-sm text-muted">
         {tests.length > 0 ? `${tests.length} ta test · ${solvedIn(tests)} tasi yechilgan` : "O'tilgan mavzular bo'yicha testlarni yeching"}
       </p>
     </div>
@@ -598,7 +596,7 @@ function StudentTestsPage() {
         {header}
         <Breadcrumb subject={subject} onBack={() => openSubject(null)} />
         {subjectTests.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Bu bo'limda test yo'q.</p>
+          <p className="py-8 text-center text-sm text-muted">Bu bo'limda test yo'q.</p>
         ) : (
           <div className="space-y-7">
             {groupTestsBySection(subjectTests).map((section) => (
@@ -632,13 +630,13 @@ function StudentTestsPage() {
               onOpen={() => openSubject(s.key)}
               warning={
                 <div className="space-y-1">
-                  <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-raised">
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${(solved / subjectTests.length) * 100}%`, backgroundColor: s.color }}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted">
                     {solved}/{subjectTests.length} yechilgan
                   </p>
                 </div>

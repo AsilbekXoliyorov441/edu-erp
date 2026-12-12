@@ -9,7 +9,7 @@ import { formatUzDate, getMonthLabel } from '@/shared/lib/date'
 import { cn } from '@/shared/lib/utils'
 
 const STATUS_LABEL = { present: 'Keldi', late: 'Kechikdi', absent: 'Kelmadi' }
-const STATUS_CLASS = { present: 'text-success', late: 'text-warning', absent: 'text-destructive' }
+const STATUS_CLASS = { present: 'text-ok', late: 'text-warn', absent: 'text-danger' }
 
 /** Group's attendance history, one row per lesson (session) — expands to show who was
  * present/late/absent that day. Lessons saved before attendance existed have no records,
@@ -26,16 +26,16 @@ export function AttendanceHistory({ lessons, attendance, students }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl bg-muted/60 p-4">
+      <div className="rounded-xl bg-raised p-4">
         <AttendanceMeter percent={overview.attendanceRate} label="Guruhning umumiy davomat darajasi" />
         <div className="mt-3 flex flex-wrap gap-3 text-xs">
-          <span className="text-success">✓ {overview.presentCount} keldi</span>
-          <span className="text-warning">⏱ {overview.lateCount} kechikdi</span>
-          <span className="text-destructive">✕ {overview.absentCount} kelmadi</span>
+          <span className="text-ok">✓ {overview.presentCount} keldi</span>
+          <span className="text-warn">⏱ {overview.lateCount} kechikdi</span>
+          <span className="text-danger">✕ {overview.absentCount} kelmadi</span>
         </div>
       </div>
 
-      <div className="divide-y divide-border/50">
+      <div className="divide-y divide-line/50">
         {sorted.map((lesson) => {
           const records = attendance.filter((a) => a.lessonId === lesson.id)
           const presentCount = records.filter((r) => r.status === 'present').length
@@ -51,22 +51,19 @@ export function AttendanceHistory({ lessons, attendance, students }) {
                 className="flex w-full flex-wrap items-center justify-between gap-3 text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                    <Calendar className="size-4" />
-                  </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="text-sm font-medium text-fg">
                       {lesson.lessonNumber}-dars{' '}
-                      <span className="text-muted-foreground">• {getMonthLabel(lesson.monthIndex)}</span>
+                      <span className="text-muted">• {getMonthLabel(lesson.monthIndex)}</span>
                     </p>
-                    <p className="text-xs text-muted-foreground">{formatUzDate(lesson.date, { withTime: true })}</p>
+                    <p className="text-xs text-muted">{formatUzDate(lesson.date, { withTime: true })}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="success">✓ {presentCount}</Badge>
                   <Badge variant="warning">⏱ {lateCount}</Badge>
                   <Badge variant="destructive">✕ {absentCount}</Badge>
-                  <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', isExpanded && 'rotate-180')} />
+                  <ChevronDown className={cn('size-4 text-muted transition-transform', isExpanded && 'rotate-180')} />
                 </div>
               </button>
 
@@ -78,11 +75,11 @@ export function AttendanceHistory({ lessons, attendance, students }) {
                     return (
                       <div
                         key={record.id}
-                        className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2"
+                        className="flex items-center justify-between gap-2 rounded-lg bg-raised px-3 py-2"
                       >
                         <div className="flex min-w-0 items-center gap-2">
                           <StudentAvatar student={student} size="sm" />
-                          <span className="truncate text-sm text-foreground">{student.fullName}</span>
+                          <span className="truncate text-sm text-fg">{student.fullName}</span>
                         </div>
                         <span className={cn('shrink-0 text-xs font-medium', STATUS_CLASS[record.status])}>
                           {STATUS_LABEL[record.status]}

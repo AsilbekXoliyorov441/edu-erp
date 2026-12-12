@@ -73,25 +73,25 @@ export function StudentTimeline({ studentId, transactions, coinEntries, gifts })
                 initial={{ opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: Math.min(index * 0.02, 0.4) }}
-                className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-accent/50"
+                className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-accent-soft"
               >
                 <div
                   className={
                     isCoin
-                      ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success'
+                      ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-ok-soft text-ok'
                       : isBurn
-                        ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/15 text-destructive'
-                        : 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-coin/15 text-coin-foreground dark:text-coin'
+                        ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-danger-soft text-danger'
+                        : 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-coin-soft text-coin'
                   }
                 >
                   {isCoin ? <Coins className="size-4" /> : isBurn ? <Flame className="size-4" /> : <GiftIconLucide className="size-4" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-foreground">{item.label}</p>
-                  <p className="text-xs text-muted-foreground">{formatRelativeUz(item.timestamp)}</p>
+                  <p className="truncate text-sm font-medium text-fg">{item.label}</p>
+                  <p className="text-xs text-muted">{formatRelativeUz(item.timestamp)}</p>
                 </div>
                 <span
-                  className={isCoin ? 'text-sm font-semibold text-success' : 'text-sm font-semibold text-destructive'}
+                  className={isCoin ? 'text-sm font-semibold text-ok' : 'text-sm font-semibold text-danger'}
                 >
                   {isCoin ? '+' : '-'}
                   {item.amount}

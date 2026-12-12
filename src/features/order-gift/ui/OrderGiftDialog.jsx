@@ -19,8 +19,8 @@ function formatLock(lockedUntil) {
 function Row({ label, value, strong, tone }) {
   return (
     <div className="flex items-center justify-between text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className={strong ? `font-semibold tabular-nums ${tone ?? 'text-foreground'}` : 'tabular-nums text-foreground'}>{value}</span>
+      <span className="text-muted">{label}</span>
+      <span className={strong ? `font-semibold num ${tone ?? 'text-fg'}` : 'num text-fg'}>{value}</span>
     </div>
   )
 }
@@ -78,15 +78,15 @@ export function OrderGiftDialog({ gift, available, trigger }) {
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-              className="flex size-16 items-center justify-center rounded-full bg-success/15 text-success"
+              className="flex size-16 items-center justify-center rounded-full bg-ok-soft text-ok"
             >
               <CheckCircle2 className="size-9" />
             </motion.div>
             <div className="space-y-1.5">
               <DialogTitle>Buyurtma yuborildi!</DialogTitle>
               <DialogDescription>
-                <b className="text-foreground">{gift.name}</b> so'rovi ustozingizga yuborildi. Ustoz "Buyurtma berdim" deb
-                tasdiqlagach balansingizdan <b className="text-foreground">{gift.price} coin</b> yechiladi. Holatini
+                <b className="text-fg">{gift.name}</b> so'rovi ustozingizga yuborildi. Ustoz "Buyurtma berdim" deb
+                tasdiqlagach balansingizdan <b className="text-fg">{gift.price} coin</b> yechiladi. Holatini
                 bildirishnomalarda kuzatib borasiz.
               </DialogDescription>
             </div>
@@ -107,37 +107,37 @@ export function OrderGiftDialog({ gift, available, trigger }) {
             </DialogHeader>
 
             <div className="space-y-4 py-4">
-              <div className="flex items-center gap-3 rounded-xl border border-border/60 p-3">
+              <div className="flex items-center gap-3 rounded-xl border border-line/60 p-3">
                 <GiftThumb image={gift.image} icon={gift.icon} name={gift.name} />
                 <div className="min-w-0">
-                  <p className="line-clamp-2 text-sm font-semibold text-foreground">{gift.name}</p>
-                  <p className="flex items-center gap-1 text-sm font-bold text-coin-foreground dark:text-coin">
+                  <p className="line-clamp-2 text-sm font-semibold text-fg">{gift.name}</p>
+                  <p className="flex items-center gap-1 text-sm font-semibold text-coin">
                     <Coins className="size-3.5" /> {gift.price} coin
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-1.5 rounded-xl bg-muted/50 p-3">
+              <div className="space-y-1.5 rounded-xl bg-raised p-3">
                 <Row label="Mavjud coin" value={`${available} coin`} />
                 <Row label="Sovg'a narxi" value={`− ${gift.price} coin`} />
-                <div className="border-t border-border/60" />
+                <div className="border-t border-line/60" />
                 <Row
                   label="Tasdiqlangandan keyin"
                   value={`${after} coin`}
                   strong
-                  tone={after < 0 ? 'text-destructive' : 'text-foreground'}
+                  tone={after < 0 ? 'text-danger' : 'text-fg'}
                 />
               </div>
 
               {locked ? (
-                <p className="flex items-start gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+                <p className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
                   <Lock className="mt-0.5 size-4 shrink-0" />
                   PIN ko'p marta noto'g'ri kiritilgani uchun buyurtma {formatLock(locked)}ga bloklandi.
                 </p>
               ) : needsSetup ? (
                 <div className="space-y-3">
-                  <p className="flex items-start gap-2 rounded-xl bg-primary/5 p-3 text-xs leading-relaxed text-foreground">
-                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <p className="flex items-start gap-2 rounded-xl bg-accent-soft p-3 text-xs leading-relaxed text-fg">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" />
                     <span>
                       Birinchi buyurtma: <b>xarid PIN-kodini o'rnating</b>. Bu kodni faqat siz bilasiz — uni hech kimga
                       aytmang. Hisobingizga boshqa birov kirsa ham, PIN-siz sizning coinlaringizga sovg'a ola olmaydi.
@@ -158,7 +158,7 @@ export function OrderGiftDialog({ gift, available, trigger }) {
                     <KeyRound className="size-3.5" /> Xarid PIN-kodi
                   </Label>
                   <PinInput id="order-pin" value={pin} onChange={setPin} placeholder="PIN-ni kiriting" autoFocus />
-                  <p className="text-xs text-muted-foreground">PIN-ni unutgan bo'lsangiz, ustozingizdan tiklashni so'rang.</p>
+                  <p className="text-xs text-muted">PIN-ni unutgan bo'lsangiz, ustozingizdan tiklashni so'rang.</p>
                 </div>
               )}
             </div>

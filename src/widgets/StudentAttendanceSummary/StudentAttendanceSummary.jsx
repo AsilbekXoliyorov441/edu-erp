@@ -10,8 +10,7 @@ export function StudentAttendanceSummary({ studentId, attendance }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarCheck className="size-4 text-primary" /> Davomat
+        <CardTitle>Davomat
         </CardTitle>
         <CardDescription>Barcha darslardagi qatnashish ko'rsatkichi</CardDescription>
       </CardHeader>
@@ -22,17 +21,17 @@ export function StudentAttendanceSummary({ studentId, attendance }) {
           <>
             <AttendanceMeter percent={stats.attendanceRate} label="Umumiy davomat darajasi" />
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-muted/60 p-3 text-center">
-                <p className="text-lg font-bold text-success">{stats.presentCount}</p>
-                <p className="text-xs text-muted-foreground">Keldi</p>
+              <div className="rounded-xl bg-raised p-3 text-center">
+                <p className="text-lg font-semibold text-ok">{stats.presentCount}</p>
+                <p className="text-xs text-muted">Keldi</p>
               </div>
-              <div className="rounded-xl bg-muted/60 p-3 text-center">
-                <p className="text-lg font-bold text-warning">{stats.lateCount}</p>
-                <p className="text-xs text-muted-foreground">Kechikdi</p>
+              <div className="rounded-xl bg-raised p-3 text-center">
+                <p className="text-lg font-semibold text-warn">{stats.lateCount}</p>
+                <p className="text-xs text-muted">Kechikdi</p>
               </div>
-              <div className="rounded-xl bg-muted/60 p-3 text-center">
-                <p className="text-lg font-bold text-destructive">{stats.absentCount}</p>
-                <p className="text-xs text-muted-foreground">Kelmadi</p>
+              <div className="rounded-xl bg-raised p-3 text-center">
+                <p className="text-lg font-semibold text-danger">{stats.absentCount}</p>
+                <p className="text-xs text-muted">Kelmadi</p>
               </div>
             </div>
           </>

@@ -727,3 +727,13 @@ export const recheckUnconfigured = internalMutation({
     return failed.length
   },
 })
+
+/** For `homeworkActions.generate`: checks the caller teaches the group and gives its course. */
+export const generateScope = internalQuery({
+  args: { token: v.string(), groupId: v.id('groups') },
+  handler: async (ctx, { token, groupId }) => {
+    await requireGroupOwner(ctx, token, groupId)
+    const group = await ctx.db.get(groupId)
+    return { direction: group.direction ?? 'other' }
+  },
+})

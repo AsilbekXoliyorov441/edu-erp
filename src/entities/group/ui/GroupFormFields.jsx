@@ -11,8 +11,8 @@ function OptionButton({ active, onClick, className, children }) {
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        active ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:bg-muted/60',
+        'rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+        active ? 'border-accent bg-accent-soft ring-1 ring-accent' : 'border-line hover:bg-raised',
         className,
       )}
     >
@@ -50,7 +50,7 @@ export function GroupFormFields({ form, onChange, idPrefix = 'group' }) {
               className="flex flex-col items-center gap-1.5 text-center"
             >
               <GroupIcon direction={d.key} className="size-9 rounded-xl" iconClassName="size-4" />
-              <span className="text-xs font-medium leading-tight text-foreground">{d.label}</span>
+              <span className="text-xs font-medium leading-tight text-fg">{d.label}</span>
             </OptionButton>
           ))}
         </div>
@@ -61,8 +61,8 @@ export function GroupFormFields({ form, onChange, idPrefix = 'group' }) {
         <div className="grid grid-cols-2 gap-2">
           {GROUP_SCHEDULES.map((s) => (
             <OptionButton key={s.key} active={form.schedule === s.key} onClick={() => set('schedule')(s.key)}>
-              <p className="text-sm font-semibold text-foreground">{s.label}</p>
-              <p className="text-xs text-muted-foreground">{s.days}</p>
+              <p className="text-sm font-semibold text-fg">{s.label}</p>
+              <p className="text-xs text-muted">{s.days}</p>
             </OptionButton>
           ))}
         </div>
@@ -79,7 +79,7 @@ export function GroupFormFields({ form, onChange, idPrefix = 'group' }) {
             aria-label="Boshlanish vaqti"
             required
           />
-          <span className="text-muted-foreground">—</span>
+          <span className="text-muted">—</span>
           <Input
             type="time"
             value={form.endTime}

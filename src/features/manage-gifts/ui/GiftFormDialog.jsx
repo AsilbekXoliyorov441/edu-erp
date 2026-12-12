@@ -102,8 +102,8 @@ function GiftFormBody({ gift, onDone }) {
                 type="button"
                 onClick={() => setIcon(key)}
                 className={cn(
-                  'flex size-9 cursor-pointer items-center justify-center rounded-xl border-2 text-muted-foreground outline-none transition-colors',
-                  icon === key ? 'border-primary bg-secondary text-primary' : 'border-border hover:border-primary/40',
+                  'flex size-9 cursor-pointer items-center justify-center rounded-xl border-2 text-muted outline-none transition-colors',
+                  icon === key ? 'border-accent bg-raised text-accent' : 'border-line hover:border-accent/40',
                 )}
               >
                 <GiftIcon icon={key} className="size-4" />

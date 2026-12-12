@@ -36,8 +36,8 @@ export function RedeemGiftDialog({ student, gift, trigger }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Sovg'a berishni tasdiqlang</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong className="text-foreground">{student.fullName}</strong>ga{' '}
-            <strong className="text-foreground">{gift.name}</strong> ({gift.price} coin) beriladi va balansidan{' '}
+            <strong className="text-fg">{student.fullName}</strong>ga{' '}
+            <strong className="text-fg">{gift.name}</strong> ({gift.price} coin) beriladi va balansidan{' '}
             {gift.price} coin yechiladi. Davom etasizmi?
           </AlertDialogDescription>
         </AlertDialogHeader>

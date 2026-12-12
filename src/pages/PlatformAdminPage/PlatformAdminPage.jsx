@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion'
 import { Building2, Users2, GraduationCap, Wallet, TrendingUp, TrendingDown, Minus } from 'lucide-react'
+import { Stat } from '@/shared/ui/page'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Badge } from '@/shared/ui/badge'
 import { Switch } from '@/shared/ui/switch'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Meter } from '@/shared/ui/meter'
-import { AnimatedNumber } from '@/shared/ui/animated-number'
 import { cn } from '@/shared/lib/utils'
 import { useCenterStore } from '@/entities/center/model/store'
 import { CreateCenterDialog } from '@/features/manage-centers/ui/CreateCenterDialog'
@@ -15,43 +15,27 @@ import { RenewSubscriptionDialog } from '@/features/manage-centers/ui/RenewSubsc
 const somFormatter = (n) => `${Math.round(n ?? 0).toLocaleString('uz-UZ')} so'm`
 const dateFormatter = (iso) => new Date(iso).toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
-function StatTile({ icon: Icon, label, value, formatter, index }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}>
-      <Card>
-        <CardContent className="flex items-center gap-4 p-5">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-            <Icon className="size-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-2xl font-bold tabular-nums text-foreground">
-              <AnimatedNumber value={value} formatter={formatter} />
-            </p>
-            <p className="truncate text-sm text-muted-foreground">{label}</p>
-          </div>
-        </CardContent>
-      </Card>
-    </motion.div>
-  )
+function StatTile({ label, value, formatter }) {
+  return <Stat label={label} value={formatter ? formatter(value) : value} />
 }
 
 function TrendBadge({ percent }) {
   if (percent > 0.5) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-ok">
         <TrendingUp className="size-3.5" /> +{Math.round(percent)}%
       </span>
     )
   }
   if (percent < -0.5) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-destructive">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-danger">
         <TrendingDown className="size-3.5" /> {Math.round(percent)}%
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+    <span className="inline-flex items-center gap-1 text-xs text-muted">
       <Minus className="size-3.5" /> 0%
     </span>
   )
@@ -69,8 +53,8 @@ export function PlatformAdminPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Platforma SuperAdmin</h2>
-          <p className="text-sm text-muted-foreground">O'quv markazlar, obuna va foydalanish statistikasi</p>
+          <h2 className="text-lg font-semibold text-fg">Platforma SuperAdmin</h2>
+          <p className="text-sm text-muted">O'quv markazlar, obuna va foydalanish statistikasi</p>
         </div>
         <CreateCenterDialog />
       </div>
@@ -94,7 +78,7 @@ export function PlatformAdminPage() {
           <CardContent className="overflow-x-auto pt-5">
             <table className="w-full min-w-[900px] text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-xs text-muted-foreground">
+                <tr className="border-b border-line/60 text-left text-xs text-muted">
                   <th className="py-2.5 font-medium">Markaz</th>
                   <th className="py-2.5 font-medium">Direktor</th>
                   <th className="py-2.5 font-medium">O'quvchilar</th>
@@ -112,38 +96,38 @@ export function PlatformAdminPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: index * 0.03 }}
-                    className="border-b border-border/40 last:border-0 align-top"
+                    className="border-b border-line/40 last:border-0 align-top"
                   >
                     <td className="py-3">
-                      <p className="font-medium text-foreground">{center.name}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="font-medium text-fg">{center.name}</p>
+                      <p className="text-xs text-muted">
                         {center.groupCount} guruh · {center.teacherCount} xodim
                       </p>
                     </td>
                     <td className="py-3">
                       {center.directorFullName ? (
                         <div>
-                          <p className="text-foreground">{center.directorFullName}</p>
-                          <p className="font-mono text-xs text-muted-foreground">{center.directorUsername}</p>
+                          <p className="text-fg">{center.directorFullName}</p>
+                          <p className="font-mono text-xs text-muted">{center.directorUsername}</p>
                         </div>
                       ) : (
                         <CreateDirectorDialog centerId={center.id} centerName={center.name} />
                       )}
                     </td>
-                    <td className="py-3 text-muted-foreground">{center.studentCount}</td>
+                    <td className="py-3 text-muted">{center.studentCount}</td>
                     <td className="py-3">
                       <Meter percent={center.usagePercent} className="w-28" />
                       <div className="mt-1 flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">{center.activeLast30} faol / 30 kun</span>
+                        <span className="text-xs text-muted">{center.activeLast30} faol / 30 kun</span>
                         <TrendBadge percent={center.trendPercent} />
                       </div>
                     </td>
-                    <td className="py-3 text-muted-foreground">{center.coinPriceSom ? `${center.coinPriceSom} so'm` : '—'}</td>
+                    <td className="py-3 text-muted">{center.coinPriceSom ? `${center.coinPriceSom} so'm` : '—'}</td>
                     <td className="py-3">
-                      <p className={cn('text-foreground', center.isExpired && 'text-destructive')}>
+                      <p className={cn('text-fg', center.isExpired && 'text-danger')}>
                         {somFormatter(center.subscriptionPrice)}
                       </p>
-                      <p className={cn('text-xs text-muted-foreground', center.isExpired && 'text-destructive')}>
+                      <p className={cn('text-xs text-muted', center.isExpired && 'text-danger')}>
                         {center.isExpired ? "muddati tugagan: " : 'tugash sanasi: '}
                         {dateFormatter(center.subscriptionEndsAt)}
                       </p>

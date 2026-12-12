@@ -13,13 +13,13 @@ export function RequireAuth({ children }) {
 
   if (role !== ROLES.PLATFORM_ADMIN && !centerActive) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
-        <ShieldOff className="size-10 text-destructive" />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-6 text-center text-fg">
+        <ShieldOff className="size-10 text-danger" />
         <div>
           <p className="text-lg font-semibold">Markazingiz faoliyati to'xtatilgan</p>
-          <p className="mt-1 text-sm text-muted-foreground">Obuna muddati tugagan yoki markaz bloklangan. Administratorga murojaat qiling.</p>
+          <p className="mt-1 text-sm text-muted">Obuna muddati tugagan yoki markaz bloklangan. Administratorga murojaat qiling.</p>
         </div>
-        <button type="button" onClick={logout} className="text-sm font-medium text-primary underline underline-offset-4">
+        <button type="button" onClick={logout} className="text-sm font-medium text-accent underline underline-offset-4">
           Chiqish
         </button>
       </div>

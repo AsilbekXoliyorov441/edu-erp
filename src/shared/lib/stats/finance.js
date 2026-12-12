@@ -29,7 +29,7 @@ function toMoney(coinsByPeriod, rate) {
 }
 
 /**
- * Coin-to-money breakdown for the teacher finance dashboard.
+ * Coin- breakdown for the teacher finance dashboard.
  * `coinsGiven` / `moneyGiven` = value of coins awarded to students (potential liability).
  * `coinsRedeemed` / `moneySpent` = value of coins actually cashed in for gifts (real cost).
  * `outstandingMoney` = given minus spent — the money-equivalent value students are still holding.

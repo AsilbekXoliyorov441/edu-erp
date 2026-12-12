@@ -7,14 +7,14 @@ import { timeLeft } from '@/pages/HomeworkPage/time'
 export function Verdict({ sub, maxCoins }) {
   if (sub.status === 'checking') {
     return (
-      <div className="flex items-center gap-3 rounded-xl bg-primary/5 px-4 py-3 text-sm font-medium text-primary">
+      <div className="flex items-center gap-3 rounded-xl bg-accent-soft px-4 py-3 text-sm font-medium text-accent">
         <Loader2 className="size-4 animate-spin" /> AI tekshirmoqda… odatda bir daqiqa ichida tayyor bo'ladi
       </div>
     )
   }
   if (sub.status === 'failed') {
     return (
-      <div className="flex items-start gap-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+      <div className="flex items-start gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
         <XCircle className="mt-0.5 size-4 shrink-0" />
         <span>
           {sub.error?.includes('ulanmagan')
@@ -36,8 +36,8 @@ export function Verdict({ sub, maxCoins }) {
         {sub.teacherEdited && <Badge variant="secondary">Ustoz tekshirdi</Badge>}
       </div>
       {sub.penalized && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-foreground">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
+        <div className="flex items-start gap-3 rounded-xl border border-warn/40 bg-warn-soft px-4 py-3 text-sm text-fg">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" />
           <span>
             <b>Ogohlantirish:</b> ish AI yordamida bajarilganga o'xshaydi, shuning uchun coin kamaytirildi.
             {sub.aiReason ? ` ${sub.aiReason}` : ''} Keyingi vazifalarni o'zingiz bajaring.
@@ -45,11 +45,11 @@ export function Verdict({ sub, maxCoins }) {
         </div>
       )}
       {sub.capped && !sub.penalized && (
-        <p className="text-xs text-muted-foreground">Bu dars uchun uy vazifasi coinining bir qismini ustoz avval bergan.</p>
+        <p className="text-xs text-muted">Bu dars uchun uy vazifasi coinining bir qismini ustoz avval bergan.</p>
       )}
       {sub.feedback && (
-        <div className="flex items-start gap-3 rounded-xl bg-muted/60 px-4 py-3 text-sm leading-relaxed text-foreground">
-          <Bot className="mt-0.5 size-4 shrink-0 text-primary" />
+        <div className="flex items-start gap-3 rounded-xl bg-raised px-4 py-3 text-sm leading-relaxed text-fg">
+          <Bot className="mt-0.5 size-4 shrink-0 text-accent" />
           <p className="whitespace-pre-line">{sub.feedback}</p>
         </div>
       )}
@@ -64,10 +64,10 @@ export function HomeworkHeader({ homework, now }) {
     <>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-base font-bold text-foreground">{homework.title}</h3>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <h3 className="text-base font-semibold text-fg">{homework.title}</h3>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
             <Clock className="size-3.5" /> Muddat: {formatUzDayTime(homework.dueAt)}
-            {left && <span className="font-semibold text-primary">· {left}</span>}
+            {left && <span className="font-semibold text-accent">· {left}</span>}
           </p>
         </div>
         <Badge variant="coin">
@@ -75,7 +75,7 @@ export function HomeworkHeader({ homework, now }) {
           {homework.mode === 'code' && homework.exercises?.length ? `${homework.exercises.length} ta masala · ${homework.maxCoins} coin` : `${homework.maxCoins} coingacha`}
         </Badge>
       </div>
-      {homework.task && <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">{homework.task}</p>}
+      {homework.task && <p className="text-sm leading-relaxed whitespace-pre-line text-fg/90">{homework.task}</p>}
     </>
   )
 }

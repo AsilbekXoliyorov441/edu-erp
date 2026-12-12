@@ -6,11 +6,11 @@ const Toaster = (props) => (
     position="top-center"
     toastOptions={{
       classNames: {
-        toast: 'glass-panel! rounded-2xl! shadow-lg! text-foreground!',
+        toast: 'bg-surface! border-line-strong! rounded-xl! shadow-pop! text-fg! text-sm!',
         title: 'text-sm! font-medium!',
-        description: 'text-muted-foreground!',
-        actionButton: 'bg-primary! text-primary-foreground!',
-        cancelButton: 'bg-muted! text-muted-foreground!',
+        description: 'text-muted!',
+        actionButton: 'bg-primary! text-on-primary!',
+        cancelButton: 'bg-raised! text-muted!',
       },
     }}
     {...props}

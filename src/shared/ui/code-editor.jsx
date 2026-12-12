@@ -24,7 +24,7 @@ const look = EditorView.theme({
 
 /** Highlighting for the language, with Python's 4-space indents (2 elsewhere). */
 function languageOf(id) {
-  return [LANGS[id] ? LANGS[id]() : [], indentUnit.of(id === 'python' ? '    ' : '  ')]
+  return [LANGS[id] ? LANGS[id]() : [], indentUnit.of(id === 'python' ? ' ' : ' ')]
 }
 
 /** A VS Code–style code editor (dark theme, line numbers, highlighting, auto-indent, Tab to
@@ -100,5 +100,5 @@ export function CodeEditor({ value = '', language = 'python', readOnly = false, 
     })
   }, [readOnly])
 
-  return <div ref={host} className="overflow-hidden rounded-xl border border-white/10 bg-[#282c34]" />
+  return <div ref={host} className="overflow-hidden rounded-xl border border-line bg-[#282c34]" />
 }

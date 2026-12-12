@@ -1,7 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { Gift as GiftIconLucide, ExternalLink } from 'lucide-react'
-import { Card, CardContent } from '@/shared/ui/card'
 import { Badge } from '@/shared/ui/badge'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog'
@@ -33,46 +31,51 @@ export function GiftGrid({ gifts, balance = null, actions, showLink = false }) {
 
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
-        {gifts.map((gift, index) => {
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-3">
+        {gifts.map((gift) => {
           const affordable = balance == null ? true : balance >= gift.price
+          const missing = balance == null ? 0 : Math.max(0, gift.price - balance)
           return (
-            <motion.div
-              key={gift.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(index * 0.03, 0.3) }}
-            >
-              <Card className="h-full">
-                <CardContent className="flex h-full flex-col gap-3 p-4">
-                  <div className="flex flex-col items-center gap-2 text-center">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedGift(gift)}
-                      aria-label={`${gift.name} rasmini ko'rish`}
-                      className="flex size-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-border/60 outline-none transition-transform hover:scale-105"
-                    >
-                      {gift.image ? (
-                        <img src={gift.image} alt={gift.name} className="size-full object-cover" />
-                      ) : (
-                        <div className="flex size-full items-center justify-center bg-coin/15 text-coin-foreground dark:text-coin">
-                          <GiftIcon icon={gift.icon} className="size-6" />
-                        </div>
-                      )}
-                    </button>
-                    <p className="line-clamp-2 min-h-9 text-sm font-medium leading-tight text-foreground">
-                      {gift.name}
-                    </p>
-                  </div>
-                  <div className="mt-auto flex flex-col items-stretch gap-2 border-t border-border/60 pt-3">
-                    <Badge variant={affordable ? 'coin' : 'outline'} className="w-fit self-center">
-                      {gift.price} coin
-                    </Badge>
-                    {actions ? actions(gift, affordable) : null}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+            <article key={gift.id} className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-brand/50">
+              <button
+                type="button"
+                onClick={() => setSelectedGift(gift)}
+                aria-label={`${gift.name} haqida`}
+                className="relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden border-b border-line bg-white"
+              >
+                {gift.image ? (
+                  <img src={gift.image} alt="" className="size-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]" />
+                ) : (
+                  <GiftIcon icon={gift.icon} className="size-10 text-brand" />
+                )}
+                {gift.category && (
+                  <span className="absolute top-2 left-2 rounded-md bg-surface/95 px-1.5 py-0.5 text-2xs font-medium text-muted shadow-[0_0_0_1px_var(--line)]">
+                    {gift.category}
+                  </span>
+                )}
+              </button>
+              <div className="flex grow flex-col gap-2 p-3">
+                <p className="line-clamp-2 min-h-10 text-sm font-medium text-fg">{gift.name}</p>
+                <div className="mt-auto flex items-end justify-between gap-2">
+                  <p className="num text-lg leading-none font-semibold text-brand-deep">
+                    {gift.price}
+                    <span className="ml-1 text-xs font-medium text-muted">coin</span>
+                  </p>
+                  {actions ? actions(gift, affordable) : null}
+                </div>
+                {balance != null &&
+                  (affordable ? (
+                    <p className="text-xs font-medium text-ok">Yetadi</p>
+                  ) : (
+                    <div className="flex flex-col gap-1">
+                      <div className="h-1 overflow-hidden rounded-full bg-control" aria-hidden="true">
+                        <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (balance / gift.price) * 100)}%` }} />
+                      </div>
+                      <p className="num text-xs text-muted">Yana {missing} coin kerak</p>
+                    </div>
+                  ))}
+              </div>
+            </article>
           )
         })}
       </div>
@@ -89,10 +92,10 @@ export function GiftGrid({ gifts, balance = null, actions, showLink = false }) {
                 <img
                   src={selectedGift.image}
                   alt={selectedGift.name}
-                  className="max-h-80 w-full rounded-xl border border-border/60 object-contain"
+                  className="max-h-80 w-full rounded-xl border border-line/60 object-contain"
                 />
               ) : (
-                <div className="flex h-48 items-center justify-center rounded-xl bg-coin/15 text-coin-foreground dark:text-coin">
+                <div className="flex h-48 items-center justify-center rounded-xl bg-coin-soft text-coin">
                   <GiftIcon icon={selectedGift.icon} className="size-16" />
                 </div>
               )}
@@ -101,14 +104,14 @@ export function GiftGrid({ gifts, balance = null, actions, showLink = false }) {
                 {selectedGift.category && <Badge variant="secondary">{selectedGift.category}</Badge>}
               </div>
               {selectedGift.description && (
-                <p className="text-sm text-muted-foreground">{selectedGift.description}</p>
+                <p className="text-sm text-muted">{selectedGift.description}</p>
               )}
               {showLink && selectedGift.link && (
                 <a
                   href={selectedGift.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  className="flex w-fit items-center gap-1.5 text-sm font-medium text-accent hover:underline"
                 >
                   <ExternalLink className="size-4" /> Link
                 </a>

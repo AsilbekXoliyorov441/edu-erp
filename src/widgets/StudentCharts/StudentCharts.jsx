@@ -28,31 +28,31 @@ function MonthTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
   const m = payload[0].payload
   return (
-    <div className="glass-panel min-w-[12rem] rounded-xl px-3.5 py-2.5 text-sm shadow-lg">
-      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{m.label}</p>
-      <div className="space-y-1 tabular-nums">
+    <div className="border border-line bg-surface min-w-[12rem] rounded-xl px-3.5 py-2.5 text-sm">
+      <p className="mb-1.5 text-xs font-medium text-muted">{m.label}</p>
+      <div className="space-y-1 num">
         <p className="flex justify-between gap-4">
-          <span className="text-muted-foreground">Yig'ildi</span>
-          <span className="font-semibold text-foreground">
+          <span className="text-muted">Yig'ildi</span>
+          <span className="font-semibold text-fg">
             {m.earned} / {m.possible} coin
           </span>
         </p>
         <p className="flex justify-between gap-4">
-          <span className="text-muted-foreground">Darslar</span>
-          <span className="font-semibold text-foreground">
+          <span className="text-muted">Darslar</span>
+          <span className="font-semibold text-fg">
             {m.totalLessons} ta × {LESSON_MAX_COINS}
           </span>
         </p>
         <p className="flex justify-between gap-4">
-          <span className="text-muted-foreground">Natija</span>
+          <span className="text-muted">Natija</span>
           <span
             className={cn(
               'font-semibold',
               m.reached
-                ? 'text-blue-600 dark:text-blue-400'
+                ? 'text-accent'
                 : m.halfReached
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-red-600 dark:text-red-400',
+                  ? 'text-warn'
+                  : 'text-danger',
             )}
           >
             {Math.round(m.percent)}% — {m.reached ? 'hammasi saqlanadi' : m.halfReached ? 'yarmi saqlanadi' : 'kuyadi'}
@@ -88,20 +88,20 @@ export function StudentCharts({ studentId, coinEntries, lessons, attendance }) {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={monthly} margin={{ top: 8, right: 8, left: -16, bottom: 0 }} barGap={4}>
-                <CartesianGrid vertical={false} stroke="var(--border)" />
+                <CartesianGrid vertical={false} stroke="var(--line)" />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+                  tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
                 />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+                  tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
                   width={36}
                 />
-                <Tooltip content={<MonthTooltip />} cursor={{ fill: 'var(--accent)' }} />
+                <Tooltip content={<MonthTooltip />} cursor={{ fill: 'var(--accent-soft)' }} />
                 <Bar dataKey="possible" name="Oylik jami" fill="#e5e7eb" radius={[6, 6, 0, 0]} maxBarSize={36} />
                 <Bar dataKey="earned" name="Yig'ildi" fill="#3b82f6" radius={[6, 6, 0, 0]} maxBarSize={36} />
                 <Line
@@ -129,13 +129,13 @@ export function StudentCharts({ studentId, coinEntries, lessons, attendance }) {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={categoryData} outerRadius="72%">
-                <PolarGrid stroke="var(--border)" />
-                <PolarAngleAxis dataKey="label" tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} />
+                <PolarGrid stroke="var(--line)" />
+                <PolarAngleAxis dataKey="label" tick={{ fill: 'var(--fg-muted)', fontSize: 11 }} />
                 <Radar
                   dataKey="value"
                   name="Coinlar"
-                  stroke="var(--primary)"
-                  fill="var(--primary)"
+                  stroke="var(--brand)"
+                  fill="var(--brand)"
                   fillOpacity={0.25}
                   strokeWidth={2}
                 />
@@ -157,20 +157,20 @@ export function StudentCharts({ studentId, coinEntries, lessons, attendance }) {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weekly} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--border)" />
+                <CartesianGrid vertical={false} stroke="var(--line)" />
                 <XAxis
                   dataKey="week"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }}
+                  tick={{ fill: 'var(--fg-muted)', fontSize: 10 }}
                 />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
-                  width={32}
+                  tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
+                  width={44}
                 />
-                <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ fill: 'var(--accent)' }} />
+                <Tooltip content={<ChartTooltip formatter={(v) => `${v} coin`} />} cursor={{ fill: 'var(--accent-soft)' }} />
                 <Bar dataKey="total" name="Coinlar" fill="var(--chart-2)" radius={[6, 6, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>

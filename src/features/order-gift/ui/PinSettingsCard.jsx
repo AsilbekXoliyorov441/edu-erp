@@ -90,17 +90,17 @@ export function PinSettingsCard() {
           <div
             className={
               hasPin
-                ? 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success'
-                : 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning/15 text-warning'
+                ? 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-ok-soft text-ok'
+                : 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-warn-soft text-warn'
             }
           >
             {hasPin ? <ShieldCheck className="size-5" /> : <ShieldAlert className="size-5" />}
           </div>
           <div>
-            <p className="font-semibold text-foreground">
+            <p className="font-semibold text-fg">
               Xarid PIN-kodi {hasPin ? "o'rnatilgan" : "o'rnatilmagan"}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted">
               Har bir buyurtma faqat shu kod bilan tasdiqlanadi. Kodni hech kimga aytmang — hisobingizga kirgan boshqa
               odam ham u bilmasa sovg'a buyurtma qila olmaydi.
             </p>

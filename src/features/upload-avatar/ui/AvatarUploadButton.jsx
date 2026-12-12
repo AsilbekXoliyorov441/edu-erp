@@ -35,7 +35,7 @@ export function AvatarUploadButton({ children, onUploaded, className }) {
           aria-label="Rasm yuklash"
           title="Rasm yuklash"
           className={cn(
-            'flex size-8 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-2 ring-background transition-transform hover:scale-110 disabled:opacity-60',
+            'flex size-8 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-canvas transition-transform hover:scale-110 disabled:opacity-60',
             className,
           )}
         >
@@ -54,7 +54,7 @@ export function AvatarRemoveButton({ className }) {
       onClick={remove}
       disabled={busy}
       className={cn(
-        'flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-destructive disabled:opacity-60',
+        'flex cursor-pointer items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-danger disabled:opacity-60',
         className,
       )}
     >

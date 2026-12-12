@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, BellOff, CheckCheck } from 'lucide-react'
+import { Bell, CheckCheck } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { useNotifications } from '@/entities/notification/model/store'
 import { useAuthStore } from '@/entities/session/model/store'
@@ -14,28 +13,25 @@ import { getNotificationMeta, playChime } from '@/widgets/Notifications/notifica
 const BASE_TITLE = typeof document !== 'undefined' ? document.title : ''
 
 function NotificationRow({ item, onOpen }) {
-  const { icon: Icon, tone } = getNotificationMeta(item.type)
+  const { icon: Icon } = getNotificationMeta(item.type)
   return (
     <button
       type="button"
       onClick={() => onOpen(item)}
       className={cn(
-        'flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted/70',
-        !item.read && 'bg-primary/[0.04]',
+        'flex w-full cursor-pointer items-start gap-3 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-raised',
       )}
     >
-      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', tone)}>
-        <Icon className="size-4" />
-      </span>
+      <Icon className="mt-0.5 size-4 shrink-0 text-faint" strokeWidth={1.75} aria-hidden="true" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className={cn('truncate text-sm text-foreground', !item.read ? 'font-semibold' : 'font-medium')}>
+          <span className={cn('truncate text-sm text-fg', !item.read ? 'font-semibold' : 'font-medium')}>
             {item.title}
           </span>
-          {!item.read && <span className="size-2 shrink-0 rounded-full bg-primary" aria-label="O'qilmagan" />}
+          {!item.read && <span className="size-2 shrink-0 rounded-full bg-accent" aria-label="O'qilmagan" />}
         </span>
-        <span className="line-clamp-2 text-xs text-muted-foreground">{item.body}</span>
-        <span className="mt-0.5 block text-[11px] text-muted-foreground/80">{formatRelativeUz(item.createdAt)}</span>
+        <span className="line-clamp-2 text-xs text-muted">{item.body}</span>
+        <span className="mt-0.5 block text-xs text-faint">{formatRelativeUz(item.createdAt)}</span>
       </span>
     </button>
   )
@@ -83,14 +79,10 @@ export function NotificationBell() {
       .slice(0, 3)
       .reverse()
       .forEach((item) => {
-        const { icon: Icon, tone } = getNotificationMeta(item.type)
+        const { icon: Icon } = getNotificationMeta(item.type)
         toast(item.title, {
           description: item.body,
-          icon: (
-            <span className={cn('flex size-7 items-center justify-center rounded-lg', tone)}>
-              <Icon className="size-4" />
-            </span>
-          ),
+          icon: <Icon className="size-4 text-faint" aria-hidden="true" />,
           duration: 7000,
           action: targetOf(item)
             ? { label: item.type === 'lesson_quiz' ? 'Boshlash' : "Ko'rish", onClick: () => openItem(item) }
@@ -113,35 +105,21 @@ export function NotificationBell() {
         <button
           type="button"
           aria-label={unreadCount > 0 ? `Bildirishnomalar, ${unreadCount} ta o'qilmagan` : 'Bildirishnomalar'}
-          className="cs-focus relative flex size-[40px] cursor-pointer items-center justify-center rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface)] text-[var(--cs-text-3)] transition-colors hover:bg-[var(--cs-hover)]"
+          className="relative flex size-7 cursor-pointer items-center justify-center rounded-md text-faint transition-colors hover:bg-raised hover:text-fg"
         >
-          <motion.span
-            key={unreadCount}
-            animate={unreadCount > 0 ? { rotate: [0, -14, 12, -8, 5, 0] } : {}}
-            transition={{ duration: 0.6 }}
-            className="flex"
-          >
-            <Bell size={18} />
-          </motion.span>
-          <AnimatePresence>
-            {unreadCount > 0 && (
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0 }}
-                className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--cs-surface)] bg-[var(--cs-danger-fill)] px-1 text-[10px] font-bold text-white tabular-nums"
-              >
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <Bell size={16} strokeWidth={1.75} aria-hidden="true" />
+          {unreadCount > 0 && (
+            <span className="num absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-2xs font-semibold text-on-accent">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(380px,calc(100vw-24px))] p-0">
-        <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
-            <p className="text-sm font-semibold text-foreground">Bildirishnomalar</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm font-semibold text-fg">Bildirishnomalar</p>
+            <p className="text-xs text-muted">
               {unreadCount > 0 ? `${unreadCount} ta o'qilmagan` : "Hammasi o'qilgan"}
             </p>
           </div>
@@ -149,20 +127,17 @@ export function NotificationBell() {
             <button
               type="button"
               onClick={() => markAllRead().catch(() => {})}
-              className="flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+              className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted hover:bg-raised hover:text-fg"
             >
               <CheckCheck className="size-3.5" /> Hammasini o'qish
             </button>
           )}
         </div>
-        <div className="max-h-[420px] overflow-y-auto p-1.5">
+        <div className="max-h-[420px] overflow-y-auto p-1">
           {items.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-                <BellOff className="size-5" />
-              </span>
-              <p className="text-sm font-medium text-foreground">Bildirishnoma yo'q</p>
-              <p className="text-xs text-muted-foreground">Buyurtmalar bo'yicha yangiliklar shu yerda chiqadi.</p>
+              <p className="text-sm font-medium text-fg">Bildirishnoma yo'q</p>
+              <p className="text-xs text-muted">Buyurtmalar bo'yicha yangiliklar shu yerda chiqadi.</p>
             </div>
           ) : (
             items.map((item) => <NotificationRow key={item.id} item={item} onOpen={openItem} />)

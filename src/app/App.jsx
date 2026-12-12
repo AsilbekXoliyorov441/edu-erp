@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { ConvexProvider } from 'convex/react'
-import { Coins } from 'lucide-react'
+import { Button } from '@/shared/ui/button'
 import { useAuthStore } from '@/entities/session/model/store'
 import { useThemeStore } from '@/shared/lib/store/themeStore'
 import { convexClient } from '@/shared/lib/convex/client'
@@ -17,41 +17,30 @@ function SplashScreen() {
   const logout = useAuthStore((s) => s.logout)
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-app-gradient bg-background px-6">
-      <div className="flex max-w-sm flex-col items-center gap-3 text-center">
-        <div
-          className={`flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-primary-hover text-primary-foreground shadow-lg ${hydrateError ? '' : 'animate-pulse'}`}
-        >
-          <Coins className="size-7" />
+    <div className="flex min-h-dvh items-center justify-center bg-canvas px-6">
+      {hydrateError ? (
+        <div role="alert" className="flex w-full max-w-[380px] flex-col gap-1 rounded-xl border border-line bg-surface p-6">
+          <p className="text-base font-semibold text-fg">Serverga ulanib bo'lmadi</p>
+          <p className="text-sm text-muted">Internet aloqasini tekshiring va qayta urinib ko'ring.</p>
+          <div className="mt-4 flex gap-2">
+            <Button onClick={retry}>Qayta urinish</Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                logout()
+                useAuthStore.setState({ hydrated: true, hydrateError: false })
+              }}
+            >
+              Qayta kirish
+            </Button>
+          </div>
         </div>
-        {hydrateError ? (
-          <>
-            <p className="font-semibold text-foreground">Serverga ulanib bo'lmadi</p>
-            <p className="text-sm text-muted-foreground">Internet aloqasini tekshiring va qayta urinib ko'ring.</p>
-            <div className="mt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={retry}
-                className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-              >
-                Qayta urinish
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  logout()
-                  useAuthStore.setState({ hydrated: true, hydrateError: false })
-                }}
-                className="rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground"
-              >
-                Qayta kirish
-              </button>
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">Yuklanmoqda...</p>
-        )}
-      </div>
+      ) : (
+        <p className="flex items-center gap-2 text-sm text-faint" role="status">
+          <span className="size-3.5 animate-spin rounded-full border-2 border-line-strong border-t-fg" aria-hidden="true" />
+          Yuklanmoqda…
+        </p>
+      )}
     </div>
   )
 }
@@ -61,10 +50,11 @@ const App = () => {
   const hydrateAuth = useAuthStore((s) => s.hydrate)
   const token = useAuthStore((s) => s.token)
   const theme = useThemeStore((s) => s.theme)
+  const choice = useThemeStore((s) => s.choice)
   const setTheme = useThemeStore((s) => s.setTheme)
 
   useEffect(() => {
-    setTheme(theme)
+    setTheme(choice)
     hydrateAuth()
     // Runs once on mount: applies the persisted theme and validates any stored session
     // token against the backend (entity data itself is loaded reactively per-page via

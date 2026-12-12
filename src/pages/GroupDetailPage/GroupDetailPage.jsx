@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, Clock, ListChecks, Users2 } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ListChecks, Users2 } from 'lucide-react'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { Badge } from '@/shared/ui/badge'
@@ -20,7 +20,6 @@ import { DeleteGroupDialog } from '@/features/remove-group/ui/DeleteGroupDialog'
 import { StartLessonDialog } from '@/features/give-coin/ui/StartLessonDialog'
 import { useGroupStore } from '@/entities/group/model/store'
 import { formatGroupSchedule } from '@/entities/group/model/options'
-import { GroupIcon } from '@/entities/group/ui/GroupIcon'
 import { useStudentStore } from '@/entities/student/model/store'
 import { useLessonStore } from '@/entities/lesson/model/store'
 import { useCoinEntryStore } from '@/entities/coin-entry/model/store'
@@ -29,8 +28,10 @@ import { useTransactionStore } from '@/entities/transaction/model/store'
 import { useTestsForGroup } from '@/entities/test-assignment/model/store'
 import { useLessonQuizActions } from '@/entities/lesson-quiz/model/store'
 import { useBreadcrumbStore } from '@/shared/lib/store/breadcrumbStore'
-import { getGroupStats } from '@/shared/lib/stats'
-import { getMonthFromLessonNumber } from '@/shared/lib/date'
+import { getGroupAttendanceOverview, getGroupStats } from '@/shared/lib/stats'
+import { Kpi } from '@/shared/ui/metric'
+import { attendanceTone } from '@/shared/ui/metric-tone'
+import { formatUzDate, getMonthFromLessonNumber } from '@/shared/lib/date'
 import { ROUTES, STUDENT_STATUS } from '@/shared/config/constants'
 
 function GroupTestsTab({ groupId }) {
@@ -52,19 +53,14 @@ function GroupTestsTab({ groupId }) {
   }
 
   return (
-    <div className="divide-y divide-border/50 rounded-xl border border-border/60">
+    <div className="divide-y divide-line rounded-xl border border-line bg-surface">
       {tests.map((test) => (
         <Link
           key={test.id}
           to={ROUTES.testDetail(test.id)}
-          className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-accent"
+          className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-raised"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-              <ListChecks className="size-4" />
-            </div>
-            <span className="text-sm font-medium text-foreground">{test.title}</span>
-          </div>
+          <span className="text-sm font-medium text-fg">{test.title}</span>
           <Badge variant="secondary">{test.questionCount} savol</Badge>
         </Link>
       ))}
@@ -89,7 +85,6 @@ export function GroupDetailPage() {
   const setTrail = useBreadcrumbStore((s) => s.setTrail)
 
   const group = groups.find((g) => g.id === groupId)
-  // a group with AI-checked homework has its "Uy vazifasi" coins given by the AI
   const homeworks = useGroupHomeworks(group?.id)
   const groupLessons = lessons.filter((l) => l.groupId === group?.id)
   // Based on the highest existing lesson number, not the count — deleting lessons
@@ -123,6 +118,8 @@ export function GroupDetailPage() {
   const groupStudents = students.filter((s) => s.groupId === group.id && s.status === STUDENT_STATUS.ACTIVE)
   const monthIndex = getMonthFromLessonNumber(nextLessonNumber)
   const stats = getGroupStats(group, students, lessons, coinEntries)
+  const att = getGroupAttendanceOverview(groupLessons, attendance)
+  const removedCount = students.filter((s) => s.groupId === group.id && s.status === STUDENT_STATUS.REMOVED).length
 
   const closeSession = () => {
     setSessionActive(false)
@@ -148,43 +145,34 @@ export function GroupDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Button asChild variant="ghost" size="icon">
-            <Link to={ROUTES.GROUPS} aria-label="Orqaga">
-              <ArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <div>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <Link to={ROUTES.GROUPS} className="inline-flex w-fit items-center gap-1.5 text-sm text-faint transition-colors hover:text-fg">
+          <ArrowLeft className="size-[15px]" aria-hidden="true" /> Guruhlar
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex items-center gap-2">
-              <GroupIcon direction={group.direction} className="size-8 rounded-xl" iconClassName="size-4" />
-              <h2 className="text-lg font-semibold text-foreground">{group.name}</h2>
+              <h1 className="text-2xl font-semibold tracking-[-0.02em] text-fg">{group.name}</h1>
               <EditGroupDialog group={group} />
             </div>
-            <div className="flex flex-wrap gap-2 pt-1">
+            <p className="flex flex-wrap items-center gap-x-2 text-base text-muted">
               {formatGroupSchedule(group) ? (
-                <Badge variant="outline" className="gap-1">
-                  <Clock className="size-3" /> {formatGroupSchedule(group)}
-                </Badge>
+                <span>{formatGroupSchedule(group)}</span>
               ) : (
                 <EditGroupDialog
                   group={group}
                   trigger={
                     <button type="button" className="cursor-pointer">
-                      <Badge variant="outline" className="gap-1 border-amber-300 text-amber-700 dark:border-amber-500/40 dark:text-amber-300">
-                        <AlertTriangle className="size-3" /> Dars kunlarini belgilang
+                      <Badge variant="warning">
+                        <AlertTriangle /> Dars kunlarini belgilang
                       </Badge>
                     </button>
                   }
                 />
               )}
-              <Badge variant="secondary">{stats.studentCount} o'quvchi</Badge>
-              <Badge variant="secondary">{stats.lessonCount} dars</Badge>
-              <Badge variant="coin">{stats.avgCoins} o'rtacha coin</Badge>
-            </div>
+            </p>
           </div>
-        </div>
         <div className="flex flex-wrap items-center gap-2">
           <AddStudentDialog group={group} />
           <StartLessonDialog
@@ -209,6 +197,15 @@ export function GroupDetailPage() {
           />
           <DeleteGroupDialog group={group} redirectAfter />
         </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Kpi label="O'quvchilar" value={stats.studentCount} note={removedCount ? `${removedCount} nafari chiqarilgan` : 'Hammasi faol'} />
+        <Kpi label="Davomat" value={att.attendanceRate != null ? Math.round(att.attendanceRate) : '—'} unit={att.attendanceRate != null ? '%' : undefined} bar={att.attendanceRate} barTone={attendanceTone(att.attendanceRate)} note={`${att.absentCount} qoldirilgan · ${att.lateCount} kechikkan`} />
+        <Kpi label="O'rtacha coin" value={stats.avgCoins} note="bir o'quvchiga, butun davr" />
+        <Kpi label="O'tilgan darslar" value={stats.lessonCount} note={stats.lastLessonDate ? `Oxirgisi: ${formatUzDate(stats.lastLessonDate)}` : "Hali dars o'tilmagan"} />
+        <Kpi label="Keyingi dars" value={`${nextLessonNumber}`} unit="-dars" note={`${monthIndex}-oy dasturi`} />
       </div>
 
       <Tabs defaultValue="students">
@@ -221,7 +218,7 @@ export function GroupDetailPage() {
         </TabsList>
         <TabsContent value="students">
           <Card>
-            <CardContent className="p-5">
+            <CardContent>
               <StudentRosterTable students={groupStudents} transactions={transactions} />
               <RemovedStudentsList
                 students={students.filter((s) => s.groupId === group.id && s.status === STUDENT_STATUS.REMOVED)}
@@ -232,21 +229,21 @@ export function GroupDetailPage() {
         </TabsContent>
         <TabsContent value="lessons">
           <Card>
-            <CardContent className="p-5">
+            <CardContent>
               <LessonsList lessons={groupLessons} coinEntries={coinEntries} />
             </CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="attendance">
           <Card>
-            <CardContent className="p-5">
+            <CardContent>
               <AttendanceHistory lessons={groupLessons} attendance={attendance} students={groupStudents} />
             </CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="homework">
           <Card>
-            <CardContent className="p-5">
+            <CardContent>
               <HomeworkPanel
                 group={group}
                 students={groupStudents}

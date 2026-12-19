@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertTriangle, CheckCircle2, Clock3, Coins, Inbox, MessageSquareText, PackageCheck, Search, ShoppingBag, Store } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock3, Coins, Eye, Inbox, MessageSquareText, PackageCheck, Search, ShoppingBag, Store } from 'lucide-react'
 import { Stat } from '@/shared/ui/page'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/shared/ui/dialog'
+import { GiftIcon } from '@/entities/gift/ui/GiftIcon'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -24,7 +26,7 @@ import { PinSettingsCard } from '@/features/order-gift/ui/PinSettingsCard'
 import { getStudentBalance } from '@/shared/lib/stats'
 import { formatRelativeUz, formatUzDate } from '@/shared/lib/date'
 import { cn } from '@/shared/lib/utils'
-import { ROLES, ROUTES } from '@/shared/config/constants'
+import { COIN_TO_SOM_RATE, ROLES, ROUTES } from '@/shared/config/constants'
 
 const FILTERS = [
   { key: 'pending', label: 'Yangi', match: (o) => o.status === ORDER_STATUS.PENDING },
@@ -74,6 +76,65 @@ function OrderMeta({ order }) {
   return null
 }
 
+const fmtSom = (n) => `${Math.round(n).toLocaleString('ru-RU')} so'm`
+
+/** The so'm price, blurred until clicked (so it isn't read out over a student's shoulder). */
+function SomSpoiler({ coins, className }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        setShown((v) => !v)
+      }}
+      title={shown ? 'Yashirish' : "So'mdagi narxini ko'rish"}
+      className={cn('inline-flex cursor-pointer items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-fg', className)}
+    >
+      {!shown && <Eye className="size-3.5 text-muted" aria-hidden="true" />}
+      <span className={cn('num transition-[filter]', !shown && 'blur-[5px] select-none')} aria-hidden={!shown}>
+        {fmtSom(coins * COIN_TO_SOM_RATE)}
+      </span>
+      {!shown && <span className="sr-only">So'mdagi narxini ko'rish</span>}
+    </button>
+  )
+}
+
+/** Gift picture: click → big in a modal, with the coin price and the so'm price spoiler. */
+function GiftPreview({ order }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button type="button" className="shrink-0 cursor-zoom-in rounded-xl transition-opacity hover:opacity-85" aria-label={`${order.giftName}: kattalashtirish`}>
+          <GiftThumb image={order.giftImage} icon={order.giftIcon} name={order.giftName} />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{order.giftName}</DialogTitle>
+          <DialogDescription>
+            {order.studentName} · {order.groupName}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex max-h-[60vh] items-center justify-center overflow-hidden rounded-xl border border-line bg-raised">
+          {order.giftImage ? (
+            <img src={order.giftImage} alt={order.giftName} className="max-h-[60vh] w-full object-contain" />
+          ) : (
+            <div className="flex size-48 items-center justify-center text-coin">
+              <GiftIcon icon={order.giftIcon} className="size-24" />
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="coin">{order.giftPrice} coin</Badge>
+          <SomSpoiler coins={order.giftPrice} className="text-sm" />
+        </div>
+        {order.comment && <OrderComment order={order} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 function TeacherOrderCard({ order, index }) {
   const isPending = order.status === ORDER_STATUS.PENDING
   const short = isPending && order.studentBalance != null && order.studentBalance < order.giftPrice
@@ -82,11 +143,12 @@ function TeacherOrderCard({ order, index }) {
       <Card className={cn('overflow-hidden', isPending && 'border-l-4 border-l-warning')}>
         <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <GiftThumb image={order.giftImage} icon={order.giftIcon} name={order.giftName} />
+            <GiftPreview order={order} />
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="line-clamp-1 font-semibold text-fg">{order.giftName}</p>
                 <Badge variant="coin">{order.giftPrice} coin</Badge>
+                <SomSpoiler coins={order.giftPrice} />
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <Link to={ROUTES.studentProfile(order.studentId)} className="font-medium text-accent hover:underline">

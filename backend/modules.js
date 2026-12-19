@@ -12,25 +12,26 @@ import * as m9 from '../convex/gifts.js'
 import * as m10 from '../convex/groups.js'
 import * as m11 from '../convex/homework.js'
 import * as m12 from '../convex/homeworkActions.js'
-import * as m13 from '../convex/incidents.js'
-import * as m14 from '../convex/lessonQuiz.js'
-import * as m15 from '../convex/lessons.js'
-import * as m16 from '../convex/migrations.js'
-import * as m17 from '../convex/monthlyGoal.js'
-import * as m18 from '../convex/notifications.js'
-import * as m19 from '../convex/pdpBot.js'
-import * as m20 from '../convex/pdpSync.js'
-import * as m21 from '../convex/quiz.js'
-import * as m22 from '../convex/studentStats.js'
-import * as m23 from '../convex/students.js'
-import * as m24 from '../convex/studentsActions.js'
-import * as m25 from '../convex/teachers.js'
-import * as m26 from '../convex/teachersActions.js'
-import * as m27 from '../convex/testAssignments.js'
-import * as m28 from '../convex/testQuestions.js'
-import * as m29 from '../convex/tests.js'
-import * as m30 from '../convex/town.js'
-import * as m31 from '../convex/transactions.js'
+import * as m13 from '../convex/homeworkBank.js'
+import * as m14 from '../convex/incidents.js'
+import * as m15 from '../convex/lessonQuiz.js'
+import * as m16 from '../convex/lessons.js'
+import * as m17 from '../convex/migrations.js'
+import * as m18 from '../convex/monthlyGoal.js'
+import * as m19 from '../convex/notifications.js'
+import * as m20 from '../convex/pdpBot.js'
+import * as m21 from '../convex/pdpSync.js'
+import * as m22 from '../convex/quiz.js'
+import * as m23 from '../convex/studentStats.js'
+import * as m24 from '../convex/students.js'
+import * as m25 from '../convex/studentsActions.js'
+import * as m26 from '../convex/teachers.js'
+import * as m27 from '../convex/teachersActions.js'
+import * as m28 from '../convex/testAssignments.js'
+import * as m29 from '../convex/testQuestions.js'
+import * as m30 from '../convex/tests.js'
+import * as m31 from '../convex/town.js'
+import * as m32 from '../convex/transactions.js'
 export const modules = {
   "attendance": m0,
   "auth": m1,
@@ -45,23 +46,24 @@ export const modules = {
   "groups": m10,
   "homework": m11,
   "homeworkActions": m12,
-  "incidents": m13,
-  "lessonQuiz": m14,
-  "lessons": m15,
-  "migrations": m16,
-  "monthlyGoal": m17,
-  "notifications": m18,
-  "pdpBot": m19,
-  "pdpSync": m20,
-  "quiz": m21,
-  "studentStats": m22,
-  "students": m23,
-  "studentsActions": m24,
-  "teachers": m25,
-  "teachersActions": m26,
-  "testAssignments": m27,
-  "testQuestions": m28,
-  "tests": m29,
-  "town": m30,
-  "transactions": m31,
+  "homeworkBank": m13,
+  "incidents": m14,
+  "lessonQuiz": m15,
+  "lessons": m16,
+  "migrations": m17,
+  "monthlyGoal": m18,
+  "notifications": m19,
+  "pdpBot": m20,
+  "pdpSync": m21,
+  "quiz": m22,
+  "studentStats": m23,
+  "students": m24,
+  "studentsActions": m25,
+  "teachers": m26,
+  "teachersActions": m27,
+  "testAssignments": m28,
+  "testQuestions": m29,
+  "tests": m30,
+  "town": m31,
+  "transactions": m32,
 }

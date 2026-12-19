@@ -639,6 +639,38 @@ export default defineSchema({
     .index('by_group', ['groupId'])
     .index('by_lesson', ['lessonId']),
 
+  /** A teacher's homework bank: written (or AI-drafted) once, handed to any group later. */
+  homeworkTemplates: defineTable({
+    teacherId: v.id('teachers'),
+    title: v.string(),
+    task: v.string(),
+    criteria: v.optional(v.string()),
+    mode: v.optional(v.union(v.literal('code'), v.literal('files'))),
+    language: v.optional(v.string()),
+    exercises: v.optional(v.array(v.object({ text: v.string(), solution: v.optional(v.string()) }))),
+    maxCoins: v.number(),
+    createdAt: v.number(),
+  }).index('by_teacher', ['teacherId']),
+
+  /** Homework waiting for a lesson that hasn't happened yet: when the group's lesson number
+   * `lessonNumber` is saved, it is handed out (due at the next lesson's start) and the plan
+   * is deleted. The content is a copy, so editing the bank later doesn't change it. */
+  homeworkPlans: defineTable({
+    teacherId: v.id('teachers'),
+    groupId: v.id('groups'),
+    lessonNumber: v.number(),
+    title: v.string(),
+    task: v.string(),
+    criteria: v.optional(v.string()),
+    mode: v.optional(v.union(v.literal('code'), v.literal('files'))),
+    language: v.optional(v.string()),
+    exercises: v.optional(v.array(v.object({ text: v.string(), solution: v.optional(v.string()) }))),
+    maxCoins: v.number(),
+    createdAt: v.number(),
+  })
+    .index('by_group', ['groupId'])
+    .index('by_teacher', ['teacherId']),
+
   /** One student's hand-in for a homework and the AI's verdict on it. `entryId` is the coin
    * entry it produced (absent while checking, or when it earned nothing). */
   homeworkSubmissions: defineTable({

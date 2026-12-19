@@ -263,14 +263,16 @@ const GENERATE_SCHEMA = {
 export const generate = action({
   args: {
     token: v.string(),
-    groupId: v.id('groups'),
+    groupId: v.optional(v.id('groups')),
+    /** Without a group (writing into the homework bank): the course to write for. */
+    direction: v.optional(v.string()),
     topic: v.string(),
     level: v.union(v.literal('easy'), v.literal('medium'), v.literal('hard')),
     count: v.number(),
     language: v.string(),
   },
-  handler: async (ctx, { token, groupId, topic, level, count, language }) => {
-    const { direction } = await ctx.runQuery(internal.homework.generateScope, { token, groupId })
+  handler: async (ctx, { token, groupId, direction: wanted, topic, level, count, language }) => {
+    const { direction } = await ctx.runQuery(internal.homework.generateScope, { token, groupId, direction: wanted })
     const cleanTopic = topic.trim().slice(0, 300)
     if (!cleanTopic) throw new ConvexError('Mavzuni yozing')
     const n = Math.max(1, Math.min(15, Math.round(count)))

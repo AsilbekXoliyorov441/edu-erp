@@ -25,7 +25,7 @@ import { TestsPage } from '@/pages/TestsPage/TestsPage'
 import { TestDetailPage } from '@/pages/TestDetailPage/TestDetailPage'
 import { TakeTestPage } from '@/pages/TakeTestPage/TakeTestPage'
 import { LessonQuizPage } from '@/pages/LessonQuizPage/LessonQuizPage'
-import { HomeworkPage } from '@/pages/HomeworkPage/HomeworkPage'
+import { HomeworkRoute } from './HomeworkRoute'
 import { GamesPage } from '@/pages/GamesPage/GamesPage'
 import { GamePage } from '@/pages/GamePage/GamePage'
 import { NotFoundPage } from '@/pages/NotFoundPage/NotFoundPage'
@@ -120,9 +120,7 @@ export function AppRouter() {
           <Route
             path="uy-vazifalari"
             element={
-              <RequireStudent>
-                <HomeworkPage />
-              </RequireStudent>
+              <HomeworkRoute />
             }
           />
           <Route path="oyinlar" element={<GamesPage />} />

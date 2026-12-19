@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BookOpen, CalendarClock, ChevronRight, Coins, Gift, PartyPopper, UserCheck, Users } from 'lucide-react'
+import { BookOpen, CalendarClock, ChevronRight, Coins, Gift, PartyPopper, Play, UserCheck, Users } from 'lucide-react'
+import { Button } from '@/shared/ui/button'
+import { lessonSessionRepo } from '@/shared/lib/storage/lessonSessionRepo'
 import { AnalyticsCharts } from '@/widgets/AnalyticsCharts/AnalyticsCharts'
 import { MonthlyGoalOverview } from '@/widgets/MonthlyGoal/MonthlyGoalOverview'
 import { Segmented } from '@/shared/kit/components/ui/Segmented'
@@ -44,6 +46,17 @@ const LESSON_STATE = {
   now: { label: 'Hozir', cls: 'bg-brand text-on-brand' },
   next: { label: 'Keyin', cls: 'bg-control text-muted' },
   missed: { label: 'Boshlanmadi', cls: 'bg-danger-soft text-danger' },
+  open: { label: 'Ochiq', cls: 'bg-warn-soft text-warn' },
+  coins: { label: 'Coin kutilmoqda', cls: 'bg-warn-soft text-warn' },
+}
+
+/** The one button each row offers, and where it leads (the group page acts on `?…`). */
+const ROW_ACTION = {
+  now: { label: 'Boshlash', query: '?boshlash=1', primary: true },
+  next: { label: 'Boshlash', query: '?boshlash=1' },
+  missed: { label: 'Boshlash', query: '?boshlash=1' },
+  open: { label: 'Davom etish', query: '', primary: true },
+  coins: { label: "Coin qo'yish", query: '?coin=1', primary: true },
 }
 
 /** A card with a title row: the one frame every block on this page shares. */
@@ -71,22 +84,26 @@ function MoreLink({ to, children }) {
 }
 
 /** Today's lessons, in time order: what to open next is on top of the page. */
-function todayRows(today, groups, lessons, students) {
+function todayRows(today, groups, lessons, students, coinEntries) {
   const todayKey = getDayKey()
   return groups
     .filter((g) => LESSON_WEEKDAYS[getGroupSchedule(g, lessons.filter((l) => l.groupId === g.id))]?.includes(today.weekday))
     .sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''))
     .map((g) => {
-      const held = lessons.some((l) => l.groupId === g.id && getDayKey(l.date) === todayKey)
+      const heldLesson = lessons.find((l) => l.groupId === g.id && getDayKey(l.date) === todayKey)
       const now = today.time
-      const state = held ? 'done' : g.startTime && g.endTime && now >= g.startTime && now < g.endTime ? 'now' : g.endTime && now >= g.endTime ? 'missed' : 'next'
+      const coinsPending = heldLesson && !coinEntries.some((e) => e.lessonId === heldLesson.id && e.category !== 'uy_vazifasi')
+      const open = lessonSessionRepo.load(g.id)
+      const state = open && !heldLesson ? 'open' : coinsPending ? 'coins' : heldLesson ? 'done' : g.startTime && g.endTime && now >= g.startTime && now < g.endTime ? 'now' : g.endTime && now >= g.endTime ? 'missed' : 'next'
       return { group: g, state, count: students.filter((s) => s.groupId === g.id && s.status === STUDENT_STATUS.ACTIVE).length }
     })
 }
 
 function TodayPanel({ rows }) {
   const navigate = useNavigate()
-  const done = rows.filter((r) => r.state === 'done').length
+  const done = rows.filter((r) => r.state === 'done' || r.state === 'coins').length
+  // The lesson to open now: the one running, else an open session, else the first still ahead.
+  const focusId = (rows.find((r) => r.state === 'now') ?? rows.find((r) => r.state === 'open' || r.state === 'coins') ?? rows.find((r) => r.state === 'next'))?.group.id
   return (
     <Panel
       title="Bugungi darslar"
@@ -101,11 +118,11 @@ function TodayPanel({ rows }) {
       ) : (
         <ul className="divide-y divide-line border-t border-line">
           {rows.map(({ group, state, count }) => (
-            <li key={group.id}>
+            <li key={group.id} className={cn('flex items-center gap-2 pr-3', group.id === focusId && 'bg-accent-soft/60')}>
               <button
                 type="button"
                 onClick={() => navigate(ROUTES.groupDetail(group.id))}
-                className={cn('group flex w-full items-center gap-4 px-5 py-3 text-left transition-colors hover:bg-raised', state === 'now' && 'bg-accent-soft/60')}
+                className="group flex min-w-0 grow items-center gap-4 py-3 pl-5 text-left transition-colors hover:bg-raised"
               >
                 <span className="num w-[104px] shrink-0 text-sm">
                   <span className={cn('font-semibold', state === 'done' ? 'text-faint' : 'text-fg')}>{group.startTime ?? '—'}</span>
@@ -114,8 +131,19 @@ function TodayPanel({ rows }) {
                 <span className={cn('min-w-0 grow truncate text-sm font-semibold', state === 'done' ? 'text-muted' : 'text-fg')}>{group.name}</span>
                 <span className="num hidden shrink-0 items-center gap-1 text-xs text-faint sm:flex"><Users className="size-3.5" aria-hidden="true" /> {count}</span>
                 <span className={cn('w-[92px] shrink-0 rounded-full py-1 text-center text-xs font-semibold', LESSON_STATE[state].cls)}>{LESSON_STATE[state].label}</span>
-                <ChevronRight className="size-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                {!ROW_ACTION[state] && <ChevronRight className="size-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />}
               </button>
+              {ROW_ACTION[state] && (
+                <Button
+                  size="sm"
+                  variant={group.id === focusId ? 'default' : 'secondary'}
+                  onClick={() => navigate(ROUTES.groupDetail(group.id) + ROW_ACTION[state].query)}
+                  className="w-[118px] shrink-0"
+                >
+                  {state === 'open' || state === 'coins' ? null : <Play className="size-3.5" aria-hidden="true" />}
+                  {ROW_ACTION[state].label}
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -244,7 +272,7 @@ export function DashboardPage() {
       .filter((r) => r.progress && r.progress.possible > 0 && !r.progress.reached && !r.progress.halfReached)
       .sort((a, b) => a.progress.percent - b.progress.percent)
   }, [students, groups, progress])
-  const rows = todayRows(today, groups, lessons, students)
+  const rows = todayRows(today, groups, lessons, students, coinEntries)
   const groupRows = useMemo(
     () =>
       groups
@@ -277,6 +305,11 @@ export function DashboardPage() {
         </p>
       </header>
 
+      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <TodayPanel rows={rows} />
+        <AttentionPanel atRisk={atRisk} goalRisk={goalRisk} pending={pending} />
+      </div>
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Kpi icon={Users} tone="brand" label="Faol o'quvchilar" value={fmt(m.active)} note={`${groups.length} guruh · o'rtacha ${m.perGroup} tadan`} />
         <Kpi
@@ -299,11 +332,6 @@ export function DashboardPage() {
           note={m.toDeliver ? `${m.toDeliver} ta topshirilishi kerak` : 'Topshiriladigani yo‘q'}
           to={ROUTES.ORDERS}
         />
-      </div>
-
-      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <TodayPanel rows={rows} />
-        <AttentionPanel atRisk={atRisk} goalRisk={goalRisk} pending={pending} />
       </div>
 
       <div className="flex flex-col gap-3">

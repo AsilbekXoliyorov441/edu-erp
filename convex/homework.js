@@ -187,6 +187,79 @@ export const submissions = query({
   },
 })
 
+/** Homework content as the teacher wrote it, checked and trimmed; throws on anything invalid.
+ * Shared by `create`, the homework bank and plans that hand homework out on a later lesson. */
+export function cleanHomeworkContent({ title, task, criteria, mode = 'files', language, exercises = [], maxCoins }) {
+  const cleanTitle = (title ?? '').trim()
+  const cleanTask = (task ?? '').trim()
+  const cleanCriteria = criteria?.trim() || undefined
+  const cleanExercises = (exercises ?? [])
+    .map((e) => ({ text: e.text.trim(), solution: e.solution?.trim() || undefined }))
+    .filter((e) => e.text)
+  if (!cleanTitle) throw new ConvexError('Vazifa nomini yozing')
+  if (mode === 'code') {
+    if (cleanExercises.length === 0) throw new ConvexError("Kamida bitta masala qo'shing")
+    if (cleanExercises.length > HOMEWORK.MAX_EXERCISES) throw new ConvexError(`Ko'pi bilan ${HOMEWORK.MAX_EXERCISES} ta masala`)
+    if (cleanExercises.some((e) => e.text.length > HOMEWORK.MAX_TASK)) throw new ConvexError('Masala matni juda uzun')
+    if (cleanExercises.some((e) => (e.solution?.length ?? 0) > HOMEWORK.MAX_CODE)) throw new ConvexError('Yechim juda uzun')
+    if (!HOMEWORK.LANGUAGES.some((l) => l.id === language)) throw new ConvexError('Dasturlash tilini tanlang')
+  } else if (!cleanTask) {
+    throw new ConvexError('Vazifa matnini yozing')
+  }
+  if (cleanTitle.length > 120) throw new ConvexError('Nom juda uzun')
+  if (cleanTask.length > HOMEWORK.MAX_TASK || (cleanCriteria?.length ?? 0) > HOMEWORK.MAX_TASK) {
+    throw new ConvexError(`Matn ${HOMEWORK.MAX_TASK} belgidan oshmasin`)
+  }
+  if (!Number.isInteger(maxCoins) || maxCoins < 1 || maxCoins > HOMEWORK.MAX_COINS) {
+    throw new ConvexError(`Coin 1 dan ${HOMEWORK.MAX_COINS} gacha bo'lsin`)
+  }
+  return {
+    title: cleanTitle,
+    task: cleanTask,
+    criteria: cleanCriteria,
+    mode,
+    ...(mode === 'code' ? { language, exercises: cleanExercises } : {}),
+    maxCoins,
+  }
+}
+
+/** Gives (already cleaned) homework on a lesson and tells every student of the group. */
+export async function insertHomework(ctx, { groupId, lesson, teacherId, content, dueAt }) {
+  if (!(dueAt > Date.now())) throw new ConvexError("Topshirish muddati kelajakda bo'lsin")
+  const taken = await ctx.db
+    .query('homeworks')
+    .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
+    .first()
+  if (taken) throw new ConvexError(`${lesson.lessonNumber}-darsga uy vazifasi allaqachon berilgan`)
+
+  const homeworkId = await ctx.db.insert('homeworks', {
+    groupId,
+    lessonId: lesson._id,
+    teacherId,
+    ...content,
+    dueAt,
+    createdAt: Date.now(),
+  })
+
+  const students = await ctx.db
+    .query('students')
+    .withIndex('by_group', (q) => q.eq('groupId', groupId))
+    .collect()
+  await notify(
+    ctx,
+    students.filter((s) => s.status === STUDENT_STATUS.ACTIVE).map((s) => s._id),
+    {
+      type: 'homework_new',
+      title: `Yangi uy vazifasi: ${content.title}`,
+      body:
+        content.mode === 'code'
+          ? `${content.exercises.length} ta masala, ${content.maxCoins} coingacha. Muharrirda yozing — AI tekshiradi.`
+          : `${content.maxCoins} coingacha. AI tekshiradi — o'zingiz bajaring!`,
+    },
+  )
+  return homeworkId
+}
+
 /** Teacher: sets homework for a lesson (the group's latest one unless `lessonId` is given)
  * and tells every student of the group. */
 export const create = mutation({
@@ -203,32 +276,9 @@ export const create = mutation({
     maxCoins: v.number(),
     dueAt: v.number(),
   },
-  handler: async (ctx, { token, groupId, lessonId, title, task, criteria, mode = 'files', language, exercises = [], maxCoins, dueAt }) => {
+  handler: async (ctx, { token, groupId, lessonId, dueAt, ...fields }) => {
     const session = await requireGroupOwner(ctx, token, groupId)
-    const cleanTitle = title.trim()
-    const cleanTask = task.trim()
-    const cleanCriteria = criteria?.trim() || undefined
-    const cleanExercises = exercises
-      .map((e) => ({ text: e.text.trim(), solution: e.solution?.trim() || undefined }))
-      .filter((e) => e.text)
-    if (!cleanTitle) throw new ConvexError('Vazifa nomini yozing')
-    if (mode === 'code') {
-      if (cleanExercises.length === 0) throw new ConvexError("Kamida bitta masala qo'shing")
-      if (cleanExercises.length > HOMEWORK.MAX_EXERCISES) throw new ConvexError(`Ko'pi bilan ${HOMEWORK.MAX_EXERCISES} ta masala`)
-      if (cleanExercises.some((e) => e.text.length > HOMEWORK.MAX_TASK)) throw new ConvexError('Masala matni juda uzun')
-      if (cleanExercises.some((e) => (e.solution?.length ?? 0) > HOMEWORK.MAX_CODE)) throw new ConvexError('Yechim juda uzun')
-      if (!HOMEWORK.LANGUAGES.some((l) => l.id === language)) throw new ConvexError('Dasturlash tilini tanlang')
-    } else if (!cleanTask) {
-      throw new ConvexError('Vazifa matnini yozing')
-    }
-    if (cleanTitle.length > 120) throw new ConvexError('Nom juda uzun')
-    if (cleanTask.length > HOMEWORK.MAX_TASK || (cleanCriteria?.length ?? 0) > HOMEWORK.MAX_TASK) {
-      throw new ConvexError(`Matn ${HOMEWORK.MAX_TASK} belgidan oshmasin`)
-    }
-    if (!Number.isInteger(maxCoins) || maxCoins < 1 || maxCoins > HOMEWORK.MAX_COINS) {
-      throw new ConvexError(`Coin 1 dan ${HOMEWORK.MAX_COINS} gacha bo'lsin`)
-    }
-    if (!(dueAt > Date.now())) throw new ConvexError("Topshirish muddati kelajakda bo'lsin")
+    const content = cleanHomeworkContent(fields)
 
     let lesson
     if (lessonId) {
@@ -242,43 +292,7 @@ export const create = mutation({
       lesson = lessons.sort((a, b) => b.lessonNumber - a.lessonNumber)[0]
       if (!lesson) throw new ConvexError("Avval darsni o'tkazib saqlang — uy vazifasi shu darsga beriladi")
     }
-    const taken = await ctx.db
-      .query('homeworks')
-      .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
-      .first()
-    if (taken) throw new ConvexError(`${lesson.lessonNumber}-darsga uy vazifasi allaqachon berilgan`)
-
-    const homeworkId = await ctx.db.insert('homeworks', {
-      groupId,
-      lessonId: lesson._id,
-      teacherId: session.userId,
-      title: cleanTitle,
-      task: cleanTask,
-      criteria: cleanCriteria,
-      mode,
-      ...(mode === 'code' ? { language, exercises: cleanExercises } : {}),
-      maxCoins,
-      dueAt,
-      createdAt: Date.now(),
-    })
-
-    const students = await ctx.db
-      .query('students')
-      .withIndex('by_group', (q) => q.eq('groupId', groupId))
-      .collect()
-    await notify(
-      ctx,
-      students.filter((s) => s.status === STUDENT_STATUS.ACTIVE).map((s) => s._id),
-      {
-        type: 'homework_new',
-        title: `Yangi uy vazifasi: ${cleanTitle}`,
-        body:
-          mode === 'code'
-            ? `${cleanExercises.length} ta masala, ${maxCoins} coingacha. Muharrirda yozing — AI tekshiradi.`
-            : `${maxCoins} coingacha. AI tekshiradi — o'zingiz bajaring!`,
-      },
-    )
-    return homeworkId
+    return await insertHomework(ctx, { groupId, lesson, teacherId: session.userId, content, dueAt })
   },
 })
 
@@ -730,8 +744,13 @@ export const recheckUnconfigured = internalMutation({
 
 /** For `homeworkActions.generate`: checks the caller teaches the group and gives its course. */
 export const generateScope = internalQuery({
-  args: { token: v.string(), groupId: v.id('groups') },
-  handler: async (ctx, { token, groupId }) => {
+  args: { token: v.string(), groupId: v.optional(v.id('groups')), direction: v.optional(v.string()) },
+  handler: async (ctx, { token, groupId, direction }) => {
+    if (!groupId) {
+      const scope = await getScope(ctx, token)
+      if (scope.platformAdmin || scope.session.role !== 'teacher') throw new ConvexError("O'qituvchi huquqi talab qilinadi")
+      return { direction: direction ?? 'other' }
+    }
     await requireGroupOwner(ctx, token, groupId)
     const group = await ctx.db.get(groupId)
     return { direction: group.direction ?? 'other' }

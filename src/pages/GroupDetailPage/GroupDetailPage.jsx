@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, ListChecks, Users2 } from 'lucide-react'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
@@ -71,6 +71,9 @@ function GroupTestsTab({ groupId }) {
 
 export function GroupDetailPage() {
   const { groupId } = useParams()
+  // From the dashboard: `?boshlash=1` opens the start dialog, `?coin=1` the coin step.
+  const [params, setParams] = useSearchParams()
+  const clearParams = () => setParams({}, { replace: true })
   // An open session is kept in localStorage, so leaving the page doesn't close it.
   const [restored] = useState(() => lessonSessionRepo.load(groupId))
   const [sessionActive, setSessionActive] = useState(Boolean(restored))
@@ -109,6 +112,26 @@ export function GroupDetailPage() {
     lastLesson &&
     lastAttendance.some((a) => a.status !== 'absent') &&
     !coinEntries.some((e) => e.lessonId === lastLesson.id && e.category !== 'uy_vazifasi')
+
+  const openCoinStep = () => {
+    setExisting({
+      lessonId: lastLesson.id,
+      lessonNumber: lastLesson.lessonNumber,
+      attendance: lastAttendance,
+      aiHomework: (homeworks ?? []).some((h) => h.lessonNumber === lastLesson.lessonNumber - 1),
+    })
+    setLessonDate(lastLesson.date)
+    setSessionActive(true)
+  }
+  const wantsCoins = params.get('coin') === '1'
+  useEffect(() => {
+    if (!wantsCoins || !lastLesson) return
+    // URL → state, once per `?coin=1` link from the dashboard.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (coinsPending && !sessionActive) openCoinStep()
+    setParams({}, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsCoins, Boolean(lastLesson)])
 
   const groupName = group?.name
   useEffect(() => {
@@ -199,6 +222,8 @@ export function GroupDetailPage() {
             group={group}
             lessons={groupLessons}
             disabled={groupStudents.length === 0}
+            autoOpen={params.get('boshlash') === '1'}
+            onAutoOpened={clearParams}
             onStart={async (date, testIds, secondsPerQuestion) => {
               let newQuizId = null
               if (testIds.length) {
@@ -228,16 +253,7 @@ export function GroupDetailPage() {
           </span>
           <Button
             size="sm"
-            onClick={() => {
-              setExisting({
-                lessonId: lastLesson.id,
-                lessonNumber: lastLesson.lessonNumber,
-                attendance: lastAttendance,
-                aiHomework: (homeworks ?? []).some((h) => h.lessonNumber === lastLesson.lessonNumber - 1),
-              })
-              setLessonDate(lastLesson.date)
-              setSessionActive(true)
-            }}
+            onClick={openCoinStep}
           >
             Coin qo'yish
           </Button>

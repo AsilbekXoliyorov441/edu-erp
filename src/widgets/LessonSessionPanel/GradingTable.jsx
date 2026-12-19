@@ -22,6 +22,21 @@ const FILTERS = [
   { value: 'absent', label: 'Kelmaganlar' },
 ]
 
+/** The usual reasons, one tap instead of typing; the input above still takes anything. */
+const ABSENCE_REASONS = [
+  'Kasal ekan',
+  'Ishi chiqib qolibdi',
+  "Viloyatga ketibdi",
+  "Vaqtincha to'xtatib turarkan",
+  'Yozib qo\'ydim, hali javob qaytarmadi',
+  "Qo'ng'iroq qildim, telefonni ko'tarmadi",
+  'Oilaviy sabab',
+  "To'y / marosimda",
+  'Maktabda imtihon / tadbir',
+  'Ota-onasi ruxsat bermadi',
+  'Transport / yo\'l muammosi',
+]
+
 /** Monthly-goal bar colors: ≥80% on track, 60–79% close, below 60% at risk. */
 function goalColors(percent) {
   if (percent >= 80) return { fill: 'var(--accent)', text: 'var(--accent)' }
@@ -354,7 +369,7 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
       </div>
 
       {isAbsent ? (
-        <div role="cell" className="col-span-2">
+        <div role="cell" className="col-span-2 flex flex-col gap-[6px]">
           <input
             type="text"
             value={session.reasons[student.id] ?? ''}
@@ -364,6 +379,19 @@ function StudentRow({ index, student, status, scores, total, ungraded, goalPerce
             aria-label={`${name}: kelmaganlik sababi`}
             className="h-[46px] w-full rounded-xl border border-line-strong bg-surface px-[14px] text-base text-fg placeholder:text-faint"
           />
+          <select
+            value=""
+            onChange={(e) => e.target.value && session.setReason(student.id, e.target.value)}
+            aria-label={`${name}: tayyor sabablar`}
+            className="h-[38px] w-full cursor-pointer rounded-xl border border-line bg-raised px-[10px] text-sm text-muted"
+          >
+            <option value="">Tayyor sababni tanlang…</option>
+            {ABSENCE_REASONS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
         </div>
       ) : (
         COIN_CATEGORY_LIST.map((category) => (

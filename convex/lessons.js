@@ -6,6 +6,7 @@ import { getDayKey } from '../src/shared/lib/stats/monthlyGoal.js'
 import { refreshStudentStats } from './lib/studentStats'
 import { removeHomeworkOfLessons } from './homework'
 import { queuePdpSync } from './pdpSync'
+import { applyHomeworkPlan } from './homeworkBank'
 
 const CATEGORY_MAX = Object.fromEntries(COIN_CATEGORY_LIST.map((c) => [c.key, c.max]))
 
@@ -98,8 +99,9 @@ export const saveSession = mutation({
     await refreshStudentStats(ctx, scores.map((s) => s.studentId))
 
     const pdpQueued = await queuePdpSync(ctx, { lessonId, groupId })
+    const plannedHomework = await applyHomeworkPlan(ctx, await ctx.db.get(groupId), await ctx.db.get(lessonId))
 
-    return { lessonId, lessonNumber, monthIndex, entriesCount, coinsGiven, presentCount, lateCount, absentCount, pdpQueued }
+    return { lessonId, lessonNumber, monthIndex, entriesCount, coinsGiven, presentCount, lateCount, absentCount, pdpQueued, plannedHomework }
   },
 })
 

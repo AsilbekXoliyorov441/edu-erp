@@ -24,29 +24,38 @@ import { HOMEWORK, homeworkLanguageFor } from '@/shared/config/constants'
 import { formatUzDayTime } from '@/shared/lib/date'
 import { parseExercises } from '@/shared/lib/homework/parseExercises'
 import { cn } from '@/shared/lib/utils'
+import { nextLessonStart, toDateTimeLocal } from '@/shared/lib/schedule'
 
-/** `datetime-local` value for two days from now at 20:00 — a sensible default deadline. */
-function defaultDue() {
+/** Default deadline: when the group's next lesson starts (two days ahead at 20:00 for a group
+ * without a weekly track). */
+function defaultDue(group) {
+  const next = nextLessonStart(group)
+  if (next) return toDateTimeLocal(next)
   const d = new Date(Date.now() + 2 * 86400000)
   d.setHours(20, 0, 0, 0)
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return toDateTimeLocal(d.getTime())
 }
 
-/** Teacher: sets homework for the group's latest lesson. */
-function AssignHomeworkDialog({ group, lessonNumber, disabled }) {
-  const { create, generate } = useHomeworkActions()
+/** Exercises as the bulk textarea shows them (and `parseExercises` reads them back). */
+const exercisesToBulk = (exercises = []) =>
+  exercises.map((e, i) => `${i + 1}. ${e.text}${e.solution ? `\nJavob: ${e.solution}` : ''}`).join('\n\n')
+
+/** The homework form (AI draft, code / files, coins, deadline) in a dialog. Used to give
+ * homework to a group's lesson and, without a group, to write homework into the bank.
+ * `onSubmit(content, dueAt)` saves; `withDue` shows the deadline (needs `group`). */
+export function HomeworkFormDialog({ group = null, direction, heading, description, trigger, submitLabel = 'Berish', initial = null, withDue = true, onSubmit }) {
+  const { generate } = useHomeworkActions()
   const [open, setOpen] = useState(false)
-  const [title, setTitle] = useState('')
-  const [task, setTask] = useState('')
-  const [criteria, setCriteria] = useState('')
-  const [mode, setMode] = useState('code')
-  const [language, setLanguage] = useState(() => homeworkLanguageFor(group.direction))
+  const [title, setTitle] = useState(initial?.title ?? '')
+  const [task, setTask] = useState(initial?.mode === 'code' ? '' : (initial?.task ?? ''))
+  const [criteria, setCriteria] = useState(initial?.criteria ?? '')
+  const [mode, setMode] = useState(initial?.mode ?? 'code')
+  const [language, setLanguage] = useState(() => initial?.language ?? homeworkLanguageFor(group?.direction ?? direction))
   // all exercises pasted in one go (e.g. straight from an AI chat), split by their numbers
-  const [bulk, setBulk] = useState('')
+  const [bulk, setBulk] = useState(() => [initial?.mode === 'code' ? initial?.task : '', exercisesToBulk(initial?.exercises)].filter(Boolean).join('\n\n'))
   const parsed = useMemo(() => parseExercises(bulk), [bulk])
-  const [maxCoins, setMaxCoins] = useState(HOMEWORK.MAX_COINS)
-  const [due, setDue] = useState(defaultDue)
+  const [maxCoins, setMaxCoins] = useState(initial?.maxCoins ?? HOMEWORK.MAX_COINS)
+  const [due, setDue] = useState(() => defaultDue(group))
   const [busy, setBusy] = useState(false)
   const [aiTopic, setAiTopic] = useState('')
   const [aiLevel, setAiLevel] = useState('easy')
@@ -57,7 +66,7 @@ function AssignHomeworkDialog({ group, lessonNumber, disabled }) {
   const generateWithAi = async () => {
     setAiBusy(true)
     try {
-      const draft = await generate({ groupId: group.id, topic: aiTopic, level: aiLevel, count: aiCount, language })
+      const draft = await generate({ ...(group ? { groupId: group.id } : { direction: direction ?? 'other' }), topic: aiTopic, level: aiLevel, count: aiCount, language })
       setBulk(draft.exercises.map((e, i) => `${i + 1}. ${e.text}${e.solution ? `\nJavob: ${e.solution}` : ''}`).join('\n\n'))
       if (!title.trim()) setTitle(draft.title)
       toast.success(`AI ${draft.exercises.length} ta masala tuzdi — tekshirib, kerak bo'lsa tahrirlang`)
@@ -71,24 +80,26 @@ function AssignHomeworkDialog({ group, lessonNumber, disabled }) {
   const save = async () => {
     setBusy(true)
     try {
-      await create({
-        groupId: group.id,
-        title,
-        task,
-        criteria,
-        mode,
-        ...(mode === 'code' ? { language, exercises: parsed.exercises } : {}),
-        ...(mode === 'code' ? { task: [task.trim(), parsed.intro].filter(Boolean).join('\n\n') } : {}),
-        maxCoins,
-        dueAt: new Date(due).getTime(),
-      })
-      toast.success("Uy vazifasi berildi — o'quvchilarga bildirishnoma yuborildi")
+      await onSubmit(
+        {
+          title,
+          task,
+          criteria,
+          mode,
+          ...(mode === 'code' ? { language, exercises: parsed.exercises } : {}),
+          ...(mode === 'code' ? { task: [task.trim(), parsed.intro].filter(Boolean).join('\n\n') } : {}),
+          maxCoins,
+        },
+        withDue ? new Date(due).getTime() : undefined,
+      )
       setOpen(false)
-      setTitle('')
-      setTask('')
-      setCriteria('')
-      setBulk('')
-      setDue(defaultDue())
+      if (!initial) {
+        setTitle('')
+        setTask('')
+        setCriteria('')
+        setBulk('')
+      }
+      setDue(defaultDue(group))
     } catch (err) {
       toast.error(err?.data ?? "Saqlab bo'lmadi")
     } finally {
@@ -97,16 +108,18 @@ function AssignHomeworkDialog({ group, lessonNumber, disabled }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="secondary" disabled={disabled}>
-          <Plus className="size-4" /> Uy vazifasi berish
-        </Button>
-      </DialogTrigger>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next) setDue(defaultDue(group))
+      }}
+    >
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Uy vazifasi — {lessonNumber}-dars</DialogTitle>
-          <DialogDescription>O'quvchilar o'z akkauntidan topshiradi, AI tekshiradi va coin darhol tushadi.</DialogDescription>
+          <DialogTitle>{heading}</DialogTitle>
+          <DialogDescription>{description ?? "O'quvchilar o'z akkauntidan topshiradi, AI tekshiradi va coin darhol tushadi."}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
@@ -263,19 +276,42 @@ function AssignHomeworkDialog({ group, lessonNumber, disabled }) {
                 ))}
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="hw-due">Topshirish muddati</Label>
-              <Input id="hw-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
-            </div>
+            {withDue && (
+              <div className="space-y-1.5">
+                <Label htmlFor="hw-due">Topshirish muddati</Label>
+                <Input id="hw-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
+                <p className="text-xs text-muted">Odatda: keyingi dars boshlanishigacha</p>
+              </div>
+            )}
           </div>
         </div>
         <DialogFooter>
           <Button onClick={save} disabled={busy || !title.trim() || (mode === 'code' ? parsed.exercises.length === 0 || parsed.exercises.length > HOMEWORK.MAX_EXERCISES : !task.trim())}>
-            {busy && <Loader2 className="size-4 animate-spin" />} Berish
+            {busy && <Loader2 className="size-4 animate-spin" />} {submitLabel}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** Teacher: sets homework for the group's latest lesson. */
+function AssignHomeworkDialog({ group, lessonNumber, disabled }) {
+  const { create } = useHomeworkActions()
+  return (
+    <HomeworkFormDialog
+      group={group}
+      heading={`Uy vazifasi — ${lessonNumber}-dars`}
+      trigger={
+        <Button variant="secondary" disabled={disabled}>
+          <Plus className="size-4" /> Uy vazifasi berish
+        </Button>
+      }
+      onSubmit={async (content, dueAt) => {
+        await create({ groupId: group.id, ...content, dueAt })
+        toast.success("Uy vazifasi berildi — o'quvchilarga bildirishnoma yuborildi")
+      }}
+    />
   )
 }
 

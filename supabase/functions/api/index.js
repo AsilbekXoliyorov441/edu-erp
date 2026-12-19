@@ -79,10 +79,10 @@ function fromByteArray(uint8) {
   var tmp;
   var len = uint8.length;
   var extraBytes = len % 3;
-  var parts = [];
+  var parts2 = [];
   var maxChunkLength = 16383;
   for (var i = 0, len2 = len - extraBytes; i < len2; i += maxChunkLength) {
-    parts.push(
+    parts2.push(
       encodeChunk(
         uint8,
         i,
@@ -92,14 +92,14 @@ function fromByteArray(uint8) {
   }
   if (extraBytes === 1) {
     tmp = uint8[len - 1];
-    parts.push(lookup[tmp >> 2] + lookup[tmp << 4 & 63] + "==");
+    parts2.push(lookup[tmp >> 2] + lookup[tmp << 4 & 63] + "==");
   } else if (extraBytes === 2) {
     tmp = (uint8[len - 2] << 8) + uint8[len - 1];
-    parts.push(
+    parts2.push(
       lookup[tmp >> 10] + lookup[tmp >> 4 & 63] + lookup[tmp << 2 & 63] + "="
     );
   }
-  return parts.join("");
+  return parts2.join("");
 }
 
 // node_modules/convex/dist/esm/common/index.js
@@ -1895,6 +1895,34 @@ var schema_default = defineSchema({
     dueAt: v.number(),
     createdAt: v.number()
   }).index("by_group", ["groupId"]).index("by_lesson", ["lessonId"]),
+  /** A teacher's homework bank: written (or AI-drafted) once, handed to any group later. */
+  homeworkTemplates: defineTable({
+    teacherId: v.id("teachers"),
+    title: v.string(),
+    task: v.string(),
+    criteria: v.optional(v.string()),
+    mode: v.optional(v.union(v.literal("code"), v.literal("files"))),
+    language: v.optional(v.string()),
+    exercises: v.optional(v.array(v.object({ text: v.string(), solution: v.optional(v.string()) }))),
+    maxCoins: v.number(),
+    createdAt: v.number()
+  }).index("by_teacher", ["teacherId"]),
+  /** Homework waiting for a lesson that hasn't happened yet: when the group's lesson number
+   * `lessonNumber` is saved, it is handed out (due at the next lesson's start) and the plan
+   * is deleted. The content is a copy, so editing the bank later doesn't change it. */
+  homeworkPlans: defineTable({
+    teacherId: v.id("teachers"),
+    groupId: v.id("groups"),
+    lessonNumber: v.number(),
+    title: v.string(),
+    task: v.string(),
+    criteria: v.optional(v.string()),
+    mode: v.optional(v.union(v.literal("code"), v.literal("files"))),
+    language: v.optional(v.string()),
+    exercises: v.optional(v.array(v.object({ text: v.string(), solution: v.optional(v.string()) }))),
+    maxCoins: v.number(),
+    createdAt: v.number()
+  }).index("by_group", ["groupId"]).index("by_teacher", ["teacherId"]),
   /** One student's hand-in for a homework and the AI's verdict on it. `entryId` is the coin
    * entry it produced (absent while checking, or when it earned nothing). */
   homeworkSubmissions: defineTable({
@@ -4342,11 +4370,13 @@ var homework_exports = {};
 __export(homework_exports, {
   checkFailed: () => checkFailed,
   checkInput: () => checkInput,
+  cleanHomeworkContent: () => cleanHomeworkContent,
   create: () => create5,
   finish: () => finish2,
   forGroup: () => forGroup,
   generateScope: () => generateScope,
   generateUploadUrl: () => generateUploadUrl,
+  insertHomework: () => insertHomework,
   mine: () => mine,
   myOpenCount: () => myOpenCount,
   recheck: () => recheck,
@@ -4458,9 +4488,9 @@ var forGroup = query({
   args: { token: v.string(), groupId: v.id("groups") },
   handler: async (ctx, { token: token2, groupId }) => {
     await requireGroupOwner(ctx, token2, groupId);
-    const list13 = await ctx.db.query("homeworks").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).order("desc").take(LIST_LIMIT);
+    const list14 = await ctx.db.query("homeworks").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).order("desc").take(LIST_LIMIT);
     return await Promise.all(
-      list13.map(async (h) => {
+      list14.map(async (h) => {
         const subs = await ctx.db.query("homeworkSubmissions").withIndex("by_homework", (q2) => q2.eq("homeworkId", h._id)).collect();
         const lesson = await ctx.db.get(h.lessonId);
         return {
@@ -4493,6 +4523,61 @@ var submissions = query({
     );
   }
 });
+function cleanHomeworkContent({ title, task, criteria, mode = "files", language, exercises = [], maxCoins }) {
+  const cleanTitle = (title ?? "").trim();
+  const cleanTask = (task ?? "").trim();
+  const cleanCriteria = criteria?.trim() || void 0;
+  const cleanExercises = (exercises ?? []).map((e) => ({ text: e.text.trim(), solution: e.solution?.trim() || void 0 })).filter((e) => e.text);
+  if (!cleanTitle) throw new ConvexError("Vazifa nomini yozing");
+  if (mode === "code") {
+    if (cleanExercises.length === 0) throw new ConvexError("Kamida bitta masala qo'shing");
+    if (cleanExercises.length > HOMEWORK.MAX_EXERCISES) throw new ConvexError(`Ko'pi bilan ${HOMEWORK.MAX_EXERCISES} ta masala`);
+    if (cleanExercises.some((e) => e.text.length > HOMEWORK.MAX_TASK)) throw new ConvexError("Masala matni juda uzun");
+    if (cleanExercises.some((e) => (e.solution?.length ?? 0) > HOMEWORK.MAX_CODE)) throw new ConvexError("Yechim juda uzun");
+    if (!HOMEWORK.LANGUAGES.some((l) => l.id === language)) throw new ConvexError("Dasturlash tilini tanlang");
+  } else if (!cleanTask) {
+    throw new ConvexError("Vazifa matnini yozing");
+  }
+  if (cleanTitle.length > 120) throw new ConvexError("Nom juda uzun");
+  if (cleanTask.length > HOMEWORK.MAX_TASK || (cleanCriteria?.length ?? 0) > HOMEWORK.MAX_TASK) {
+    throw new ConvexError(`Matn ${HOMEWORK.MAX_TASK} belgidan oshmasin`);
+  }
+  if (!Number.isInteger(maxCoins) || maxCoins < 1 || maxCoins > HOMEWORK.MAX_COINS) {
+    throw new ConvexError(`Coin 1 dan ${HOMEWORK.MAX_COINS} gacha bo'lsin`);
+  }
+  return {
+    title: cleanTitle,
+    task: cleanTask,
+    criteria: cleanCriteria,
+    mode,
+    ...mode === "code" ? { language, exercises: cleanExercises } : {},
+    maxCoins
+  };
+}
+async function insertHomework(ctx, { groupId, lesson, teacherId, content, dueAt }) {
+  if (!(dueAt > Date.now())) throw new ConvexError("Topshirish muddati kelajakda bo'lsin");
+  const taken = await ctx.db.query("homeworks").withIndex("by_lesson", (q2) => q2.eq("lessonId", lesson._id)).first();
+  if (taken) throw new ConvexError(`${lesson.lessonNumber}-darsga uy vazifasi allaqachon berilgan`);
+  const homeworkId = await ctx.db.insert("homeworks", {
+    groupId,
+    lessonId: lesson._id,
+    teacherId,
+    ...content,
+    dueAt,
+    createdAt: Date.now()
+  });
+  const students = await ctx.db.query("students").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect();
+  await notify(
+    ctx,
+    students.filter((s) => s.status === STUDENT_STATUS.ACTIVE).map((s) => s._id),
+    {
+      type: "homework_new",
+      title: `Yangi uy vazifasi: ${content.title}`,
+      body: content.mode === "code" ? `${content.exercises.length} ta masala, ${content.maxCoins} coingacha. Muharrirda yozing \u2014 AI tekshiradi.` : `${content.maxCoins} coingacha. AI tekshiradi \u2014 o'zingiz bajaring!`
+    }
+  );
+  return homeworkId;
+}
 var create5 = mutation({
   args: {
     token: v.string(),
@@ -4507,30 +4592,9 @@ var create5 = mutation({
     maxCoins: v.number(),
     dueAt: v.number()
   },
-  handler: async (ctx, { token: token2, groupId, lessonId, title, task, criteria, mode = "files", language, exercises = [], maxCoins, dueAt }) => {
+  handler: async (ctx, { token: token2, groupId, lessonId, dueAt, ...fields }) => {
     const session = await requireGroupOwner(ctx, token2, groupId);
-    const cleanTitle = title.trim();
-    const cleanTask = task.trim();
-    const cleanCriteria = criteria?.trim() || void 0;
-    const cleanExercises = exercises.map((e) => ({ text: e.text.trim(), solution: e.solution?.trim() || void 0 })).filter((e) => e.text);
-    if (!cleanTitle) throw new ConvexError("Vazifa nomini yozing");
-    if (mode === "code") {
-      if (cleanExercises.length === 0) throw new ConvexError("Kamida bitta masala qo'shing");
-      if (cleanExercises.length > HOMEWORK.MAX_EXERCISES) throw new ConvexError(`Ko'pi bilan ${HOMEWORK.MAX_EXERCISES} ta masala`);
-      if (cleanExercises.some((e) => e.text.length > HOMEWORK.MAX_TASK)) throw new ConvexError("Masala matni juda uzun");
-      if (cleanExercises.some((e) => (e.solution?.length ?? 0) > HOMEWORK.MAX_CODE)) throw new ConvexError("Yechim juda uzun");
-      if (!HOMEWORK.LANGUAGES.some((l) => l.id === language)) throw new ConvexError("Dasturlash tilini tanlang");
-    } else if (!cleanTask) {
-      throw new ConvexError("Vazifa matnini yozing");
-    }
-    if (cleanTitle.length > 120) throw new ConvexError("Nom juda uzun");
-    if (cleanTask.length > HOMEWORK.MAX_TASK || (cleanCriteria?.length ?? 0) > HOMEWORK.MAX_TASK) {
-      throw new ConvexError(`Matn ${HOMEWORK.MAX_TASK} belgidan oshmasin`);
-    }
-    if (!Number.isInteger(maxCoins) || maxCoins < 1 || maxCoins > HOMEWORK.MAX_COINS) {
-      throw new ConvexError(`Coin 1 dan ${HOMEWORK.MAX_COINS} gacha bo'lsin`);
-    }
-    if (!(dueAt > Date.now())) throw new ConvexError("Topshirish muddati kelajakda bo'lsin");
+    const content = cleanHomeworkContent(fields);
     let lesson;
     if (lessonId) {
       lesson = await ctx.db.get(lessonId);
@@ -4540,32 +4604,7 @@ var create5 = mutation({
       lesson = lessons.sort((a, b) => b.lessonNumber - a.lessonNumber)[0];
       if (!lesson) throw new ConvexError("Avval darsni o'tkazib saqlang \u2014 uy vazifasi shu darsga beriladi");
     }
-    const taken = await ctx.db.query("homeworks").withIndex("by_lesson", (q2) => q2.eq("lessonId", lesson._id)).first();
-    if (taken) throw new ConvexError(`${lesson.lessonNumber}-darsga uy vazifasi allaqachon berilgan`);
-    const homeworkId = await ctx.db.insert("homeworks", {
-      groupId,
-      lessonId: lesson._id,
-      teacherId: session.userId,
-      title: cleanTitle,
-      task: cleanTask,
-      criteria: cleanCriteria,
-      mode,
-      ...mode === "code" ? { language, exercises: cleanExercises } : {},
-      maxCoins,
-      dueAt,
-      createdAt: Date.now()
-    });
-    const students = await ctx.db.query("students").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect();
-    await notify(
-      ctx,
-      students.filter((s) => s.status === STUDENT_STATUS.ACTIVE).map((s) => s._id),
-      {
-        type: "homework_new",
-        title: `Yangi uy vazifasi: ${cleanTitle}`,
-        body: mode === "code" ? `${cleanExercises.length} ta masala, ${maxCoins} coingacha. Muharrirda yozing \u2014 AI tekshiradi.` : `${maxCoins} coingacha. AI tekshiradi \u2014 o'zingiz bajaring!`
-      }
-    );
-    return homeworkId;
+    return await insertHomework(ctx, { groupId, lesson, teacherId: session.userId, content, dueAt });
   }
 });
 var remove3 = mutation({
@@ -4897,8 +4936,8 @@ var checkFailed = internalMutation({
 });
 async function removeHomeworkOfLessons(ctx, lessonIds) {
   for (const lessonId of lessonIds) {
-    const list13 = await ctx.db.query("homeworks").withIndex("by_lesson", (q2) => q2.eq("lessonId", lessonId)).collect();
-    for (const h of list13) {
+    const list14 = await ctx.db.query("homeworks").withIndex("by_lesson", (q2) => q2.eq("lessonId", lessonId)).collect();
+    for (const h of list14) {
       const subs = await ctx.db.query("homeworkSubmissions").withIndex("by_homework", (q2) => q2.eq("homeworkId", h._id)).collect();
       for (const s of subs) {
         for (const f of s.files) await ctx.storage.delete(f.storageId).catch(() => {
@@ -4921,8 +4960,13 @@ var recheckUnconfigured = internalMutation({
   }
 });
 var generateScope = internalQuery({
-  args: { token: v.string(), groupId: v.id("groups") },
-  handler: async (ctx, { token: token2, groupId }) => {
+  args: { token: v.string(), groupId: v.optional(v.id("groups")), direction: v.optional(v.string()) },
+  handler: async (ctx, { token: token2, groupId, direction }) => {
+    if (!groupId) {
+      const scope = await getScope(ctx, token2);
+      if (scope.platformAdmin || scope.session.role !== "teacher") throw new ConvexError("O'qituvchi huquqi talab qilinadi");
+      return { direction: direction ?? "other" };
+    }
     await requireGroupOwner(ctx, token2, groupId);
     const group = await ctx.db.get(groupId);
     return { direction: group.direction ?? "other" };
@@ -5090,7 +5134,7 @@ var check = internalAction({
     }
     try {
       const code2 = input.mode === "code";
-      const parts = code2 ? codeParts(input) : [
+      const parts2 = code2 ? codeParts(input) : [
         {
           text: [
             `Course: ${DIRECTIONS[input.direction] ?? DIRECTIONS.other}.`,
@@ -5112,13 +5156,13 @@ ${input.text}` : "No text answer.",
         const blob = await ctx.storage.get(f.storageId);
         if (!blob) continue;
         const data = Buffer3.from(await blob.arrayBuffer()).toString("base64");
-        parts.push({ inlineData: { mimeType: f.contentType, data } });
+        parts2.push({ inlineData: { mimeType: f.contentType, data } });
       }
-      if (!code2) parts.push({ text: "</student_work>" });
+      if (!code2) parts2.push({ text: "</student_work>" });
       const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 9e4 } });
       const ask = (model) => ai.models.generateContent({
         model,
-        contents: [{ role: "user", parts }],
+        contents: [{ role: "user", parts: parts2 }],
         config: {
           systemInstruction: code2 ? SYSTEM + CODE_RULES : SYSTEM,
           responseMimeType: "application/json",
@@ -5169,14 +5213,16 @@ var GENERATE_SCHEMA = {
 var generate = action({
   args: {
     token: v.string(),
-    groupId: v.id("groups"),
+    groupId: v.optional(v.id("groups")),
+    /** Without a group (writing into the homework bank): the course to write for. */
+    direction: v.optional(v.string()),
     topic: v.string(),
     level: v.union(v.literal("easy"), v.literal("medium"), v.literal("hard")),
     count: v.number(),
     language: v.string()
   },
-  handler: async (ctx, { token: token2, groupId, topic: topic2, level, count, language }) => {
-    const { direction } = await ctx.runQuery(internal.homework.generateScope, { token: token2, groupId });
+  handler: async (ctx, { token: token2, groupId, direction: wanted, topic: topic2, level, count, language }) => {
+    const { direction } = await ctx.runQuery(internal.homework.generateScope, { token: token2, groupId, direction: wanted });
     const cleanTopic = topic2.trim().slice(0, 300);
     if (!cleanTopic) throw new ConvexError("Mavzuni yozing");
     const n = Math.max(1, Math.min(15, Math.round(count)));
@@ -5228,6 +5274,329 @@ ${cleanTopic}
     return { title: typeof data.title === "string" ? data.title.trim().slice(0, 120) : cleanTopic.slice(0, 120), exercises };
   }
 });
+
+// convex/homeworkBank.js
+var homeworkBank_exports = {};
+__export(homeworkBank_exports, {
+  applyHomeworkPlan: () => applyHomeworkPlan,
+  assign: () => assign,
+  list: () => list7,
+  removePlan: () => removePlan,
+  removeTemplate: () => removeTemplate,
+  saveTemplate: () => saveTemplate
+});
+
+// src/shared/lib/stats/monthlyGoal.js
+var HOUR_MS = 36e5;
+var LESSON_MAX_COINS = COIN_CATEGORY_LIST.reduce((sum, c2) => sum + c2.max, 0);
+function toTashkent(value) {
+  return new Date(new Date(value).getTime() + MONTHLY_GOAL.TZ_OFFSET_HOURS * HOUR_MS);
+}
+function getMonthKey(value = /* @__PURE__ */ new Date()) {
+  const d = toTashkent(value);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+function getDayKey(value = /* @__PURE__ */ new Date()) {
+  const d = toTashkent(value);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+function getPreviousMonthKey(monthKey) {
+  const [year, month] = monthKey.split("-").map(Number);
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
+}
+function isGoalMonth(monthKey) {
+  return monthKey >= MONTHLY_GOAL.START_MONTH;
+}
+function isMonthClosable(monthKey, now = /* @__PURE__ */ new Date()) {
+  const current = getMonthKey(now);
+  if (monthKey >= current) return false;
+  if (monthKey < getPreviousMonthKey(current)) return true;
+  return toTashkent(now).getUTCDate() > MONTHLY_GOAL.CLOSE_GRACE_DAYS;
+}
+var LESSON_WEEKDAYS = { odd: [1, 3, 5], even: [2, 4, 6] };
+function tashkentWeekday(value) {
+  return toTashkent(value).getUTCDay();
+}
+function tashkentDayOfMonth(value) {
+  return toTashkent(value).getUTCDate();
+}
+function inferGroupSchedule(groupLessons) {
+  let odd = 0;
+  let even = 0;
+  groupLessons.forEach((l) => {
+    const day = tashkentWeekday(l.date);
+    if (LESSON_WEEKDAYS.odd.includes(day)) odd += 1;
+    else if (LESSON_WEEKDAYS.even.includes(day)) even += 1;
+  });
+  return even > odd ? "even" : "odd";
+}
+function getGroupSchedule(group, groupLessons = []) {
+  return group?.schedule ?? inferGroupSchedule(groupLessons);
+}
+function lastDayOfMonth(monthKey) {
+  const [year, month] = monthKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+function countLessonDays(monthKey, schedule, fromDay = 1, toDay = lastDayOfMonth(monthKey)) {
+  const [year, month] = monthKey.split("-").map(Number);
+  const weekdays = LESSON_WEEKDAYS[schedule];
+  let count = 0;
+  for (let day = fromDay; day <= toDay; day += 1) {
+    if (weekdays.includes(new Date(Date.UTC(year, month - 1, day)).getUTCDay())) count += 1;
+  }
+  return count;
+}
+function computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups: groups2 = [], now = /* @__PURE__ */ new Date() }) {
+  const groupById = new Map(groups2.map((g) => [g.id, g]));
+  const lessonsByGroup = /* @__PURE__ */ new Map();
+  lessons.forEach((l) => {
+    if (!lessonsByGroup.has(l.groupId)) lessonsByGroup.set(l.groupId, []);
+    lessonsByGroup.get(l.groupId).push(l);
+  });
+  const scheduleByGroup = new Map([...lessonsByGroup].map(([groupId, list14]) => [groupId, getGroupSchedule(groupById.get(groupId), list14)]));
+  const groupFirstMonth = new Map(
+    [...lessonsByGroup].map(([groupId, list14]) => [groupId, list14.map((l) => getMonthKey(l.date)).sort()[0]])
+  );
+  const monthLessonById = new Map(lessons.filter((l) => getMonthKey(l.date) === monthKey).map((l) => [l.id, l]));
+  const firstLessonDayByGroup = /* @__PURE__ */ new Map();
+  monthLessonById.forEach((l) => {
+    const day = tashkentDayOfMonth(l.date);
+    if (!firstLessonDayByGroup.has(l.groupId) || day < firstLessonDayByGroup.get(l.groupId)) {
+      firstLessonDayByGroup.set(l.groupId, day);
+    }
+  });
+  const lastDay = lastDayOfMonth(monthKey);
+  const currentMonthKey = getMonthKey(now);
+  const today = monthKey === currentMonthKey ? tashkentDayOfMonth(now) : monthKey < currentMonthKey ? lastDay : 0;
+  const progress = /* @__PURE__ */ new Map();
+  const ensure = (studentId) => {
+    if (!progress.has(studentId)) progress.set(studentId, { earned: 0, heldLessons: 0, lastLesson: null, firstDay: 99 });
+    return progress.get(studentId);
+  };
+  attendance.forEach((record2) => {
+    const lesson = monthLessonById.get(record2.lessonId);
+    if (!lesson) return;
+    const p = ensure(record2.studentId);
+    p.heldLessons += 1;
+    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
+    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
+  });
+  coinEntries.forEach((entry) => {
+    const lesson = monthLessonById.get(entry.lessonId);
+    if (!lesson) return;
+    const p = ensure(entry.studentId);
+    p.earned += entry.value;
+    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
+    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
+  });
+  const result = /* @__PURE__ */ new Map();
+  progress.forEach(({ earned, heldLessons, lastLesson, firstDay }, studentId) => {
+    if (!lastLesson) return;
+    const groupId = lastLesson.groupId;
+    const groupStartedThisMonth = groupFirstMonth.get(groupId) === monthKey;
+    const fromDay = firstDay > firstLessonDayByGroup.get(groupId) || groupStartedThisMonth ? firstDay : 1;
+    const schedule = scheduleByGroup.get(groupId) ?? "odd";
+    const totalLessons = countLessonDays(monthKey, schedule, fromDay);
+    const elapsedLessons = Math.min(totalLessons, Math.max(heldLessons > 0 ? 1 : 0, countLessonDays(monthKey, schedule, fromDay, today)));
+    result.set(studentId, summarizeProgress(earned, totalLessons, elapsedLessons));
+  });
+  return result;
+}
+function summarizeProgress(earned, totalLessons, elapsedLessons = totalLessons) {
+  const possible = totalLessons * LESSON_MAX_COINS;
+  const percent = possible > 0 ? Math.round(earned / possible * 1e3) / 10 : 0;
+  const goalCoins = Math.ceil(possible * MONTHLY_GOAL.PERCENT / 100);
+  const remainingLessons = Math.max(0, totalLessons - elapsedLessons);
+  const elapsedPossible = elapsedLessons * LESSON_MAX_COINS;
+  const reached = possible > 0 && earned >= goalCoins;
+  const halfCoins = Math.ceil(possible * MONTHLY_GOAL.HALF_PERCENT / 100);
+  const halfReached = reached || possible > 0 && earned >= halfCoins;
+  return {
+    earned,
+    possible,
+    percent,
+    goalCoins,
+    coinsToGoal: Math.max(0, goalCoins - earned),
+    reached,
+    /** At or above `HALF_PERCENT` — if the month closed now, half of its coins would be kept. */
+    halfReached,
+    halfCoins,
+    coinsToHalf: Math.max(0, halfCoins - earned),
+    /** Coins that would burn if the month closed with this result. */
+    burnAmount: getBurnAmount({ earned, reached, halfReached }),
+    totalLessons,
+    elapsedLessons,
+    remainingLessons,
+    pacePercent: elapsedPossible > 0 ? Math.round(earned / elapsedPossible * 1e3) / 10 : 0,
+    /** Even full marks in every remaining lesson can't reach the goal any more. */
+    goalUnreachable: !reached && earned + remainingLessons * LESSON_MAX_COINS < goalCoins,
+    /** …nor the half line. */
+    halfUnreachable: !halfReached && earned + remainingLessons * LESSON_MAX_COINS < halfCoins
+  };
+}
+function getBurnAmount({ earned, reached, halfReached }) {
+  if (reached) return 0;
+  if (halfReached) return Math.floor(earned / 2);
+  return earned;
+}
+
+// src/shared/lib/schedule/index.js
+var OFFSET_MS = MONTHLY_GOAL.TZ_OFFSET_HOURS * 36e5;
+var DAY_MS2 = 864e5;
+function parts(ms) {
+  const d = new Date(ms + OFFSET_MS);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() };
+}
+function at(p, time = "14:00") {
+  const [hh, mm] = (time || "14:00").split(":").map(Number);
+  return Date.UTC(p.y, p.m, p.d, hh || 0, mm || 0) - OFFSET_MS;
+}
+function nextLessonStart(group, afterMs = Date.now()) {
+  const days = LESSON_WEEKDAYS[group?.schedule];
+  if (!days) return null;
+  for (let i = 1; i <= 7; i += 1) {
+    const p = parts(afterMs + i * DAY_MS2);
+    if (days.includes(p.wd)) return at(p, group.startTime);
+  }
+  return null;
+}
+
+// convex/homeworkBank.js
+var contentArgs = {
+  title: v.string(),
+  task: v.string(),
+  criteria: v.optional(v.string()),
+  mode: v.optional(v.union(v.literal("code"), v.literal("files"))),
+  language: v.optional(v.string()),
+  exercises: v.optional(v.array(v.object({ text: v.string(), solution: v.optional(v.string()) }))),
+  maxCoins: v.number()
+};
+var pickContent = (d) => ({
+  title: d.title,
+  task: d.task,
+  criteria: d.criteria ?? "",
+  mode: d.mode ?? "files",
+  language: d.language,
+  exercises: d.exercises ?? [],
+  maxCoins: d.maxCoins
+});
+async function requireTeacher2(ctx, token2) {
+  const scope = await getScope(ctx, token2);
+  if (scope.platformAdmin || scope.session.role !== "teacher") throw new ConvexError("O'qituvchi huquqi talab qilinadi");
+  return scope.session;
+}
+var list7 = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const session = await requireTeacher2(ctx, token2);
+    const groups2 = await getScopedGroups(ctx, token2);
+    const groupName = new Map(groups2.map((g) => [g._id, g.name]));
+    const templates = await ctx.db.query("homeworkTemplates").withIndex("by_teacher", (q2) => q2.eq("teacherId", session.userId)).order("desc").collect();
+    const given = [];
+    const plans = [];
+    for (const g of groups2) {
+      const hws = await ctx.db.query("homeworks").withIndex("by_group", (q2) => q2.eq("groupId", g._id)).order("desc").take(60);
+      for (const h of hws) {
+        const lesson = await ctx.db.get(h.lessonId);
+        given.push({ id: h._id, groupId: g._id, groupName: g.name, lessonNumber: lesson?.lessonNumber ?? null, dueAt: h.dueAt, createdAt: h.createdAt, ...pickContent(h) });
+      }
+      const ps = await ctx.db.query("homeworkPlans").withIndex("by_group", (q2) => q2.eq("groupId", g._id)).collect();
+      for (const p of ps) plans.push({ id: p._id, groupId: g._id, groupName: groupName.get(g._id), lessonNumber: p.lessonNumber, ...pickContent(p) });
+    }
+    given.sort((a, b) => b.createdAt - a.createdAt);
+    plans.sort((a, b) => a.groupName.localeCompare(b.groupName) || a.lessonNumber - b.lessonNumber);
+    return {
+      templates: templates.map((t) => ({ id: t._id, createdAt: t.createdAt, ...pickContent(t) })),
+      given,
+      plans
+    };
+  }
+});
+var saveTemplate = mutation({
+  args: { token: v.string(), id: v.optional(v.id("homeworkTemplates")), ...contentArgs },
+  handler: async (ctx, { token: token2, id, ...fields }) => {
+    const session = await requireTeacher2(ctx, token2);
+    const content = cleanHomeworkContent(fields);
+    if (id) {
+      const t = await ctx.db.get(id);
+      if (!t || t.teacherId !== session.userId) throw new ConvexError("Vazifa topilmadi");
+      await ctx.db.replace(id, { teacherId: session.userId, ...content, createdAt: t.createdAt });
+      return id;
+    }
+    return await ctx.db.insert("homeworkTemplates", { teacherId: session.userId, ...content, createdAt: Date.now() });
+  }
+});
+var removeTemplate = mutation({
+  args: { token: v.string(), id: v.id("homeworkTemplates") },
+  handler: async (ctx, { token: token2, id }) => {
+    const session = await requireTeacher2(ctx, token2);
+    const t = await ctx.db.get(id);
+    if (!t || t.teacherId !== session.userId) throw new ConvexError("Vazifa topilmadi");
+    await ctx.db.delete(id);
+  }
+});
+var assign = mutation({
+  args: {
+    token: v.string(),
+    templateId: v.optional(v.id("homeworkTemplates")),
+    homeworkId: v.optional(v.id("homeworks")),
+    groupId: v.id("groups"),
+    lessonNumber: v.number(),
+    dueAt: v.optional(v.number())
+  },
+  handler: async (ctx, { token: token2, templateId, homeworkId, groupId, lessonNumber, dueAt }) => {
+    const session = await requireGroupOwner(ctx, token2, groupId);
+    let source = null;
+    if (templateId) {
+      source = await ctx.db.get(templateId);
+      if (source && source.teacherId !== session.userId) source = null;
+    } else if (homeworkId) {
+      source = await ctx.db.get(homeworkId);
+      if (source) await requireGroupOwner(ctx, token2, source.groupId);
+    }
+    if (!source) throw new ConvexError("Vazifa topilmadi");
+    if (!Number.isInteger(lessonNumber) || lessonNumber < 1 || lessonNumber > 1e3) throw new ConvexError("Dars raqami noto'g'ri");
+    const content = cleanHomeworkContent(pickContent(source));
+    const group = await ctx.db.get(groupId);
+    const lessons = await ctx.db.query("lessons").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect();
+    const lesson = lessons.find((l) => l.lessonNumber === lessonNumber);
+    if (lesson) {
+      const due = dueAt ?? nextLessonStart(group, Math.max(Date.now(), new Date(lesson.date).getTime())) ?? Date.now() + 2 * 864e5;
+      await insertHomework(ctx, { groupId, lesson, teacherId: session.userId, content, dueAt: due });
+      return { status: "given", lessonNumber };
+    }
+    const latest = lessons.reduce((m, l) => Math.max(m, l.lessonNumber), 0);
+    if (lessonNumber <= latest) throw new ConvexError(`${group.name} guruhida ${lessonNumber}-dars yo'q (o'chirilgan)`);
+    const planned = await ctx.db.query("homeworkPlans").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect();
+    if (planned.some((p) => p.lessonNumber === lessonNumber)) {
+      throw new ConvexError(`${lessonNumber}-darsga vazifa allaqachon rejalashtirilgan`);
+    }
+    await ctx.db.insert("homeworkPlans", { teacherId: session.userId, groupId, lessonNumber, ...content, createdAt: Date.now() });
+    return { status: "planned", lessonNumber };
+  }
+});
+var removePlan = mutation({
+  args: { token: v.string(), id: v.id("homeworkPlans") },
+  handler: async (ctx, { token: token2, id }) => {
+    const plan = await ctx.db.get(id);
+    if (!plan) return;
+    await requireGroupOwner(ctx, token2, plan.groupId);
+    await ctx.db.delete(id);
+  }
+});
+async function applyHomeworkPlan(ctx, group, lesson) {
+  const plans = await ctx.db.query("homeworkPlans").withIndex("by_group", (q2) => q2.eq("groupId", group._id)).collect();
+  const plan = plans.find((p) => p.lessonNumber === lesson.lessonNumber);
+  if (!plan) return null;
+  const due = nextLessonStart(group, Date.now()) ?? Date.now() + 2 * 864e5;
+  try {
+    await insertHomework(ctx, { groupId: group._id, lesson, teacherId: plan.teacherId, content: cleanHomeworkContent(pickContent(plan)), dueAt: due });
+  } catch {
+    return null;
+  }
+  await ctx.db.delete(plan._id);
+  return plan.title;
+}
 
 // convex/incidents.js
 var incidents_exports = {};
@@ -5563,9 +5932,9 @@ function buildPlots() {
   }
   for (const side of ["N", "S"]) {
     for (let b = -5; b <= 5; b += 1) {
-      const list13 = C_LAYOUT[side][b];
-      const cuts = list13[0].length > 2 ? list13.map(([w, , dx]) => ({ dx, w })) : spread(BLOCKS[b].w, list13.map(([w]) => w));
-      cuts.forEach((cut, half) => add(side, "C", b, half, cut, list13[half][1]));
+      const list14 = C_LAYOUT[side][b];
+      const cuts = list14[0].length > 2 ? list14.map(([w, , dx]) => ({ dx, w })) : spread(BLOCKS[b].w, list14.map(([w]) => w));
+      cuts.forEach((cut, half) => add(side, "C", b, half, cut, list14[half][1]));
     }
   }
   const Y_ROWS = [
@@ -6337,8 +6706,8 @@ function shownIndex(stored, seed, count) {
 
 // convex/lessonQuiz.js
 var questionMs = (quiz) => lessonQuizSeconds(quiz) * 1e3;
-function shuffle(list13) {
-  const arr2 = [...list13];
+function shuffle(list14) {
+  const arr2 = [...list14];
   for (let i = arr2.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr2[i], arr2[j]] = [arr2[j], arr2[i]];
@@ -6603,164 +6972,11 @@ var timeout = internalMutation({
 // convex/lessons.js
 var lessons_exports = {};
 __export(lessons_exports, {
-  list: () => list7,
+  list: () => list8,
   removeCascade: () => removeCascade,
+  saveScores: () => saveScores,
   saveSession: () => saveSession
 });
-
-// src/shared/lib/stats/monthlyGoal.js
-var HOUR_MS = 36e5;
-var LESSON_MAX_COINS = COIN_CATEGORY_LIST.reduce((sum, c2) => sum + c2.max, 0);
-function toTashkent(value) {
-  return new Date(new Date(value).getTime() + MONTHLY_GOAL.TZ_OFFSET_HOURS * HOUR_MS);
-}
-function getMonthKey(value = /* @__PURE__ */ new Date()) {
-  const d = toTashkent(value);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-function getDayKey(value = /* @__PURE__ */ new Date()) {
-  const d = toTashkent(value);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-}
-function getPreviousMonthKey(monthKey) {
-  const [year, month] = monthKey.split("-").map(Number);
-  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
-}
-function isGoalMonth(monthKey) {
-  return monthKey >= MONTHLY_GOAL.START_MONTH;
-}
-function isMonthClosable(monthKey, now = /* @__PURE__ */ new Date()) {
-  const current = getMonthKey(now);
-  if (monthKey >= current) return false;
-  if (monthKey < getPreviousMonthKey(current)) return true;
-  return toTashkent(now).getUTCDate() > MONTHLY_GOAL.CLOSE_GRACE_DAYS;
-}
-var LESSON_WEEKDAYS = { odd: [1, 3, 5], even: [2, 4, 6] };
-function tashkentWeekday(value) {
-  return toTashkent(value).getUTCDay();
-}
-function tashkentDayOfMonth(value) {
-  return toTashkent(value).getUTCDate();
-}
-function inferGroupSchedule(groupLessons) {
-  let odd = 0;
-  let even = 0;
-  groupLessons.forEach((l) => {
-    const day = tashkentWeekday(l.date);
-    if (LESSON_WEEKDAYS.odd.includes(day)) odd += 1;
-    else if (LESSON_WEEKDAYS.even.includes(day)) even += 1;
-  });
-  return even > odd ? "even" : "odd";
-}
-function getGroupSchedule(group, groupLessons = []) {
-  return group?.schedule ?? inferGroupSchedule(groupLessons);
-}
-function lastDayOfMonth(monthKey) {
-  const [year, month] = monthKey.split("-").map(Number);
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
-}
-function countLessonDays(monthKey, schedule, fromDay = 1, toDay = lastDayOfMonth(monthKey)) {
-  const [year, month] = monthKey.split("-").map(Number);
-  const weekdays = LESSON_WEEKDAYS[schedule];
-  let count = 0;
-  for (let day = fromDay; day <= toDay; day += 1) {
-    if (weekdays.includes(new Date(Date.UTC(year, month - 1, day)).getUTCDay())) count += 1;
-  }
-  return count;
-}
-function computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups: groups2 = [], now = /* @__PURE__ */ new Date() }) {
-  const groupById = new Map(groups2.map((g) => [g.id, g]));
-  const lessonsByGroup = /* @__PURE__ */ new Map();
-  lessons.forEach((l) => {
-    if (!lessonsByGroup.has(l.groupId)) lessonsByGroup.set(l.groupId, []);
-    lessonsByGroup.get(l.groupId).push(l);
-  });
-  const scheduleByGroup = new Map([...lessonsByGroup].map(([groupId, list13]) => [groupId, getGroupSchedule(groupById.get(groupId), list13)]));
-  const groupFirstMonth = new Map(
-    [...lessonsByGroup].map(([groupId, list13]) => [groupId, list13.map((l) => getMonthKey(l.date)).sort()[0]])
-  );
-  const monthLessonById = new Map(lessons.filter((l) => getMonthKey(l.date) === monthKey).map((l) => [l.id, l]));
-  const firstLessonDayByGroup = /* @__PURE__ */ new Map();
-  monthLessonById.forEach((l) => {
-    const day = tashkentDayOfMonth(l.date);
-    if (!firstLessonDayByGroup.has(l.groupId) || day < firstLessonDayByGroup.get(l.groupId)) {
-      firstLessonDayByGroup.set(l.groupId, day);
-    }
-  });
-  const lastDay = lastDayOfMonth(monthKey);
-  const currentMonthKey = getMonthKey(now);
-  const today = monthKey === currentMonthKey ? tashkentDayOfMonth(now) : monthKey < currentMonthKey ? lastDay : 0;
-  const progress = /* @__PURE__ */ new Map();
-  const ensure = (studentId) => {
-    if (!progress.has(studentId)) progress.set(studentId, { earned: 0, heldLessons: 0, lastLesson: null, firstDay: 99 });
-    return progress.get(studentId);
-  };
-  attendance.forEach((record2) => {
-    const lesson = monthLessonById.get(record2.lessonId);
-    if (!lesson) return;
-    const p = ensure(record2.studentId);
-    p.heldLessons += 1;
-    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
-    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
-  });
-  coinEntries.forEach((entry) => {
-    const lesson = monthLessonById.get(entry.lessonId);
-    if (!lesson) return;
-    const p = ensure(entry.studentId);
-    p.earned += entry.value;
-    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
-    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
-  });
-  const result = /* @__PURE__ */ new Map();
-  progress.forEach(({ earned, heldLessons, lastLesson, firstDay }, studentId) => {
-    if (!lastLesson) return;
-    const groupId = lastLesson.groupId;
-    const groupStartedThisMonth = groupFirstMonth.get(groupId) === monthKey;
-    const fromDay = firstDay > firstLessonDayByGroup.get(groupId) || groupStartedThisMonth ? firstDay : 1;
-    const schedule = scheduleByGroup.get(groupId) ?? "odd";
-    const totalLessons = countLessonDays(monthKey, schedule, fromDay);
-    const elapsedLessons = Math.min(totalLessons, Math.max(heldLessons > 0 ? 1 : 0, countLessonDays(monthKey, schedule, fromDay, today)));
-    result.set(studentId, summarizeProgress(earned, totalLessons, elapsedLessons));
-  });
-  return result;
-}
-function summarizeProgress(earned, totalLessons, elapsedLessons = totalLessons) {
-  const possible = totalLessons * LESSON_MAX_COINS;
-  const percent = possible > 0 ? Math.round(earned / possible * 1e3) / 10 : 0;
-  const goalCoins = Math.ceil(possible * MONTHLY_GOAL.PERCENT / 100);
-  const remainingLessons = Math.max(0, totalLessons - elapsedLessons);
-  const elapsedPossible = elapsedLessons * LESSON_MAX_COINS;
-  const reached = possible > 0 && earned >= goalCoins;
-  const halfCoins = Math.ceil(possible * MONTHLY_GOAL.HALF_PERCENT / 100);
-  const halfReached = reached || possible > 0 && earned >= halfCoins;
-  return {
-    earned,
-    possible,
-    percent,
-    goalCoins,
-    coinsToGoal: Math.max(0, goalCoins - earned),
-    reached,
-    /** At or above `HALF_PERCENT` — if the month closed now, half of its coins would be kept. */
-    halfReached,
-    halfCoins,
-    coinsToHalf: Math.max(0, halfCoins - earned),
-    /** Coins that would burn if the month closed with this result. */
-    burnAmount: getBurnAmount({ earned, reached, halfReached }),
-    totalLessons,
-    elapsedLessons,
-    remainingLessons,
-    pacePercent: elapsedPossible > 0 ? Math.round(earned / elapsedPossible * 1e3) / 10 : 0,
-    /** Even full marks in every remaining lesson can't reach the goal any more. */
-    goalUnreachable: !reached && earned + remainingLessons * LESSON_MAX_COINS < goalCoins,
-    /** …nor the half line. */
-    halfUnreachable: !halfReached && earned + remainingLessons * LESSON_MAX_COINS < halfCoins
-  };
-}
-function getBurnAmount({ earned, reached, halfReached }) {
-  if (reached) return 0;
-  if (halfReached) return Math.floor(earned / 2);
-  return earned;
-}
 
 // convex/pdpSync.js
 var pdpSync_exports = {};
@@ -7016,10 +7232,10 @@ async function mirror({ date, pdpGroupId, attendance }) {
     }
   }
   await pdp(token2, "PATCH", `education/v1/lesson/finish?lessonId=${current.id}`);
-  const parts = [`PDP: ${current.name} \u2014 ${marked} o'quvchi belgilandi`];
-  if (absentCount) parts.push(`${absentCount} ta kelmagan, sababi bilan`);
-  if (unmapped.length) parts.push(`PDP'da topilmadi: ${unmapped.join(", ")}`);
-  return { status: "done", message: parts.join(", "), pdpLessonId: current.id };
+  const parts2 = [`PDP: ${current.name} \u2014 ${marked} o'quvchi belgilandi`];
+  if (absentCount) parts2.push(`${absentCount} ta kelmagan, sababi bilan`);
+  if (unmapped.length) parts2.push(`PDP'da topilmadi: ${unmapped.join(", ")}`);
+  return { status: "done", message: parts2.join(", "), pdpLessonId: current.id };
 }
 var link = internalMutation({
   args: {
@@ -7302,7 +7518,7 @@ async function closeLesson(token2, dash, { group, time, day }) {
 
 // convex/lessons.js
 var CATEGORY_MAX2 = Object.fromEntries(COIN_CATEGORY_LIST.map((c2) => [c2.key, c2.max]));
-var list7 = query({
+var list8 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const groupIdSet = await getScopedGroupIdSet(ctx, token2);
@@ -7375,7 +7591,61 @@ var saveSession = mutation({
     }
     await refreshStudentStats(ctx, scores.map((s) => s.studentId));
     const pdpQueued = await queuePdpSync(ctx, { lessonId, groupId });
-    return { lessonId, lessonNumber, monthIndex, entriesCount, coinsGiven, presentCount, lateCount, absentCount, pdpQueued };
+    const plannedHomework = await applyHomeworkPlan(ctx, await ctx.db.get(groupId), await ctx.db.get(lessonId));
+    return { lessonId, lessonNumber, monthIndex, entriesCount, coinsGiven, presentCount, lateCount, absentCount, pdpQueued, plannedHomework };
+  }
+});
+var saveScores = mutation({
+  args: {
+    token: v.string(),
+    lessonId: v.id("lessons"),
+    scores: v.array(v.object({ studentId: v.id("students"), category: v.string(), value: v.number() })),
+    keep: v.optional(v.string())
+  },
+  handler: async (ctx, { token: token2, lessonId, scores, keep }) => {
+    await requireLessonOwner(ctx, token2, lessonId);
+    const lesson = await ctx.db.get(lessonId);
+    const absent = new Set(
+      (await ctx.db.query("attendance").withIndex("by_lesson", (q2) => q2.eq("lessonId", lessonId)).collect()).filter((a) => a.status === "absent").map((a) => a.studentId)
+    );
+    const old = (await ctx.db.query("coinEntries").withIndex("by_lesson", (q2) => q2.eq("lessonId", lessonId)).collect()).filter(
+      (e) => e.category !== keep
+    );
+    const touched = new Set(old.map((e) => e.studentId));
+    if (old.length) {
+      const oldIds = new Set(old.map((e) => e._id));
+      const txns = await collectByStudents(ctx, "transactions", touched);
+      for (const t of txns) if (t.relatedEntryId && oldIds.has(t.relatedEntryId)) await ctx.db.delete(t._id);
+      for (const e of old) await ctx.db.delete(e._id);
+    }
+    let entriesCount = 0;
+    let coinsGiven = 0;
+    for (const score of scores) {
+      const maxValue = CATEGORY_MAX2[score.category];
+      if (maxValue === void 0 || score.category === keep || absent.has(score.studentId)) continue;
+      const value = Math.max(0, Math.min(score.value, maxValue));
+      if (value <= 0) continue;
+      const entryId = await ctx.db.insert("coinEntries", {
+        studentId: score.studentId,
+        lessonId,
+        category: score.category,
+        value,
+        maxValue,
+        givenAt: lesson.date
+      });
+      await ctx.db.insert("transactions", {
+        studentId: score.studentId,
+        type: "coin_given",
+        amount: value,
+        relatedEntryId: entryId,
+        timestamp: lesson.date
+      });
+      touched.add(score.studentId);
+      entriesCount += 1;
+      coinsGiven += value;
+    }
+    await refreshStudentStats(ctx, [...touched]);
+    return { lessonId, lessonNumber: lesson.lessonNumber, entriesCount, coinsGiven };
   }
 });
 var removeCascade = mutation({
@@ -7457,9 +7727,9 @@ var backfillTestsToTopics = internalMutation({
     }
     const testIdsByLessonId = /* @__PURE__ */ new Map();
     for (const [testId, lessonId] of oldLessonIdByTestId) {
-      const list13 = testIdsByLessonId.get(lessonId) ?? [];
-      list13.push(testId);
-      testIdsByLessonId.set(lessonId, list13);
+      const list14 = testIdsByLessonId.get(lessonId) ?? [];
+      list14.push(testId);
+      testIdsByLessonId.set(lessonId, list14);
     }
     const attempts = await ctx.db.query("testAttempts").collect();
     let attemptsMigrated = 0;
@@ -7589,12 +7859,12 @@ var closeMonth = internalMutation({
 // convex/notifications.js
 var notifications_exports = {};
 __export(notifications_exports, {
-  list: () => list8,
+  list: () => list9,
   markAllRead: () => markAllRead,
   markRead: () => markRead
 });
 var PAGE_SIZE = 30;
-var list8 = query({
+var list9 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const session = await requireSession(ctx, token2);
@@ -7655,8 +7925,8 @@ function token() {
   return t;
 }
 async function groups(t) {
-  const list13 = await pdp(t, "POST", "education/v1/group/mentor", {});
-  return (list13 ?? []).filter((g) => ["STARTED", "CREATED"].includes(g.status) && isMine(t, g)).sort((a, b) => minuteOfDay(a.lessonStartTime) - minuteOfDay(b.lessonStartTime) || a.name.localeCompare(b.name));
+  const list14 = await pdp(t, "POST", "education/v1/group/mentor", {});
+  return (list14 ?? []).filter((g) => ["STARTED", "CREATED"].includes(g.status) && isMine(t, g)).sort((a, b) => minuteOfDay(a.lessonStartTime) - minuteOfDay(b.lessonStartTime) || a.name.localeCompare(b.name));
 }
 async function findGroup(t, short) {
   const g = (await groups(t)).find((x) => gid(x.id) === short);
@@ -7727,14 +7997,14 @@ async function mainScreen(ctx) {
 async function groupsScreen() {
   const t = token();
   const now = clock();
-  const list13 = await groups(t);
+  const list14 = await groups(t);
   const lines = ["\u{1F465} <b>Barcha guruhlar</b>", LINE];
-  for (const g of list13) {
+  for (const g of list14) {
     const today = g.weekdays?.includes(now.weekday) ? " \xB7 \u{1F4CD}bugun" : "";
     lines.push(`<b>${esc(baseName(g.name))}</b> \u2014 ${daysOf(g)} \xB7 ${timeOf(g)}${today}`);
   }
   const buttons = [];
-  for (let i = 0; i < list13.length; i += 3) buttons.push(list13.slice(i, i + 3).map((g) => [baseName(g.name), `g:${gid(g.id)}`]));
+  for (let i = 0; i < list14.length; i += 3) buttons.push(list14.slice(i, i + 3).map((g) => [baseName(g.name), `g:${gid(g.id)}`]));
   buttons.push([["\u2B05\uFE0F Bosh menyu", "m"]]);
   return { text: lines.join("\n"), buttons };
 }
@@ -7822,7 +8092,7 @@ Ochiq dars yo'q.`, buttons: [[["\u2B05\uFE0F Guruh", `g:${k}`]]] };
 async function settingsScreen(ctx) {
   const t = token();
   const settings = await ctx.runQuery(internal.pdpSync.getSettings, {});
-  const list13 = await groups(t);
+  const list14 = await groups(t);
   const lines = [
     "\u2699\uFE0F <b>Avtomatika sozlamalari</b>",
     LINE,
@@ -7835,7 +8105,7 @@ async function settingsScreen(ctx) {
     "",
     "Guruhni bosib yoqing / o\u2018chiring:"
   ];
-  const cells = list13.map((g) => {
+  const cells = list14.map((g) => {
     const on = settings.autoGroups.includes(baseName(g.name));
     return [`${on ? "\u{1F916}" : "\u25AB\uFE0F"} ${baseName(g.name)}`, `au:${gid(g.id)}:s`];
   });
@@ -8145,10 +8415,10 @@ var listAttemptsForTest = query({
 // convex/studentStats.js
 var studentStats_exports = {};
 __export(studentStats_exports, {
-  list: () => list9,
+  list: () => list10,
   recomputeAll: () => recomputeAll
 });
-var list9 = query({
+var list10 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const groupIdSet = await getScopedGroupIdSet(ctx, token2);
@@ -8185,7 +8455,7 @@ __export(students_exports, {
   getMyPasswordContext: () => getMyPasswordContext,
   getPasswordForAdmin: () => getPasswordForAdmin,
   insertStudent: () => insertStudent,
-  list: () => list10,
+  list: () => list11,
   listForTeacher: () => listForTeacher2,
   listIdsAndLogins: () => listIdsAndLogins,
   listLogins: () => listLogins,
@@ -8211,7 +8481,7 @@ function stripCredentials(student) {
   delete rest.login;
   return rest;
 }
-var list10 = query({
+var list11 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const students = await getScopedStudents(ctx, token2);
@@ -8539,14 +8809,14 @@ var revealPassword = action({
 var teachers_exports = {};
 __export(teachers_exports, {
   centerHasDirector: () => centerHasDirector,
-  list: () => list11,
+  list: () => list12,
   platformAdminExists: () => platformAdminExists,
   requireManageableTeacher: () => requireManageableTeacher,
   requireStaffCreator: () => requireStaffCreator,
   updatePasswordHash: () => updatePasswordHash2,
   updateRole: () => updateRole
 });
-var list11 = query({
+var list12 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const session = await requireSuperAdmin(ctx, token2);
@@ -8697,7 +8967,7 @@ var setSuperAdmin = action({
 // convex/testAssignments.js
 var testAssignments_exports = {};
 __export(testAssignments_exports, {
-  assign: () => assign,
+  assign: () => assign2,
   listForGroup: () => listForGroup,
   listForMyGroup: () => listForMyGroup,
   listGroupIdsForTest: () => listGroupIdsForTest,
@@ -8739,7 +9009,7 @@ var listForMyGroup = query({
     return await Promise.all(tests.map(async (t) => ({ ...t, questionCount: await countQuestions(ctx, t._id, true) })));
   }
 });
-var assign = mutation({
+var assign2 = mutation({
   args: { token: v.string(), testId: v.id("tests"), groupId: v.id("groups") },
   handler: async (ctx, { token: token2, testId, groupId }) => {
     await requireTestOwner(ctx, token2, testId);
@@ -8870,13 +9140,13 @@ function hash2(text) {
   return h;
 }
 function build(item, index) {
-  const at = hash2(item.text) % 4;
+  const at2 = hash2(item.text) % 4;
   const options = [...item.wrong];
-  options.splice(at, 0, item.right);
+  options.splice(at2, 0, item.right);
   return {
     text: item.text,
     options,
-    correctIndex: at,
+    correctIndex: at2,
     ...item.isCode ? { isCode: true } : {},
     ...isExamOnly(index) ? { examOnly: true } : {}
   };
@@ -12101,8 +12371,8 @@ var adminSetMoney = internalMutation({
     return matches.length;
   }
 });
-function shuffle2(list13) {
-  const a = [...list13];
+function shuffle2(list14) {
+  const a = [...list14];
   for (let i = a.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
@@ -12961,10 +13231,10 @@ var pendingClaimCount = query({
 // convex/transactions.js
 var transactions_exports = {};
 __export(transactions_exports, {
-  list: () => list12,
+  list: () => list13,
   redeemGift: () => redeemGift
 });
-var list12 = query({
+var list13 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     return await collectScopedHistory(ctx, token2, "transactions");
@@ -13012,6 +13282,7 @@ var modules = {
   "groups": groups_exports,
   "homework": homework_exports,
   "homeworkActions": homeworkActions_exports,
+  "homeworkBank": homeworkBank_exports,
   "incidents": incidents_exports,
   "lessonQuiz": lessonQuiz_exports,
   "lessons": lessons_exports,
@@ -13209,8 +13480,8 @@ async function runFunction(ref, args = {}, { from = "internal" } = {}) {
 }
 var INLINE_WINDOW_MS = 11e4;
 function wakeScheduler(runAts) {
-  for (const at of runAts) {
-    const wait = at - Date.now();
+  for (const at2 of runAts) {
+    const wait = at2 - Date.now();
     if (wait > INLINE_WINDOW_MS) continue;
     background(new Promise((r) => setTimeout(r, Math.max(0, wait) + 50)).then(() => runDueJobs()));
   }

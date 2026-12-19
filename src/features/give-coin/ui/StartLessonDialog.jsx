@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, CalendarCheck, Check, ListChecks, Play, Search, Timer } from 'lucide-react'
 import {
   Dialog,
@@ -133,7 +133,7 @@ function TopicPicker({ group, selected, onToggle }) {
   )
 }
 
-export function StartLessonDialog({ group, onStart, disabled, lessons = [] }) {
+export function StartLessonDialog({ group, onStart, disabled, lessons = [], autoOpen = false, onAutoOpened }) {
   const [open, setOpen] = useState(false)
   const [day, setDay] = useState(null)
   const [step, setStep] = useState('day')
@@ -141,6 +141,27 @@ export function StartLessonDialog({ group, onStart, disabled, lessons = [] }) {
   const [seconds, setSeconds] = useState(savedSeconds)
   const [starting, setStarting] = useState(false)
   const gradedToday = lessons.some((l) => getDayKey(l.date) === getDayKey())
+
+  const openDialog = (next) => {
+    setOpen(next)
+    if (next) {
+      setDay(defaultDay(lessons))
+      setStep('day')
+      setTestIds([])
+      setSeconds(savedSeconds())
+    }
+  }
+
+  // Opened straight from the dashboard's "Boshlash" (`?boshlash=1`).
+  useEffect(() => {
+    if (autoOpen && !disabled) {
+      // URL → state, once per `?boshlash=1` link from the dashboard.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      openDialog(true)
+      onAutoOpened?.()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpen, disabled])
 
   const toggleTest = (id) => setTestIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 
@@ -174,15 +195,7 @@ export function StartLessonDialog({ group, onStart, disabled, lessons = [] }) {
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        setOpen(next)
-        if (next) {
-          setDay(defaultDay(lessons))
-          setStep('day')
-          setTestIds([])
-          setSeconds(savedSeconds())
-        }
-      }}
+      onOpenChange={openDialog}
     >
       <DialogTrigger asChild>
         <Button disabled={disabled} className="gap-1.5">

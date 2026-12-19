@@ -67,7 +67,7 @@ function token() {
 async function groups(t) {
   const list = await pdp(t, 'POST', 'education/v1/group/mentor', {})
   return (list ?? [])
-    .filter((g) => g.status === 'STARTED' && isMine(t, g))
+    .filter((g) => ['STARTED', 'CREATED'].includes(g.status) && isMine(t, g))
     .sort((a, b) => minuteOfDay(a.lessonStartTime) - minuteOfDay(b.lessonStartTime) || a.name.localeCompare(b.name))
 }
 

@@ -6862,7 +6862,7 @@ async function telegram(html2, buttons) {
   });
 }
 var gid = (id) => id.slice(0, 8);
-var DEFAULT_AUTO_GROUPS = ["P-1", "F-6", "F-12", "F-15", "F-16"];
+var DEFAULT_AUTO_GROUPS = ["P-1", "P-3", "F-6", "F-12", "F-15", "F-16"];
 var baseName = (name) => name.replace(/\s*\(.*\)$/, "");
 function lessonLabel(lessons, lesson) {
   if (!lesson) return "\u2014";
@@ -7110,7 +7110,7 @@ PDP'ga qayta kiring (~/.pdp-sync) \u2014 aks holda darslar ochilmaydi.`
       return "no valid PDP_TOKEN";
     }
     const groups2 = (await pdp(token2, "POST", "education/v1/group/mentor", {})).filter(
-      (g) => g.status === "STARTED" && (settings.autoGroups.includes(baseName(g.name)) || DEFAULT_AUTO_GROUPS.includes(baseName(g.name))) && g.weekdays?.includes(weekday)
+      (g) => ["STARTED", "CREATED"].includes(g.status) && (settings.autoGroups.includes(baseName(g.name)) || DEFAULT_AUTO_GROUPS.includes(baseName(g.name))) && g.weekdays?.includes(weekday)
     );
     const out = [];
     for (const g of groups2) {
@@ -7656,7 +7656,7 @@ function token() {
 }
 async function groups(t) {
   const list13 = await pdp(t, "POST", "education/v1/group/mentor", {});
-  return (list13 ?? []).filter((g) => g.status === "STARTED" && isMine(t, g)).sort((a, b) => minuteOfDay(a.lessonStartTime) - minuteOfDay(b.lessonStartTime) || a.name.localeCompare(b.name));
+  return (list13 ?? []).filter((g) => ["STARTED", "CREATED"].includes(g.status) && isMine(t, g)).sort((a, b) => minuteOfDay(a.lessonStartTime) - minuteOfDay(b.lessonStartTime) || a.name.localeCompare(b.name));
 }
 async function findGroup(t, short) {
   const g = (await groups(t)).find((x) => gid(x.id) === short);

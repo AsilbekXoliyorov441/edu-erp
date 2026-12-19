@@ -331,7 +331,7 @@ export const autoStartLessons = internalAction({
 
     const groups = (await pdp(token, 'POST', 'education/v1/group/mentor', {})).filter(
       (g) =>
-        g.status === 'STARTED' &&
+        ['STARTED', 'CREATED'].includes(g.status) &&
         (settings.autoGroups.includes(baseName(g.name)) || DEFAULT_AUTO_GROUPS.includes(baseName(g.name))) &&
         g.weekdays?.includes(weekday),
     )

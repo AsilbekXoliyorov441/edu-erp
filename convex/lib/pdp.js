@@ -103,7 +103,7 @@ export async function telegram(html, buttons) {
 export const gid = (id) => id.slice(0, 8)
 
 /** Default PDP groups started automatically (names without the " (B)" branch suffix). */
-export const DEFAULT_AUTO_GROUPS = ['P-1', 'F-6', 'F-12', 'F-15', 'F-16']
+export const DEFAULT_AUTO_GROUPS = ['P-1', 'P-3', 'F-6', 'F-12', 'F-15', 'F-16']
 export const baseName = (name) => name.replace(/\s*\(.*\)$/, '')
 
 /** "12-dars · 12/48" style position of a lesson in its timetable. */

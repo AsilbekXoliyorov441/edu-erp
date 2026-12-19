@@ -42,6 +42,7 @@ create index if not exists ix_coinentries_by_given_at on public.documents ((doc-
 create index if not exists ix_attendance_by_lesson on public.documents ((doc->'lessonId'), _ct) where tbl = 'attendance';
 create index if not exists ix_attendance_by_student on public.documents ((doc->'studentId'), _ct) where tbl = 'attendance';
 create index if not exists ix_pdpsyncs_by_lesson on public.documents ((doc->'lessonId'), _ct) where tbl = 'pdpSyncs';
+create index if not exists ix_pdpautostarts_by_group_day on public.documents ((doc->'pdpGroupId'), (doc->'day'), _ct) where tbl = 'pdpAutoStarts';
 create index if not exists ix_transactions_by_student on public.documents ((doc->'studentId'), _ct) where tbl = 'transactions';
 create index if not exists ix_monthlygoalresults_by_student on public.documents ((doc->'studentId'), _ct) where tbl = 'monthlyGoalResults';
 create index if not exists ix_monthlygoalresults_by_month on public.documents ((doc->'month'), _ct) where tbl = 'monthlyGoalResults';
@@ -88,8 +89,17 @@ create index if not exists ix_testassignments_by_test on public.documents ((doc-
 create index if not exists ix_testassignments_by_group on public.documents ((doc->'groupId'), _ct) where tbl = 'testAssignments';
 create index if not exists ix_homeworks_by_group on public.documents ((doc->'groupId'), _ct) where tbl = 'homeworks';
 create index if not exists ix_homeworks_by_lesson on public.documents ((doc->'lessonId'), _ct) where tbl = 'homeworks';
+create index if not exists ix_homeworktemplates_by_teacher on public.documents ((doc->'teacherId'), _ct) where tbl = 'homeworkTemplates';
+create index if not exists ix_homeworkplans_by_group on public.documents ((doc->'groupId'), _ct) where tbl = 'homeworkPlans';
+create index if not exists ix_homeworkplans_by_teacher on public.documents ((doc->'teacherId'), _ct) where tbl = 'homeworkPlans';
 create index if not exists ix_homeworksubmissions_by_homework on public.documents ((doc->'homeworkId'), _ct) where tbl = 'homeworkSubmissions';
 create index if not exists ix_homeworksubmissions_by_student on public.documents ((doc->'studentId'), _ct) where tbl = 'homeworkSubmissions';
 create index if not exists ix_homeworksubmissions_by_homework_student on public.documents ((doc->'homeworkId'), (doc->'studentId'), _ct) where tbl = 'homeworkSubmissions';
 create index if not exists ix_testattempts_by_student on public.documents ((doc->'studentId'), _ct) where tbl = 'testAttempts';
 create index if not exists ix_testattempts_by_test on public.documents ((doc->'testId'), _ct) where tbl = 'testAttempts';
+create index if not exists ix_chessgames_by_center_status on public.documents ((doc->'centerId'), (doc->'status'), _ct) where tbl = 'chessGames';
+create index if not exists ix_chessgames_by_invited_status on public.documents ((doc->'invitedId'), (doc->'status'), _ct) where tbl = 'chessGames';
+create index if not exists ix_chessmessages_by_game on public.documents ((doc->'gameId'), _ct) where tbl = 'chessMessages';
+create index if not exists ix_chessprofiles_by_user on public.documents ((doc->'userId'), _ct) where tbl = 'chessProfiles';
+create index if not exists ix_chessprofiles_by_center on public.documents ((doc->'centerId'), _ct) where tbl = 'chessProfiles';
+create index if not exists ix_chessprofiles_by_code on public.documents ((doc->'code'), _ct) where tbl = 'chessProfiles';

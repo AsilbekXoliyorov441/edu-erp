@@ -26,6 +26,7 @@ import { TakeTestPage } from '@/pages/TakeTestPage/TakeTestPage'
 import { LessonQuizPage } from '@/pages/LessonQuizPage/LessonQuizPage'
 import { HomeworkRoute } from './HomeworkRoute'
 import { GamesPage } from '@/pages/GamesPage/GamesPage'
+import { ChessPage } from '@/pages/ChessPage/ChessPage'
 import { GamePage } from '@/pages/GamePage/GamePage'
 import { NotFoundPage } from '@/pages/NotFoundPage/NotFoundPage'
 
@@ -122,6 +123,7 @@ export function AppRouter() {
             }
           />
           <Route path="oyinlar" element={<GamesPage />} />
+          <Route path="shaxmat" element={<ChessPage />} />
           {/* Shaharcha is switched off for now (TOWN_ENABLED): the old link lands on games. */}
           <Route path="oyinlar/shaharcha" element={<Navigate to={ROUTES.GAMES} replace />} />
           <Route path="oyinlar/:gameId" element={<GamePage />} />

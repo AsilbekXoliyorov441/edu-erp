@@ -84,6 +84,7 @@ export const ROUTES = {
   TEACHERS_DASHBOARD: '/teachers-dashboard',
   TEACHERS_MANAGEMENT: '/ustozlar',
   GAMES: '/oyinlar',
+  CHESS: '/shaxmat',
   TOWN: '/oyinlar/shaharcha',
   GAME: '/oyinlar/:gameId',
   game: (id) => `/oyinlar/${id}`,

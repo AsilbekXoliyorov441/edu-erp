@@ -1,0 +1,10 @@
+create index if not exists ix_pdpautostarts_by_group_day on public.documents ((doc->'pdpGroupId'), (doc->'day'), _ct) where tbl = 'pdpAutoStarts';
+create index if not exists ix_homeworktemplates_by_teacher on public.documents ((doc->'teacherId'), _ct) where tbl = 'homeworkTemplates';
+create index if not exists ix_homeworkplans_by_group on public.documents ((doc->'groupId'), _ct) where tbl = 'homeworkPlans';
+create index if not exists ix_homeworkplans_by_teacher on public.documents ((doc->'teacherId'), _ct) where tbl = 'homeworkPlans';
+create index if not exists ix_chessgames_by_center_status on public.documents ((doc->'centerId'), (doc->'status'), _ct) where tbl = 'chessGames';
+create index if not exists ix_chessgames_by_invited_status on public.documents ((doc->'invitedId'), (doc->'status'), _ct) where tbl = 'chessGames';
+create index if not exists ix_chessprofiles_by_user on public.documents ((doc->'userId'), _ct) where tbl = 'chessProfiles';
+create index if not exists ix_chessprofiles_by_code on public.documents ((doc->'code'), _ct) where tbl = 'chessProfiles';
+create index if not exists ix_chessmessages_by_game on public.documents ((doc->'gameId'), _ct) where tbl = 'chessMessages';
+create index if not exists ix_chessprofiles_by_center on public.documents ((doc->'centerId'), _ct) where tbl = 'chessProfiles';

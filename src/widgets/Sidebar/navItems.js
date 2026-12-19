@@ -1,4 +1,4 @@
-import { BookOpenCheck, LayoutDashboard, Users, Store, ShoppingBag, Trophy, Settings2, Wallet, ShieldCheck, ListChecks, Building2, Gamepad2, ShieldPlus } from 'lucide-react'
+import { BookOpenCheck, LayoutDashboard, Users, Store, ShoppingBag, Trophy, Settings2, Wallet, ShieldCheck, ListChecks, Building2, Gamepad2, ShieldPlus, Crown } from 'lucide-react'
 import { ROLES, ROUTES } from '@/shared/config/constants'
 
 /** Sidebar sections, in order. An entry names its section by `group`. */
@@ -17,6 +17,7 @@ export const NAV_ITEMS = [
   { to: ROUTES.HOMEWORK, label: 'Uy vazifalari', icon: BookOpenCheck, roles: [ROLES.STUDENT, ROLES.TEACHER], keywords: ['vazifa banki', 'homework'], group: 'work', badge: 'homework' },
   { to: ROUTES.TESTS, label: 'Testlar', icon: ListChecks, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'work' },
   { to: ROUTES.GAMES, label: "O'yinlar", icon: Gamepad2, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'work', keywords: ['jonli', 'reyting'] },
+  { to: ROUTES.CHESS, label: 'Shaxmat', icon: Crown, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'work', keywords: ['chess', 'shahmat'] },
   { to: ROUTES.COIN_MARKET, label: 'Coin Market', icon: Store, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'rewards', keywords: ['sovg‘a', 'do‘kon'] },
   { to: ROUTES.ORDERS, label: 'Buyurtmalar', icon: ShoppingBag, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'rewards', badge: 'orders' },
   { to: ROUTES.LEADERBOARD, label: 'Reyting', icon: Trophy, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'rewards' },

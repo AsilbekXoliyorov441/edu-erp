@@ -47,7 +47,9 @@ export function LoginForm() {
     }
 
     const fallback = role === ROLES.TEACHER ? ROUTES.DASHBOARD : ROUTES.LEADERBOARD
-    navigate(location.state?.from?.pathname ?? fallback, { replace: true })
+    const from = location.state?.from
+    // Keep the query too: a shared chess invite link carries the game in ?game=….
+    navigate(from ? `${from.pathname}${from.search ?? ''}` : fallback, { replace: true })
   }
 
   return (

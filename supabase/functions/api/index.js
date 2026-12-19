@@ -1977,7 +1977,69 @@ var schema_default = defineSchema({
     score: v.number(),
     totalQuestions: v.number(),
     answeredAt: v.string()
-  }).index("by_student", ["studentId"]).index("by_test", ["testId"])
+  }).index("by_student", ["studentId"]).index("by_test", ["testId"]),
+  /** Online chess between two people of the same center. The server holds the position and
+   * checks every move, so neither side can cheat by editing the client. */
+  chessGames: defineTable({
+    centerId: v.string(),
+    status: v.union(v.literal("waiting"), v.literal("active"), v.literal("finished")),
+    whiteId: v.optional(v.string()),
+    whiteName: v.optional(v.string()),
+    blackId: v.optional(v.string()),
+    blackName: v.optional(v.string()),
+    fen: v.string(),
+    moves: v.array(v.string()),
+    lastFrom: v.optional(v.string()),
+    lastTo: v.optional(v.string()),
+    /** 'w' | 'b' | 'draw' once finished. */
+    result: v.optional(v.string()),
+    reason: v.optional(v.string()),
+    /** Clock: minutes each and seconds added per move. Remaining time is stored as of
+     * `turnStartedAt`; the side to move is losing time since then. */
+    baseMin: v.optional(v.number()),
+    incSec: v.optional(v.number()),
+    whiteMs: v.optional(v.number()),
+    blackMs: v.optional(v.number()),
+    turnStartedAt: v.optional(v.number()),
+    /** Private games stay out of the lobby: a direct invite (invitedId) or a shared link. */
+    private: v.optional(v.boolean()),
+    invitedId: v.optional(v.string()),
+    invitedName: v.optional(v.string()),
+    /** Rating change each player got from this game, once it ended. */
+    whiteDelta: v.optional(v.number()),
+    blackDelta: v.optional(v.number()),
+    whiteXp: v.optional(v.number()),
+    blackXp: v.optional(v.number()),
+    whiteAvatar: v.optional(v.union(v.string(), v.null())),
+    blackAvatar: v.optional(v.union(v.string(), v.null())),
+    createdAt: v.number(),
+    updatedAt: v.number()
+  }).index("by_center_status", ["centerId", "status"]).index("by_invited_status", ["invitedId", "status"]),
+  /** Chat between the two players of an online chess game. */
+  chessMessages: defineTable({
+    gameId: v.id("chessGames"),
+    userId: v.string(),
+    name: v.string(),
+    text: v.string(),
+    createdAt: v.number()
+  }).index("by_game", ["gameId"]),
+  /** A student's chess identity: the friend code others type to challenge them. */
+  chessProfiles: defineTable({
+    userId: v.string(),
+    centerId: v.string(),
+    username: v.string(),
+    code: v.string(),
+    /** Online rating (Elo, starts at 1200) and record, updated when a game ends. */
+    rating: v.optional(v.number()),
+    wins: v.optional(v.number()),
+    losses: v.optional(v.number()),
+    draws: v.optional(v.number()),
+    /** Experience points: everyone starts at 0; earned by finishing games. */
+    xp: v.optional(v.number()),
+    /** When XP was last given for a game against the computer (simple anti-farming gap). */
+    aiXpAt: v.optional(v.number()),
+    createdAt: v.number()
+  }).index("by_user", ["userId"]).index("by_center", ["centerId"]).index("by_code", ["code"])
 });
 
 // backend/db.js
@@ -3059,6 +3121,3829 @@ var updateCoinPrice = mutation({
   }
 });
 
+// convex/chess.js
+var chess_exports = {};
+__export(chess_exports, {
+  awardAiXp: () => awardAiXp,
+  checkFlag: () => checkFlag,
+  claimTime: () => claimTime,
+  create: () => create2,
+  decline: () => decline,
+  ensureProfile: () => ensureProfile,
+  get: () => get,
+  join: () => join,
+  leaderboard: () => leaderboard,
+  leave: () => leave,
+  lobby: () => lobby,
+  messages: () => messages,
+  move: () => move,
+  myGames: () => myGames,
+  myInvites: () => myInvites,
+  myProfile: () => myProfile,
+  results: () => results,
+  send: () => send
+});
+
+// node_modules/chess.js/dist/esm/chess.js
+function rootNode(comment) {
+  return comment !== null ? { comment, variations: [] } : { variations: [] };
+}
+function node(move2, suffix, nag, comment, variations) {
+  const node2 = { move: move2, variations };
+  if (suffix) {
+    node2.suffix = suffix;
+  }
+  if (nag) {
+    node2.nag = nag;
+  }
+  if (comment !== null) {
+    node2.comment = comment;
+  }
+  return node2;
+}
+function lineToTree(...nodes) {
+  const [root, ...rest] = nodes;
+  let parent = root;
+  for (const child of rest) {
+    if (child !== null) {
+      parent.variations = [child, ...child.variations];
+      child.variations = [];
+      parent = child;
+    }
+  }
+  return root;
+}
+function pgn(headers, game) {
+  if (game.marker && game.marker.comment) {
+    let node2 = game.root;
+    while (true) {
+      const next2 = node2.variations[0];
+      if (!next2) {
+        node2.comment = game.marker.comment;
+        break;
+      }
+      node2 = next2;
+    }
+  }
+  return {
+    headers,
+    root: game.root,
+    result: (game.marker && game.marker.result) ?? void 0
+  };
+}
+function peg$subclass(child, parent) {
+  function C() {
+    this.constructor = child;
+  }
+  C.prototype = parent.prototype;
+  child.prototype = new C();
+}
+function peg$SyntaxError(message2, expected, found, location) {
+  var self = Error.call(this, message2);
+  if (Object.setPrototypeOf) {
+    Object.setPrototypeOf(self, peg$SyntaxError.prototype);
+  }
+  self.expected = expected;
+  self.found = found;
+  self.location = location;
+  self.name = "SyntaxError";
+  return self;
+}
+peg$subclass(peg$SyntaxError, Error);
+function peg$padEnd(str, targetLength, padString) {
+  padString = padString || " ";
+  if (str.length > targetLength) {
+    return str;
+  }
+  targetLength -= str.length;
+  padString += padString.repeat(targetLength);
+  return str + padString.slice(0, targetLength);
+}
+peg$SyntaxError.prototype.format = function(sources) {
+  var str = "Error: " + this.message;
+  if (this.location) {
+    var src = null;
+    var k;
+    for (k = 0; k < sources.length; k++) {
+      if (sources[k].source === this.location.source) {
+        src = sources[k].text.split(/\r\n|\n|\r/g);
+        break;
+      }
+    }
+    var s = this.location.start;
+    var offset_s = this.location.source && typeof this.location.source.offset === "function" ? this.location.source.offset(s) : s;
+    var loc = this.location.source + ":" + offset_s.line + ":" + offset_s.column;
+    if (src) {
+      var e = this.location.end;
+      var filler = peg$padEnd("", offset_s.line.toString().length, " ");
+      var line = src[s.line - 1];
+      var last = s.line === e.line ? e.column : line.length + 1;
+      var hatLen = last - s.column || 1;
+      str += "\n --> " + loc + "\n" + filler + " |\n" + offset_s.line + " | " + line + "\n" + filler + " | " + peg$padEnd("", s.column - 1, " ") + peg$padEnd("", hatLen, "^");
+    } else {
+      str += "\n at " + loc;
+    }
+  }
+  return str;
+};
+peg$SyntaxError.buildMessage = function(expected, found) {
+  var DESCRIBE_EXPECTATION_FNS = {
+    literal: function(expectation) {
+      return '"' + literalEscape(expectation.text) + '"';
+    },
+    class: function(expectation) {
+      var escapedParts = expectation.parts.map(function(part) {
+        return Array.isArray(part) ? classEscape(part[0]) + "-" + classEscape(part[1]) : classEscape(part);
+      });
+      return "[" + (expectation.inverted ? "^" : "") + escapedParts.join("") + "]";
+    },
+    any: function() {
+      return "any character";
+    },
+    end: function() {
+      return "end of input";
+    },
+    other: function(expectation) {
+      return expectation.description;
+    }
+  };
+  function hex(ch) {
+    return ch.charCodeAt(0).toString(16).toUpperCase();
+  }
+  function literalEscape(s) {
+    return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
+      return "\\x0" + hex(ch);
+    }).replace(/[\x10-\x1F\x7F-\x9F]/g, function(ch) {
+      return "\\x" + hex(ch);
+    });
+  }
+  function classEscape(s) {
+    return s.replace(/\\/g, "\\\\").replace(/\]/g, "\\]").replace(/\^/g, "\\^").replace(/-/g, "\\-").replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
+      return "\\x0" + hex(ch);
+    }).replace(/[\x10-\x1F\x7F-\x9F]/g, function(ch) {
+      return "\\x" + hex(ch);
+    });
+  }
+  function describeExpectation(expectation) {
+    return DESCRIBE_EXPECTATION_FNS[expectation.type](expectation);
+  }
+  function describeExpected(expected2) {
+    var descriptions = expected2.map(describeExpectation);
+    var i, j;
+    descriptions.sort();
+    if (descriptions.length > 0) {
+      for (i = 1, j = 1; i < descriptions.length; i++) {
+        if (descriptions[i - 1] !== descriptions[i]) {
+          descriptions[j] = descriptions[i];
+          j++;
+        }
+      }
+      descriptions.length = j;
+    }
+    switch (descriptions.length) {
+      case 1:
+        return descriptions[0];
+      case 2:
+        return descriptions[0] + " or " + descriptions[1];
+      default:
+        return descriptions.slice(0, -1).join(", ") + ", or " + descriptions[descriptions.length - 1];
+    }
+  }
+  function describeFound(found2) {
+    return found2 ? '"' + literalEscape(found2) + '"' : "end of input";
+  }
+  return "Expected " + describeExpected(expected) + " but " + describeFound(found) + " found.";
+};
+function peg$parse(input, options) {
+  options = options !== void 0 ? options : {};
+  var peg$FAILED = {};
+  var peg$source = options.grammarSource;
+  var peg$startRuleFunctions = { pgn: peg$parsepgn };
+  var peg$startRuleFunction = peg$parsepgn;
+  var peg$c0 = "[";
+  var peg$c1 = '"';
+  var peg$c2 = "]";
+  var peg$c3 = ".";
+  var peg$c4 = "O-O-O";
+  var peg$c5 = "O-O";
+  var peg$c6 = "0-0-0";
+  var peg$c7 = "0-0";
+  var peg$c8 = "$";
+  var peg$c9 = "{";
+  var peg$c10 = "}";
+  var peg$c11 = ";";
+  var peg$c12 = "(";
+  var peg$c13 = ")";
+  var peg$c14 = "1-0";
+  var peg$c15 = "0-1";
+  var peg$c16 = "1/2-1/2";
+  var peg$c17 = "*";
+  var peg$r0 = /^[a-zA-Z]/;
+  var peg$r1 = /^[^"]/;
+  var peg$r2 = /^[0-9]/;
+  var peg$r3 = /^[.]/;
+  var peg$r4 = /^[a-zA-Z1-8\-=]/;
+  var peg$r5 = /^[+#]/;
+  var peg$r6 = /^[!?]/;
+  var peg$r7 = /^[^}]/;
+  var peg$r8 = /^[^\r\n]/;
+  var peg$r9 = /^[ \t\r\n]/;
+  var peg$e0 = peg$otherExpectation("tag pair");
+  var peg$e1 = peg$literalExpectation("[", false);
+  var peg$e2 = peg$literalExpectation('"', false);
+  var peg$e3 = peg$literalExpectation("]", false);
+  var peg$e4 = peg$otherExpectation("tag name");
+  var peg$e5 = peg$classExpectation([["a", "z"], ["A", "Z"]], false, false);
+  var peg$e6 = peg$otherExpectation("tag value");
+  var peg$e7 = peg$classExpectation(['"'], true, false);
+  var peg$e8 = peg$otherExpectation("move number");
+  var peg$e9 = peg$classExpectation([["0", "9"]], false, false);
+  var peg$e10 = peg$literalExpectation(".", false);
+  var peg$e11 = peg$classExpectation(["."], false, false);
+  var peg$e12 = peg$otherExpectation("standard algebraic notation");
+  var peg$e13 = peg$literalExpectation("O-O-O", false);
+  var peg$e14 = peg$literalExpectation("O-O", false);
+  var peg$e15 = peg$literalExpectation("0-0-0", false);
+  var peg$e16 = peg$literalExpectation("0-0", false);
+  var peg$e17 = peg$classExpectation([["a", "z"], ["A", "Z"], ["1", "8"], "-", "="], false, false);
+  var peg$e18 = peg$classExpectation(["+", "#"], false, false);
+  var peg$e19 = peg$otherExpectation("suffix annotation");
+  var peg$e20 = peg$classExpectation(["!", "?"], false, false);
+  var peg$e21 = peg$otherExpectation("NAG");
+  var peg$e22 = peg$literalExpectation("$", false);
+  var peg$e23 = peg$otherExpectation("brace comment");
+  var peg$e24 = peg$literalExpectation("{", false);
+  var peg$e25 = peg$classExpectation(["}"], true, false);
+  var peg$e26 = peg$literalExpectation("}", false);
+  var peg$e27 = peg$otherExpectation("rest of line comment");
+  var peg$e28 = peg$literalExpectation(";", false);
+  var peg$e29 = peg$classExpectation(["\r", "\n"], true, false);
+  var peg$e30 = peg$otherExpectation("variation");
+  var peg$e31 = peg$literalExpectation("(", false);
+  var peg$e32 = peg$literalExpectation(")", false);
+  var peg$e33 = peg$otherExpectation("game termination marker");
+  var peg$e34 = peg$literalExpectation("1-0", false);
+  var peg$e35 = peg$literalExpectation("0-1", false);
+  var peg$e36 = peg$literalExpectation("1/2-1/2", false);
+  var peg$e37 = peg$literalExpectation("*", false);
+  var peg$e38 = peg$otherExpectation("whitespace");
+  var peg$e39 = peg$classExpectation([" ", "	", "\r", "\n"], false, false);
+  var peg$f0 = function(headers, game) {
+    return pgn(headers, game);
+  };
+  var peg$f1 = function(tagPairs) {
+    return Object.fromEntries(tagPairs);
+  };
+  var peg$f2 = function(tagName, tagValue) {
+    return [tagName, tagValue];
+  };
+  var peg$f3 = function(root, marker) {
+    return { root, marker };
+  };
+  var peg$f4 = function(comment, moves) {
+    return lineToTree(rootNode(comment), ...moves.flat());
+  };
+  var peg$f5 = function(san, suffix, nag, comment, variations) {
+    return node(san, suffix, nag, comment, variations);
+  };
+  var peg$f6 = function(nag) {
+    return nag;
+  };
+  var peg$f7 = function(comment) {
+    return comment.replace(/[\r\n]+/g, " ");
+  };
+  var peg$f8 = function(comment) {
+    return comment.trim();
+  };
+  var peg$f9 = function(line) {
+    return line;
+  };
+  var peg$f10 = function(result, comment) {
+    return { result, comment };
+  };
+  var peg$currPos = options.peg$currPos | 0;
+  var peg$posDetailsCache = [{ line: 1, column: 1 }];
+  var peg$maxFailPos = peg$currPos;
+  var peg$maxFailExpected = options.peg$maxFailExpected || [];
+  var peg$silentFails = options.peg$silentFails | 0;
+  var peg$result;
+  if (options.startRule) {
+    if (!(options.startRule in peg$startRuleFunctions)) {
+      throw new Error(`Can't start parsing from rule "` + options.startRule + '".');
+    }
+    peg$startRuleFunction = peg$startRuleFunctions[options.startRule];
+  }
+  function peg$literalExpectation(text, ignoreCase) {
+    return { type: "literal", text, ignoreCase };
+  }
+  function peg$classExpectation(parts2, inverted, ignoreCase) {
+    return { type: "class", parts: parts2, inverted, ignoreCase };
+  }
+  function peg$endExpectation() {
+    return { type: "end" };
+  }
+  function peg$otherExpectation(description) {
+    return { type: "other", description };
+  }
+  function peg$computePosDetails(pos) {
+    var details = peg$posDetailsCache[pos];
+    var p;
+    if (details) {
+      return details;
+    } else {
+      if (pos >= peg$posDetailsCache.length) {
+        p = peg$posDetailsCache.length - 1;
+      } else {
+        p = pos;
+        while (!peg$posDetailsCache[--p]) {
+        }
+      }
+      details = peg$posDetailsCache[p];
+      details = {
+        line: details.line,
+        column: details.column
+      };
+      while (p < pos) {
+        if (input.charCodeAt(p) === 10) {
+          details.line++;
+          details.column = 1;
+        } else {
+          details.column++;
+        }
+        p++;
+      }
+      peg$posDetailsCache[pos] = details;
+      return details;
+    }
+  }
+  function peg$computeLocation(startPos, endPos, offset) {
+    var startPosDetails = peg$computePosDetails(startPos);
+    var endPosDetails = peg$computePosDetails(endPos);
+    var res = {
+      source: peg$source,
+      start: {
+        offset: startPos,
+        line: startPosDetails.line,
+        column: startPosDetails.column
+      },
+      end: {
+        offset: endPos,
+        line: endPosDetails.line,
+        column: endPosDetails.column
+      }
+    };
+    return res;
+  }
+  function peg$fail(expected) {
+    if (peg$currPos < peg$maxFailPos) {
+      return;
+    }
+    if (peg$currPos > peg$maxFailPos) {
+      peg$maxFailPos = peg$currPos;
+      peg$maxFailExpected = [];
+    }
+    peg$maxFailExpected.push(expected);
+  }
+  function peg$buildStructuredError(expected, found, location) {
+    return new peg$SyntaxError(
+      peg$SyntaxError.buildMessage(expected, found),
+      expected,
+      found,
+      location
+    );
+  }
+  function peg$parsepgn() {
+    var s0, s1, s2;
+    s0 = peg$currPos;
+    s1 = peg$parsetagPairSection();
+    s2 = peg$parsemoveTextSection();
+    s0 = peg$f0(s1, s2);
+    return s0;
+  }
+  function peg$parsetagPairSection() {
+    var s0, s1, s2;
+    s0 = peg$currPos;
+    s1 = [];
+    s2 = peg$parsetagPair();
+    while (s2 !== peg$FAILED) {
+      s1.push(s2);
+      s2 = peg$parsetagPair();
+    }
+    s2 = peg$parse_();
+    s0 = peg$f1(s1);
+    return s0;
+  }
+  function peg$parsetagPair() {
+    var s0, s2, s4, s6, s7, s8, s10;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    peg$parse_();
+    if (input.charCodeAt(peg$currPos) === 91) {
+      s2 = peg$c0;
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e1);
+      }
+    }
+    if (s2 !== peg$FAILED) {
+      peg$parse_();
+      s4 = peg$parsetagName();
+      if (s4 !== peg$FAILED) {
+        peg$parse_();
+        if (input.charCodeAt(peg$currPos) === 34) {
+          s6 = peg$c1;
+          peg$currPos++;
+        } else {
+          s6 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e2);
+          }
+        }
+        if (s6 !== peg$FAILED) {
+          s7 = peg$parsetagValue();
+          if (input.charCodeAt(peg$currPos) === 34) {
+            s8 = peg$c1;
+            peg$currPos++;
+          } else {
+            s8 = peg$FAILED;
+            if (peg$silentFails === 0) {
+              peg$fail(peg$e2);
+            }
+          }
+          if (s8 !== peg$FAILED) {
+            peg$parse_();
+            if (input.charCodeAt(peg$currPos) === 93) {
+              s10 = peg$c2;
+              peg$currPos++;
+            } else {
+              s10 = peg$FAILED;
+              if (peg$silentFails === 0) {
+                peg$fail(peg$e3);
+              }
+            }
+            if (s10 !== peg$FAILED) {
+              s0 = peg$f2(s4, s7);
+            } else {
+              peg$currPos = s0;
+              s0 = peg$FAILED;
+            }
+          } else {
+            peg$currPos = s0;
+            s0 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e0);
+      }
+    }
+    return s0;
+  }
+  function peg$parsetagName() {
+    var s0, s1, s2;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    s1 = [];
+    s2 = input.charAt(peg$currPos);
+    if (peg$r0.test(s2)) {
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e5);
+      }
+    }
+    if (s2 !== peg$FAILED) {
+      while (s2 !== peg$FAILED) {
+        s1.push(s2);
+        s2 = input.charAt(peg$currPos);
+        if (peg$r0.test(s2)) {
+          peg$currPos++;
+        } else {
+          s2 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e5);
+          }
+        }
+      }
+    } else {
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      s0 = input.substring(s0, peg$currPos);
+    } else {
+      s0 = s1;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e4);
+      }
+    }
+    return s0;
+  }
+  function peg$parsetagValue() {
+    var s0, s1, s2;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    s1 = [];
+    s2 = input.charAt(peg$currPos);
+    if (peg$r1.test(s2)) {
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e7);
+      }
+    }
+    while (s2 !== peg$FAILED) {
+      s1.push(s2);
+      s2 = input.charAt(peg$currPos);
+      if (peg$r1.test(s2)) {
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e7);
+        }
+      }
+    }
+    s0 = input.substring(s0, peg$currPos);
+    peg$silentFails--;
+    s1 = peg$FAILED;
+    if (peg$silentFails === 0) {
+      peg$fail(peg$e6);
+    }
+    return s0;
+  }
+  function peg$parsemoveTextSection() {
+    var s0, s1, s3;
+    s0 = peg$currPos;
+    s1 = peg$parseline();
+    peg$parse_();
+    s3 = peg$parsegameTerminationMarker();
+    if (s3 === peg$FAILED) {
+      s3 = null;
+    }
+    peg$parse_();
+    s0 = peg$f3(s1, s3);
+    return s0;
+  }
+  function peg$parseline() {
+    var s0, s1, s2, s3;
+    s0 = peg$currPos;
+    s1 = peg$parsecomment();
+    if (s1 === peg$FAILED) {
+      s1 = null;
+    }
+    s2 = [];
+    s3 = peg$parsemove();
+    while (s3 !== peg$FAILED) {
+      s2.push(s3);
+      s3 = peg$parsemove();
+    }
+    s0 = peg$f4(s1, s2);
+    return s0;
+  }
+  function peg$parsemove() {
+    var s0, s4, s5, s6, s7, s8, s9, s10;
+    s0 = peg$currPos;
+    peg$parse_();
+    peg$parsemoveNumber();
+    peg$parse_();
+    s4 = peg$parsesan();
+    if (s4 !== peg$FAILED) {
+      s5 = peg$parsesuffixAnnotation();
+      if (s5 === peg$FAILED) {
+        s5 = null;
+      }
+      s6 = [];
+      s7 = peg$parsenag();
+      while (s7 !== peg$FAILED) {
+        s6.push(s7);
+        s7 = peg$parsenag();
+      }
+      s7 = peg$parse_();
+      s8 = peg$parsecomment();
+      if (s8 === peg$FAILED) {
+        s8 = null;
+      }
+      s9 = [];
+      s10 = peg$parsevariation();
+      while (s10 !== peg$FAILED) {
+        s9.push(s10);
+        s10 = peg$parsevariation();
+      }
+      s0 = peg$f5(s4, s5, s6, s8, s9);
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    return s0;
+  }
+  function peg$parsemoveNumber() {
+    var s0, s1, s2, s3, s4, s5;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    s1 = [];
+    s2 = input.charAt(peg$currPos);
+    if (peg$r2.test(s2)) {
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e9);
+      }
+    }
+    while (s2 !== peg$FAILED) {
+      s1.push(s2);
+      s2 = input.charAt(peg$currPos);
+      if (peg$r2.test(s2)) {
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e9);
+        }
+      }
+    }
+    if (input.charCodeAt(peg$currPos) === 46) {
+      s2 = peg$c3;
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e10);
+      }
+    }
+    if (s2 !== peg$FAILED) {
+      s3 = peg$parse_();
+      s4 = [];
+      s5 = input.charAt(peg$currPos);
+      if (peg$r3.test(s5)) {
+        peg$currPos++;
+      } else {
+        s5 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e11);
+        }
+      }
+      while (s5 !== peg$FAILED) {
+        s4.push(s5);
+        s5 = input.charAt(peg$currPos);
+        if (peg$r3.test(s5)) {
+          peg$currPos++;
+        } else {
+          s5 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e11);
+          }
+        }
+      }
+      s1 = [s1, s2, s3, s4];
+      s0 = s1;
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e8);
+      }
+    }
+    return s0;
+  }
+  function peg$parsesan() {
+    var s0, s1, s2, s3, s4, s5;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    s1 = peg$currPos;
+    if (input.substr(peg$currPos, 5) === peg$c4) {
+      s2 = peg$c4;
+      peg$currPos += 5;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e13);
+      }
+    }
+    if (s2 === peg$FAILED) {
+      if (input.substr(peg$currPos, 3) === peg$c5) {
+        s2 = peg$c5;
+        peg$currPos += 3;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e14);
+        }
+      }
+      if (s2 === peg$FAILED) {
+        if (input.substr(peg$currPos, 5) === peg$c6) {
+          s2 = peg$c6;
+          peg$currPos += 5;
+        } else {
+          s2 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e15);
+          }
+        }
+        if (s2 === peg$FAILED) {
+          if (input.substr(peg$currPos, 3) === peg$c7) {
+            s2 = peg$c7;
+            peg$currPos += 3;
+          } else {
+            s2 = peg$FAILED;
+            if (peg$silentFails === 0) {
+              peg$fail(peg$e16);
+            }
+          }
+          if (s2 === peg$FAILED) {
+            s2 = peg$currPos;
+            s3 = input.charAt(peg$currPos);
+            if (peg$r0.test(s3)) {
+              peg$currPos++;
+            } else {
+              s3 = peg$FAILED;
+              if (peg$silentFails === 0) {
+                peg$fail(peg$e5);
+              }
+            }
+            if (s3 !== peg$FAILED) {
+              s4 = [];
+              s5 = input.charAt(peg$currPos);
+              if (peg$r4.test(s5)) {
+                peg$currPos++;
+              } else {
+                s5 = peg$FAILED;
+                if (peg$silentFails === 0) {
+                  peg$fail(peg$e17);
+                }
+              }
+              if (s5 !== peg$FAILED) {
+                while (s5 !== peg$FAILED) {
+                  s4.push(s5);
+                  s5 = input.charAt(peg$currPos);
+                  if (peg$r4.test(s5)) {
+                    peg$currPos++;
+                  } else {
+                    s5 = peg$FAILED;
+                    if (peg$silentFails === 0) {
+                      peg$fail(peg$e17);
+                    }
+                  }
+                }
+              } else {
+                s4 = peg$FAILED;
+              }
+              if (s4 !== peg$FAILED) {
+                s3 = [s3, s4];
+                s2 = s3;
+              } else {
+                peg$currPos = s2;
+                s2 = peg$FAILED;
+              }
+            } else {
+              peg$currPos = s2;
+              s2 = peg$FAILED;
+            }
+          }
+        }
+      }
+    }
+    if (s2 !== peg$FAILED) {
+      s3 = input.charAt(peg$currPos);
+      if (peg$r5.test(s3)) {
+        peg$currPos++;
+      } else {
+        s3 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e18);
+        }
+      }
+      if (s3 === peg$FAILED) {
+        s3 = null;
+      }
+      s2 = [s2, s3];
+      s1 = s2;
+    } else {
+      peg$currPos = s1;
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      s0 = input.substring(s0, peg$currPos);
+    } else {
+      s0 = s1;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e12);
+      }
+    }
+    return s0;
+  }
+  function peg$parsesuffixAnnotation() {
+    var s0, s1, s2;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    s1 = [];
+    s2 = input.charAt(peg$currPos);
+    if (peg$r6.test(s2)) {
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e20);
+      }
+    }
+    while (s2 !== peg$FAILED) {
+      s1.push(s2);
+      if (s1.length >= 2) {
+        s2 = peg$FAILED;
+      } else {
+        s2 = input.charAt(peg$currPos);
+        if (peg$r6.test(s2)) {
+          peg$currPos++;
+        } else {
+          s2 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e20);
+          }
+        }
+      }
+    }
+    if (s1.length < 1) {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    } else {
+      s0 = s1;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e19);
+      }
+    }
+    return s0;
+  }
+  function peg$parsenag() {
+    var s0, s2, s3, s4, s5;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    peg$parse_();
+    if (input.charCodeAt(peg$currPos) === 36) {
+      s2 = peg$c8;
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e22);
+      }
+    }
+    if (s2 !== peg$FAILED) {
+      s3 = peg$currPos;
+      s4 = [];
+      s5 = input.charAt(peg$currPos);
+      if (peg$r2.test(s5)) {
+        peg$currPos++;
+      } else {
+        s5 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e9);
+        }
+      }
+      if (s5 !== peg$FAILED) {
+        while (s5 !== peg$FAILED) {
+          s4.push(s5);
+          s5 = input.charAt(peg$currPos);
+          if (peg$r2.test(s5)) {
+            peg$currPos++;
+          } else {
+            s5 = peg$FAILED;
+            if (peg$silentFails === 0) {
+              peg$fail(peg$e9);
+            }
+          }
+        }
+      } else {
+        s4 = peg$FAILED;
+      }
+      if (s4 !== peg$FAILED) {
+        s3 = input.substring(s3, peg$currPos);
+      } else {
+        s3 = s4;
+      }
+      if (s3 !== peg$FAILED) {
+        s0 = peg$f6(s3);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e21);
+      }
+    }
+    return s0;
+  }
+  function peg$parsecomment() {
+    var s0;
+    s0 = peg$parsebraceComment();
+    if (s0 === peg$FAILED) {
+      s0 = peg$parserestOfLineComment();
+    }
+    return s0;
+  }
+  function peg$parsebraceComment() {
+    var s0, s1, s2, s3, s4;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    if (input.charCodeAt(peg$currPos) === 123) {
+      s1 = peg$c9;
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e24);
+      }
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = peg$currPos;
+      s3 = [];
+      s4 = input.charAt(peg$currPos);
+      if (peg$r7.test(s4)) {
+        peg$currPos++;
+      } else {
+        s4 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e25);
+        }
+      }
+      while (s4 !== peg$FAILED) {
+        s3.push(s4);
+        s4 = input.charAt(peg$currPos);
+        if (peg$r7.test(s4)) {
+          peg$currPos++;
+        } else {
+          s4 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e25);
+          }
+        }
+      }
+      s2 = input.substring(s2, peg$currPos);
+      if (input.charCodeAt(peg$currPos) === 125) {
+        s3 = peg$c10;
+        peg$currPos++;
+      } else {
+        s3 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e26);
+        }
+      }
+      if (s3 !== peg$FAILED) {
+        s0 = peg$f7(s2);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e23);
+      }
+    }
+    return s0;
+  }
+  function peg$parserestOfLineComment() {
+    var s0, s1, s2, s3, s4;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    if (input.charCodeAt(peg$currPos) === 59) {
+      s1 = peg$c11;
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e28);
+      }
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = peg$currPos;
+      s3 = [];
+      s4 = input.charAt(peg$currPos);
+      if (peg$r8.test(s4)) {
+        peg$currPos++;
+      } else {
+        s4 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e29);
+        }
+      }
+      while (s4 !== peg$FAILED) {
+        s3.push(s4);
+        s4 = input.charAt(peg$currPos);
+        if (peg$r8.test(s4)) {
+          peg$currPos++;
+        } else {
+          s4 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e29);
+          }
+        }
+      }
+      s2 = input.substring(s2, peg$currPos);
+      s0 = peg$f8(s2);
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e27);
+      }
+    }
+    return s0;
+  }
+  function peg$parsevariation() {
+    var s0, s2, s3, s5;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    peg$parse_();
+    if (input.charCodeAt(peg$currPos) === 40) {
+      s2 = peg$c12;
+      peg$currPos++;
+    } else {
+      s2 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e31);
+      }
+    }
+    if (s2 !== peg$FAILED) {
+      s3 = peg$parseline();
+      if (s3 !== peg$FAILED) {
+        peg$parse_();
+        if (input.charCodeAt(peg$currPos) === 41) {
+          s5 = peg$c13;
+          peg$currPos++;
+        } else {
+          s5 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e32);
+          }
+        }
+        if (s5 !== peg$FAILED) {
+          s0 = peg$f9(s3);
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e30);
+      }
+    }
+    return s0;
+  }
+  function peg$parsegameTerminationMarker() {
+    var s0, s1, s3;
+    peg$silentFails++;
+    s0 = peg$currPos;
+    if (input.substr(peg$currPos, 3) === peg$c14) {
+      s1 = peg$c14;
+      peg$currPos += 3;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e34);
+      }
+    }
+    if (s1 === peg$FAILED) {
+      if (input.substr(peg$currPos, 3) === peg$c15) {
+        s1 = peg$c15;
+        peg$currPos += 3;
+      } else {
+        s1 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e35);
+        }
+      }
+      if (s1 === peg$FAILED) {
+        if (input.substr(peg$currPos, 7) === peg$c16) {
+          s1 = peg$c16;
+          peg$currPos += 7;
+        } else {
+          s1 = peg$FAILED;
+          if (peg$silentFails === 0) {
+            peg$fail(peg$e36);
+          }
+        }
+        if (s1 === peg$FAILED) {
+          if (input.charCodeAt(peg$currPos) === 42) {
+            s1 = peg$c17;
+            peg$currPos++;
+          } else {
+            s1 = peg$FAILED;
+            if (peg$silentFails === 0) {
+              peg$fail(peg$e37);
+            }
+          }
+        }
+      }
+    }
+    if (s1 !== peg$FAILED) {
+      peg$parse_();
+      s3 = peg$parsecomment();
+      if (s3 === peg$FAILED) {
+        s3 = null;
+      }
+      s0 = peg$f10(s1, s3);
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    peg$silentFails--;
+    if (s0 === peg$FAILED) {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e33);
+      }
+    }
+    return s0;
+  }
+  function peg$parse_() {
+    var s0, s1;
+    peg$silentFails++;
+    s0 = [];
+    s1 = input.charAt(peg$currPos);
+    if (peg$r9.test(s1)) {
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) {
+        peg$fail(peg$e39);
+      }
+    }
+    while (s1 !== peg$FAILED) {
+      s0.push(s1);
+      s1 = input.charAt(peg$currPos);
+      if (peg$r9.test(s1)) {
+        peg$currPos++;
+      } else {
+        s1 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e39);
+        }
+      }
+    }
+    peg$silentFails--;
+    s1 = peg$FAILED;
+    if (peg$silentFails === 0) {
+      peg$fail(peg$e38);
+    }
+    return s0;
+  }
+  peg$result = peg$startRuleFunction();
+  if (options.peg$library) {
+    return (
+      /** @type {any} */
+      {
+        peg$result,
+        peg$currPos,
+        peg$FAILED,
+        peg$maxFailExpected,
+        peg$maxFailPos
+      }
+    );
+  }
+  if (peg$result !== peg$FAILED && peg$currPos === input.length) {
+    return peg$result;
+  } else {
+    if (peg$result !== peg$FAILED && peg$currPos < input.length) {
+      peg$fail(peg$endExpectation());
+    }
+    throw peg$buildStructuredError(
+      peg$maxFailExpected,
+      peg$maxFailPos < input.length ? input.charAt(peg$maxFailPos) : null,
+      peg$maxFailPos < input.length ? peg$computeLocation(peg$maxFailPos, peg$maxFailPos + 1) : peg$computeLocation(peg$maxFailPos, peg$maxFailPos)
+    );
+  }
+}
+var MASK64 = 0xffffffffffffffffn;
+function rotl(x, k) {
+  return (x << k | x >> 64n - k) & 0xffffffffffffffffn;
+}
+function wrappingMul(x, y) {
+  return x * y & MASK64;
+}
+function xoroshiro128(state) {
+  return function() {
+    let s0 = BigInt(state & MASK64);
+    let s1 = BigInt(state >> 64n & MASK64);
+    const result = wrappingMul(rotl(wrappingMul(s0, 5n), 7n), 9n);
+    s1 ^= s0;
+    s0 = (rotl(s0, 24n) ^ s1 ^ s1 << 16n) & MASK64;
+    s1 = rotl(s1, 37n);
+    state = s1 << 64n | s0;
+    return result;
+  };
+}
+var rand = xoroshiro128(0xa187eb39cdcaed8f31c4b365b102e01en);
+var PIECE_KEYS = Array.from({ length: 2 }, () => Array.from({ length: 6 }, () => Array.from({ length: 128 }, () => rand())));
+var EP_KEYS = Array.from({ length: 8 }, () => rand());
+var CASTLING_KEYS = Array.from({ length: 16 }, () => rand());
+var SIDE_KEY = rand();
+var WHITE = "w";
+var BLACK = "b";
+var PAWN = "p";
+var KNIGHT = "n";
+var BISHOP = "b";
+var ROOK = "r";
+var QUEEN = "q";
+var KING = "k";
+var DEFAULT_POSITION = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+var Move = class {
+  color;
+  from;
+  to;
+  piece;
+  captured;
+  promotion;
+  /**
+   * @deprecated This field is deprecated and will be removed in version 2.0.0.
+   * Please use move descriptor functions instead: `isCapture`, `isPromotion`,
+   * `isEnPassant`, `isKingsideCastle`, `isQueensideCastle`, `isCastle`, and
+   * `isBigPawn`
+   */
+  flags;
+  san;
+  lan;
+  before;
+  after;
+  constructor(chess, internal2) {
+    const { color, piece, from, to, flags, captured, promotion } = internal2;
+    const fromAlgebraic = algebraic(from);
+    const toAlgebraic = algebraic(to);
+    this.color = color;
+    this.piece = piece;
+    this.from = fromAlgebraic;
+    this.to = toAlgebraic;
+    this.san = chess["_moveToSan"](internal2, chess["_moves"]({ legal: true }));
+    this.lan = fromAlgebraic + toAlgebraic;
+    this.before = chess.fen();
+    chess["_makeMove"](internal2);
+    this.after = chess.fen();
+    chess["_undoMove"]();
+    this.flags = "";
+    for (const flag in BITS) {
+      if (BITS[flag] & flags) {
+        this.flags += FLAGS[flag];
+      }
+    }
+    if (captured) {
+      this.captured = captured;
+    }
+    if (promotion) {
+      this.promotion = promotion;
+      this.lan += promotion;
+    }
+  }
+  isCapture() {
+    return this.flags.indexOf(FLAGS["CAPTURE"]) > -1;
+  }
+  isPromotion() {
+    return this.flags.indexOf(FLAGS["PROMOTION"]) > -1;
+  }
+  isEnPassant() {
+    return this.flags.indexOf(FLAGS["EP_CAPTURE"]) > -1;
+  }
+  isKingsideCastle() {
+    return this.flags.indexOf(FLAGS["KSIDE_CASTLE"]) > -1;
+  }
+  isQueensideCastle() {
+    return this.flags.indexOf(FLAGS["QSIDE_CASTLE"]) > -1;
+  }
+  isBigPawn() {
+    return this.flags.indexOf(FLAGS["BIG_PAWN"]) > -1;
+  }
+};
+var EMPTY = -1;
+var FLAGS = {
+  NORMAL: "n",
+  CAPTURE: "c",
+  BIG_PAWN: "b",
+  EP_CAPTURE: "e",
+  PROMOTION: "p",
+  KSIDE_CASTLE: "k",
+  QSIDE_CASTLE: "q",
+  NULL_MOVE: "-"
+};
+var BITS = {
+  NORMAL: 1,
+  CAPTURE: 2,
+  BIG_PAWN: 4,
+  EP_CAPTURE: 8,
+  PROMOTION: 16,
+  KSIDE_CASTLE: 32,
+  QSIDE_CASTLE: 64,
+  NULL_MOVE: 128
+};
+var SEVEN_TAG_ROSTER = {
+  Event: "?",
+  Site: "?",
+  Date: "????.??.??",
+  Round: "?",
+  White: "?",
+  Black: "?",
+  Result: "*"
+};
+var SUPLEMENTAL_TAGS = {
+  WhiteTitle: null,
+  BlackTitle: null,
+  WhiteElo: null,
+  BlackElo: null,
+  WhiteUSCF: null,
+  BlackUSCF: null,
+  WhiteNA: null,
+  BlackNA: null,
+  WhiteType: null,
+  BlackType: null,
+  EventDate: null,
+  EventSponsor: null,
+  Section: null,
+  Stage: null,
+  Board: null,
+  Opening: null,
+  Variation: null,
+  SubVariation: null,
+  ECO: null,
+  NIC: null,
+  Time: null,
+  UTCTime: null,
+  UTCDate: null,
+  TimeControl: null,
+  SetUp: null,
+  FEN: null,
+  Termination: null,
+  Annotator: null,
+  Mode: null,
+  PlyCount: null
+};
+var HEADER_TEMPLATE = {
+  ...SEVEN_TAG_ROSTER,
+  ...SUPLEMENTAL_TAGS
+};
+var Ox88 = {
+  a8: 0,
+  b8: 1,
+  c8: 2,
+  d8: 3,
+  e8: 4,
+  f8: 5,
+  g8: 6,
+  h8: 7,
+  a7: 16,
+  b7: 17,
+  c7: 18,
+  d7: 19,
+  e7: 20,
+  f7: 21,
+  g7: 22,
+  h7: 23,
+  a6: 32,
+  b6: 33,
+  c6: 34,
+  d6: 35,
+  e6: 36,
+  f6: 37,
+  g6: 38,
+  h6: 39,
+  a5: 48,
+  b5: 49,
+  c5: 50,
+  d5: 51,
+  e5: 52,
+  f5: 53,
+  g5: 54,
+  h5: 55,
+  a4: 64,
+  b4: 65,
+  c4: 66,
+  d4: 67,
+  e4: 68,
+  f4: 69,
+  g4: 70,
+  h4: 71,
+  a3: 80,
+  b3: 81,
+  c3: 82,
+  d3: 83,
+  e3: 84,
+  f3: 85,
+  g3: 86,
+  h3: 87,
+  a2: 96,
+  b2: 97,
+  c2: 98,
+  d2: 99,
+  e2: 100,
+  f2: 101,
+  g2: 102,
+  h2: 103,
+  a1: 112,
+  b1: 113,
+  c1: 114,
+  d1: 115,
+  e1: 116,
+  f1: 117,
+  g1: 118,
+  h1: 119
+};
+var PAWN_OFFSETS = {
+  b: [16, 32, 17, 15],
+  w: [-16, -32, -17, -15]
+};
+var PIECE_OFFSETS = {
+  n: [-18, -33, -31, -14, 18, 33, 31, 14],
+  b: [-17, -15, 17, 15],
+  r: [-16, 1, 16, -1],
+  q: [-17, -16, -15, 1, 17, 16, 15, -1],
+  k: [-17, -16, -15, 1, 17, 16, 15, -1]
+};
+var ATTACKS = [
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  24,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  2,
+  24,
+  2,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  2,
+  53,
+  56,
+  53,
+  2,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  24,
+  24,
+  24,
+  24,
+  24,
+  24,
+  56,
+  0,
+  56,
+  24,
+  24,
+  24,
+  24,
+  24,
+  24,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  2,
+  53,
+  56,
+  53,
+  2,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  2,
+  24,
+  2,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  24,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  24,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  20
+];
+var RAYS = [
+  17,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  16,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  15,
+  0,
+  0,
+  17,
+  0,
+  0,
+  0,
+  0,
+  0,
+  16,
+  0,
+  0,
+  0,
+  0,
+  0,
+  15,
+  0,
+  0,
+  0,
+  0,
+  17,
+  0,
+  0,
+  0,
+  0,
+  16,
+  0,
+  0,
+  0,
+  0,
+  15,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  17,
+  0,
+  0,
+  0,
+  16,
+  0,
+  0,
+  0,
+  15,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  17,
+  0,
+  0,
+  16,
+  0,
+  0,
+  15,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  17,
+  0,
+  16,
+  0,
+  15,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  17,
+  16,
+  15,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  0,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -15,
+  -16,
+  -17,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -15,
+  0,
+  -16,
+  0,
+  -17,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -15,
+  0,
+  0,
+  -16,
+  0,
+  0,
+  -17,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -15,
+  0,
+  0,
+  0,
+  -16,
+  0,
+  0,
+  0,
+  -17,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -15,
+  0,
+  0,
+  0,
+  0,
+  -16,
+  0,
+  0,
+  0,
+  0,
+  -17,
+  0,
+  0,
+  0,
+  0,
+  -15,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -16,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -17,
+  0,
+  0,
+  -15,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -16,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -17
+];
+var PIECE_MASKS = { p: 1, n: 2, b: 4, r: 8, q: 16, k: 32 };
+var SYMBOLS = "pnbrqkPNBRQK";
+var PROMOTIONS = [KNIGHT, BISHOP, ROOK, QUEEN];
+var RANK_1 = 7;
+var RANK_2 = 6;
+var RANK_7 = 1;
+var RANK_8 = 0;
+var SIDES = {
+  [KING]: BITS.KSIDE_CASTLE,
+  [QUEEN]: BITS.QSIDE_CASTLE
+};
+var ROOKS = {
+  w: [
+    { square: Ox88.a1, flag: BITS.QSIDE_CASTLE },
+    { square: Ox88.h1, flag: BITS.KSIDE_CASTLE }
+  ],
+  b: [
+    { square: Ox88.a8, flag: BITS.QSIDE_CASTLE },
+    { square: Ox88.h8, flag: BITS.KSIDE_CASTLE }
+  ]
+};
+var SECOND_RANK = { b: RANK_7, w: RANK_2 };
+var SAN_NULLMOVE = "--";
+function rank(square) {
+  return square >> 4;
+}
+function file(square) {
+  return square & 15;
+}
+function isDigit(c2) {
+  return "0123456789".indexOf(c2) !== -1;
+}
+function algebraic(square) {
+  const f = file(square);
+  const r = rank(square);
+  return "abcdefgh".substring(f, f + 1) + "87654321".substring(r, r + 1);
+}
+function swapColor(color) {
+  return color === WHITE ? BLACK : WHITE;
+}
+function validateFen(fen) {
+  const tokens = fen.split(/\s+/);
+  if (tokens.length !== 6) {
+    return {
+      ok: false,
+      error: "Invalid FEN: must contain six space-delimited fields"
+    };
+  }
+  const moveNumber = parseInt(tokens[5], 10);
+  if (isNaN(moveNumber) || moveNumber <= 0) {
+    return {
+      ok: false,
+      error: "Invalid FEN: move number must be a positive integer"
+    };
+  }
+  const halfMoves = parseInt(tokens[4], 10);
+  if (isNaN(halfMoves) || halfMoves < 0) {
+    return {
+      ok: false,
+      error: "Invalid FEN: half move counter number must be a non-negative integer"
+    };
+  }
+  if (!/^(-|[abcdefgh][36])$/.test(tokens[3])) {
+    return { ok: false, error: "Invalid FEN: en-passant square is invalid" };
+  }
+  if (/[^kKqQ-]/.test(tokens[2])) {
+    return { ok: false, error: "Invalid FEN: castling availability is invalid" };
+  }
+  if (!/^(w|b)$/.test(tokens[1])) {
+    return { ok: false, error: "Invalid FEN: side-to-move is invalid" };
+  }
+  const rows = tokens[0].split("/");
+  if (rows.length !== 8) {
+    return {
+      ok: false,
+      error: "Invalid FEN: piece data does not contain 8 '/'-delimited rows"
+    };
+  }
+  for (let i = 0; i < rows.length; i++) {
+    let sumFields = 0;
+    let previousWasNumber = false;
+    for (let k = 0; k < rows[i].length; k++) {
+      if (isDigit(rows[i][k])) {
+        if (previousWasNumber) {
+          return {
+            ok: false,
+            error: "Invalid FEN: piece data is invalid (consecutive number)"
+          };
+        }
+        sumFields += parseInt(rows[i][k], 10);
+        previousWasNumber = true;
+      } else {
+        if (!/^[prnbqkPRNBQK]$/.test(rows[i][k])) {
+          return {
+            ok: false,
+            error: "Invalid FEN: piece data is invalid (invalid piece)"
+          };
+        }
+        sumFields += 1;
+        previousWasNumber = false;
+      }
+    }
+    if (sumFields !== 8) {
+      return {
+        ok: false,
+        error: "Invalid FEN: piece data is invalid (too many squares in rank)"
+      };
+    }
+  }
+  if (tokens[3][1] == "3" && tokens[1] == "w" || tokens[3][1] == "6" && tokens[1] == "b") {
+    return { ok: false, error: "Invalid FEN: illegal en-passant square" };
+  }
+  const kings = [
+    { color: "white", regex: /K/g },
+    { color: "black", regex: /k/g }
+  ];
+  for (const { color, regex } of kings) {
+    if (!regex.test(tokens[0])) {
+      return { ok: false, error: `Invalid FEN: missing ${color} king` };
+    }
+    if ((tokens[0].match(regex) || []).length > 1) {
+      return { ok: false, error: `Invalid FEN: too many ${color} kings` };
+    }
+  }
+  if (Array.from(rows[0] + rows[7]).some((char) => char.toUpperCase() === "P")) {
+    return {
+      ok: false,
+      error: "Invalid FEN: some pawns are on the edge rows"
+    };
+  }
+  return { ok: true };
+}
+function getDisambiguator(move2, moves) {
+  const from = move2.from;
+  const to = move2.to;
+  const piece = move2.piece;
+  let ambiguities = 0;
+  let sameRank = 0;
+  let sameFile = 0;
+  for (let i = 0, len = moves.length; i < len; i++) {
+    const ambigFrom = moves[i].from;
+    const ambigTo = moves[i].to;
+    const ambigPiece = moves[i].piece;
+    if (piece === ambigPiece && from !== ambigFrom && to === ambigTo) {
+      ambiguities++;
+      if (rank(from) === rank(ambigFrom)) {
+        sameRank++;
+      }
+      if (file(from) === file(ambigFrom)) {
+        sameFile++;
+      }
+    }
+  }
+  if (ambiguities > 0) {
+    if (sameRank > 0 && sameFile > 0) {
+      return algebraic(from);
+    } else if (sameFile > 0) {
+      return algebraic(from).charAt(1);
+    } else {
+      return algebraic(from).charAt(0);
+    }
+  }
+  return "";
+}
+function addMove(moves, color, from, to, piece, captured = void 0, flags = BITS.NORMAL) {
+  const r = rank(to);
+  if (piece === PAWN && (r === RANK_1 || r === RANK_8)) {
+    for (let i = 0; i < PROMOTIONS.length; i++) {
+      const promotion = PROMOTIONS[i];
+      moves.push({
+        color,
+        from,
+        to,
+        piece,
+        captured,
+        promotion,
+        flags: flags | BITS.PROMOTION
+      });
+    }
+  } else {
+    moves.push({
+      color,
+      from,
+      to,
+      piece,
+      captured,
+      flags
+    });
+  }
+}
+function inferPieceType(san) {
+  let pieceType = san.charAt(0);
+  if (pieceType >= "a" && pieceType <= "h") {
+    const matches = san.match(/[a-h]\d.*[a-h]\d/);
+    if (matches) {
+      return void 0;
+    }
+    return PAWN;
+  }
+  pieceType = pieceType.toLowerCase();
+  if (pieceType === "o") {
+    return KING;
+  }
+  return pieceType;
+}
+function strippedSan(move2) {
+  return move2.replace(/=/, "").replace(/[+#]?[?!]*$/, "");
+}
+var Chess = class {
+  _board = new Array(128);
+  _turn = WHITE;
+  _header = {};
+  _kings = { w: EMPTY, b: EMPTY };
+  _epSquare = -1;
+  _halfMoves = 0;
+  _moveNumber = 0;
+  _history = [];
+  _comments = {};
+  _castling = { w: 0, b: 0 };
+  _hash = 0n;
+  // tracks number of times a position has been seen for repetition checking
+  _positionCount = /* @__PURE__ */ new Map();
+  constructor(fen = DEFAULT_POSITION, { skipValidation = false } = {}) {
+    this.load(fen, { skipValidation });
+  }
+  clear({ preserveHeaders = false } = {}) {
+    this._board = new Array(128);
+    this._kings = { w: EMPTY, b: EMPTY };
+    this._turn = WHITE;
+    this._castling = { w: 0, b: 0 };
+    this._epSquare = EMPTY;
+    this._halfMoves = 0;
+    this._moveNumber = 1;
+    this._history = [];
+    this._comments = {};
+    this._header = preserveHeaders ? this._header : { ...HEADER_TEMPLATE };
+    this._hash = this._computeHash();
+    this._positionCount = /* @__PURE__ */ new Map();
+    this._header["SetUp"] = null;
+    this._header["FEN"] = null;
+  }
+  load(fen, { skipValidation = false, preserveHeaders = false } = {}) {
+    let tokens = fen.split(/\s+/);
+    if (tokens.length >= 2 && tokens.length < 6) {
+      const adjustments = ["-", "-", "0", "1"];
+      fen = tokens.concat(adjustments.slice(-(6 - tokens.length))).join(" ");
+    }
+    tokens = fen.split(/\s+/);
+    if (!skipValidation) {
+      const { ok, error } = validateFen(fen);
+      if (!ok) {
+        throw new Error(error);
+      }
+    }
+    const position = tokens[0];
+    let square = 0;
+    this.clear({ preserveHeaders });
+    for (let i = 0; i < position.length; i++) {
+      const piece = position.charAt(i);
+      if (piece === "/") {
+        square += 8;
+      } else if (isDigit(piece)) {
+        square += parseInt(piece, 10);
+      } else {
+        const color = piece < "a" ? WHITE : BLACK;
+        this._put({ type: piece.toLowerCase(), color }, algebraic(square));
+        square++;
+      }
+    }
+    this._turn = tokens[1];
+    if (tokens[2].indexOf("K") > -1) {
+      this._castling.w |= BITS.KSIDE_CASTLE;
+    }
+    if (tokens[2].indexOf("Q") > -1) {
+      this._castling.w |= BITS.QSIDE_CASTLE;
+    }
+    if (tokens[2].indexOf("k") > -1) {
+      this._castling.b |= BITS.KSIDE_CASTLE;
+    }
+    if (tokens[2].indexOf("q") > -1) {
+      this._castling.b |= BITS.QSIDE_CASTLE;
+    }
+    this._epSquare = tokens[3] === "-" ? EMPTY : Ox88[tokens[3]];
+    this._halfMoves = parseInt(tokens[4], 10);
+    this._moveNumber = parseInt(tokens[5], 10);
+    this._hash = this._computeHash();
+    this._updateSetup(fen);
+    this._incPositionCount();
+  }
+  fen({ forceEnpassantSquare = false } = {}) {
+    let empty = 0;
+    let fen = "";
+    for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+      if (this._board[i]) {
+        if (empty > 0) {
+          fen += empty;
+          empty = 0;
+        }
+        const { color, type: piece } = this._board[i];
+        fen += color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
+      } else {
+        empty++;
+      }
+      if (i + 1 & 136) {
+        if (empty > 0) {
+          fen += empty;
+        }
+        if (i !== Ox88.h1) {
+          fen += "/";
+        }
+        empty = 0;
+        i += 8;
+      }
+    }
+    let castling = "";
+    if (this._castling[WHITE] & BITS.KSIDE_CASTLE) {
+      castling += "K";
+    }
+    if (this._castling[WHITE] & BITS.QSIDE_CASTLE) {
+      castling += "Q";
+    }
+    if (this._castling[BLACK] & BITS.KSIDE_CASTLE) {
+      castling += "k";
+    }
+    if (this._castling[BLACK] & BITS.QSIDE_CASTLE) {
+      castling += "q";
+    }
+    castling = castling || "-";
+    let epSquare = "-";
+    if (this._epSquare !== EMPTY) {
+      if (forceEnpassantSquare) {
+        epSquare = algebraic(this._epSquare);
+      } else {
+        const bigPawnSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
+        const squares = [bigPawnSquare + 1, bigPawnSquare - 1];
+        for (const square of squares) {
+          if (square & 136) {
+            continue;
+          }
+          const color = this._turn;
+          if (this._board[square]?.color === color && this._board[square]?.type === PAWN) {
+            this._makeMove({
+              color,
+              from: square,
+              to: this._epSquare,
+              piece: PAWN,
+              captured: PAWN,
+              flags: BITS.EP_CAPTURE
+            });
+            const isLegal = !this._isKingAttacked(color);
+            this._undoMove();
+            if (isLegal) {
+              epSquare = algebraic(this._epSquare);
+              break;
+            }
+          }
+        }
+      }
+    }
+    return [
+      fen,
+      this._turn,
+      castling,
+      epSquare,
+      this._halfMoves,
+      this._moveNumber
+    ].join(" ");
+  }
+  _pieceKey(i) {
+    if (!this._board[i]) {
+      return 0n;
+    }
+    const { color, type } = this._board[i];
+    const colorIndex = {
+      w: 0,
+      b: 1
+    }[color];
+    const typeIndex = {
+      p: 0,
+      n: 1,
+      b: 2,
+      r: 3,
+      q: 4,
+      k: 5
+    }[type];
+    return PIECE_KEYS[colorIndex][typeIndex][i];
+  }
+  _epKey() {
+    return this._epSquare === EMPTY ? 0n : EP_KEYS[this._epSquare & 7];
+  }
+  _castlingKey() {
+    const index = this._castling.w >> 5 | this._castling.b >> 3;
+    return CASTLING_KEYS[index];
+  }
+  _computeHash() {
+    let hash3 = 0n;
+    for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+      if (i & 136) {
+        i += 7;
+        continue;
+      }
+      if (this._board[i]) {
+        hash3 ^= this._pieceKey(i);
+      }
+    }
+    hash3 ^= this._epKey();
+    hash3 ^= this._castlingKey();
+    if (this._turn === "b") {
+      hash3 ^= SIDE_KEY;
+    }
+    return hash3;
+  }
+  /*
+   * Called when the initial board setup is changed with put() or remove().
+   * modifies the SetUp and FEN properties of the header object. If the FEN
+   * is equal to the default position, the SetUp and FEN are deleted the setup
+   * is only updated if history.length is zero, ie moves haven't been made.
+   */
+  _updateSetup(fen) {
+    if (this._history.length > 0)
+      return;
+    if (fen !== DEFAULT_POSITION) {
+      this._header["SetUp"] = "1";
+      this._header["FEN"] = fen;
+    } else {
+      this._header["SetUp"] = null;
+      this._header["FEN"] = null;
+    }
+  }
+  reset() {
+    this.load(DEFAULT_POSITION);
+  }
+  get(square) {
+    return this._board[Ox88[square]];
+  }
+  findPiece(piece) {
+    const squares = [];
+    for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+      if (i & 136) {
+        i += 7;
+        continue;
+      }
+      if (!this._board[i] || this._board[i]?.color !== piece.color) {
+        continue;
+      }
+      if (this._board[i].color === piece.color && this._board[i].type === piece.type) {
+        squares.push(algebraic(i));
+      }
+    }
+    return squares;
+  }
+  put({ type, color }, square) {
+    if (this._put({ type, color }, square)) {
+      this._updateCastlingRights();
+      this._updateEnPassantSquare();
+      this._updateSetup(this.fen());
+      return true;
+    }
+    return false;
+  }
+  _set(sq, piece) {
+    this._hash ^= this._pieceKey(sq);
+    this._board[sq] = piece;
+    this._hash ^= this._pieceKey(sq);
+  }
+  _put({ type, color }, square) {
+    if (SYMBOLS.indexOf(type.toLowerCase()) === -1) {
+      return false;
+    }
+    if (!(square in Ox88)) {
+      return false;
+    }
+    const sq = Ox88[square];
+    if (type == KING && !(this._kings[color] == EMPTY || this._kings[color] == sq)) {
+      return false;
+    }
+    const currentPieceOnSquare = this._board[sq];
+    if (currentPieceOnSquare && currentPieceOnSquare.type === KING) {
+      this._kings[currentPieceOnSquare.color] = EMPTY;
+    }
+    this._set(sq, { type, color });
+    if (type === KING) {
+      this._kings[color] = sq;
+    }
+    return true;
+  }
+  _clear(sq) {
+    this._hash ^= this._pieceKey(sq);
+    delete this._board[sq];
+  }
+  remove(square) {
+    const piece = this.get(square);
+    this._clear(Ox88[square]);
+    if (piece && piece.type === KING) {
+      this._kings[piece.color] = EMPTY;
+    }
+    this._updateCastlingRights();
+    this._updateEnPassantSquare();
+    this._updateSetup(this.fen());
+    return piece;
+  }
+  _updateCastlingRights() {
+    this._hash ^= this._castlingKey();
+    const whiteKingInPlace = this._board[Ox88.e1]?.type === KING && this._board[Ox88.e1]?.color === WHITE;
+    const blackKingInPlace = this._board[Ox88.e8]?.type === KING && this._board[Ox88.e8]?.color === BLACK;
+    if (!whiteKingInPlace || this._board[Ox88.a1]?.type !== ROOK || this._board[Ox88.a1]?.color !== WHITE) {
+      this._castling.w &= -65;
+    }
+    if (!whiteKingInPlace || this._board[Ox88.h1]?.type !== ROOK || this._board[Ox88.h1]?.color !== WHITE) {
+      this._castling.w &= -33;
+    }
+    if (!blackKingInPlace || this._board[Ox88.a8]?.type !== ROOK || this._board[Ox88.a8]?.color !== BLACK) {
+      this._castling.b &= -65;
+    }
+    if (!blackKingInPlace || this._board[Ox88.h8]?.type !== ROOK || this._board[Ox88.h8]?.color !== BLACK) {
+      this._castling.b &= -33;
+    }
+    this._hash ^= this._castlingKey();
+  }
+  _updateEnPassantSquare() {
+    if (this._epSquare === EMPTY) {
+      return;
+    }
+    const startSquare = this._epSquare + (this._turn === WHITE ? -16 : 16);
+    const currentSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
+    const attackers = [currentSquare + 1, currentSquare - 1];
+    if (this._board[startSquare] !== null || this._board[this._epSquare] !== null || this._board[currentSquare]?.color !== swapColor(this._turn) || this._board[currentSquare]?.type !== PAWN) {
+      this._hash ^= this._epKey();
+      this._epSquare = EMPTY;
+      return;
+    }
+    const canCapture = (square) => !(square & 136) && this._board[square]?.color === this._turn && this._board[square]?.type === PAWN;
+    if (!attackers.some(canCapture)) {
+      this._hash ^= this._epKey();
+      this._epSquare = EMPTY;
+    }
+  }
+  _attacked(color, square, verbose) {
+    const attackers = [];
+    for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+      if (i & 136) {
+        i += 7;
+        continue;
+      }
+      if (this._board[i] === void 0 || this._board[i].color !== color) {
+        continue;
+      }
+      const piece = this._board[i];
+      const difference = i - square;
+      if (difference === 0) {
+        continue;
+      }
+      const index = difference + 119;
+      if (ATTACKS[index] & PIECE_MASKS[piece.type]) {
+        if (piece.type === PAWN) {
+          if (difference > 0 && piece.color === WHITE || difference <= 0 && piece.color === BLACK) {
+            if (!verbose) {
+              return true;
+            } else {
+              attackers.push(algebraic(i));
+            }
+          }
+          continue;
+        }
+        if (piece.type === "n" || piece.type === "k") {
+          if (!verbose) {
+            return true;
+          } else {
+            attackers.push(algebraic(i));
+            continue;
+          }
+        }
+        const offset = RAYS[index];
+        let j = i + offset;
+        let blocked = false;
+        while (j !== square) {
+          if (this._board[j] != null) {
+            blocked = true;
+            break;
+          }
+          j += offset;
+        }
+        if (!blocked) {
+          if (!verbose) {
+            return true;
+          } else {
+            attackers.push(algebraic(i));
+            continue;
+          }
+        }
+      }
+    }
+    if (verbose) {
+      return attackers;
+    } else {
+      return false;
+    }
+  }
+  attackers(square, attackedBy) {
+    if (!attackedBy) {
+      return this._attacked(this._turn, Ox88[square], true);
+    } else {
+      return this._attacked(attackedBy, Ox88[square], true);
+    }
+  }
+  _isKingAttacked(color) {
+    const square = this._kings[color];
+    return square === -1 ? false : this._attacked(swapColor(color), square);
+  }
+  hash() {
+    return this._hash.toString(16);
+  }
+  isAttacked(square, attackedBy) {
+    return this._attacked(attackedBy, Ox88[square]);
+  }
+  isCheck() {
+    return this._isKingAttacked(this._turn);
+  }
+  inCheck() {
+    return this.isCheck();
+  }
+  isCheckmate() {
+    return this.isCheck() && this._moves().length === 0;
+  }
+  isStalemate() {
+    return !this.isCheck() && this._moves().length === 0;
+  }
+  isInsufficientMaterial() {
+    const pieces = {
+      b: 0,
+      n: 0,
+      r: 0,
+      q: 0,
+      k: 0,
+      p: 0
+    };
+    const bishops = [];
+    let numPieces = 0;
+    let squareColor = 0;
+    for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+      squareColor = (squareColor + 1) % 2;
+      if (i & 136) {
+        i += 7;
+        continue;
+      }
+      const piece = this._board[i];
+      if (piece) {
+        pieces[piece.type] = piece.type in pieces ? pieces[piece.type] + 1 : 1;
+        if (piece.type === BISHOP) {
+          bishops.push(squareColor);
+        }
+        numPieces++;
+      }
+    }
+    if (numPieces === 2) {
+      return true;
+    } else if (
+      // k vs. kn .... or .... k vs. kb
+      numPieces === 3 && (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)
+    ) {
+      return true;
+    } else if (numPieces === pieces[BISHOP] + 2) {
+      let sum = 0;
+      const len = bishops.length;
+      for (let i = 0; i < len; i++) {
+        sum += bishops[i];
+      }
+      if (sum === 0 || sum === len) {
+        return true;
+      }
+    }
+    return false;
+  }
+  isThreefoldRepetition() {
+    return this._getPositionCount(this._hash) >= 3;
+  }
+  isDrawByFiftyMoves() {
+    return this._halfMoves >= 100;
+  }
+  isDraw() {
+    return this.isDrawByFiftyMoves() || this.isStalemate() || this.isInsufficientMaterial() || this.isThreefoldRepetition();
+  }
+  isGameOver() {
+    return this.isCheckmate() || this.isDraw();
+  }
+  moves({ verbose = false, square = void 0, piece = void 0 } = {}) {
+    const moves = this._moves({ square, piece });
+    if (verbose) {
+      return moves.map((move2) => new Move(this, move2));
+    } else {
+      return moves.map((move2) => this._moveToSan(move2, moves));
+    }
+  }
+  _moves({ legal = true, piece = void 0, square = void 0 } = {}) {
+    const forSquare = square ? square.toLowerCase() : void 0;
+    const forPiece = piece?.toLowerCase();
+    const moves = [];
+    const us = this._turn;
+    const them = swapColor(us);
+    let firstSquare = Ox88.a8;
+    let lastSquare = Ox88.h1;
+    let singleSquare = false;
+    if (forSquare) {
+      if (!(forSquare in Ox88)) {
+        return [];
+      } else {
+        firstSquare = lastSquare = Ox88[forSquare];
+        singleSquare = true;
+      }
+    }
+    for (let from = firstSquare; from <= lastSquare; from++) {
+      if (from & 136) {
+        from += 7;
+        continue;
+      }
+      if (!this._board[from] || this._board[from].color === them) {
+        continue;
+      }
+      const { type } = this._board[from];
+      let to;
+      if (type === PAWN) {
+        if (forPiece && forPiece !== type)
+          continue;
+        to = from + PAWN_OFFSETS[us][0];
+        if (!this._board[to]) {
+          addMove(moves, us, from, to, PAWN);
+          to = from + PAWN_OFFSETS[us][1];
+          if (SECOND_RANK[us] === rank(from) && !this._board[to]) {
+            addMove(moves, us, from, to, PAWN, void 0, BITS.BIG_PAWN);
+          }
+        }
+        for (let j = 2; j < 4; j++) {
+          to = from + PAWN_OFFSETS[us][j];
+          if (to & 136)
+            continue;
+          if (this._board[to]?.color === them) {
+            addMove(moves, us, from, to, PAWN, this._board[to].type, BITS.CAPTURE);
+          } else if (to === this._epSquare) {
+            addMove(moves, us, from, to, PAWN, PAWN, BITS.EP_CAPTURE);
+          }
+        }
+      } else {
+        if (forPiece && forPiece !== type)
+          continue;
+        for (let j = 0, len = PIECE_OFFSETS[type].length; j < len; j++) {
+          const offset = PIECE_OFFSETS[type][j];
+          to = from;
+          while (true) {
+            to += offset;
+            if (to & 136)
+              break;
+            if (!this._board[to]) {
+              addMove(moves, us, from, to, type);
+            } else {
+              if (this._board[to].color === us)
+                break;
+              addMove(moves, us, from, to, type, this._board[to].type, BITS.CAPTURE);
+              break;
+            }
+            if (type === KNIGHT || type === KING)
+              break;
+          }
+        }
+      }
+    }
+    if (forPiece === void 0 || forPiece === KING) {
+      if (!singleSquare || lastSquare === this._kings[us]) {
+        if (this._castling[us] & BITS.KSIDE_CASTLE) {
+          const castlingFrom = this._kings[us];
+          const castlingTo = castlingFrom + 2;
+          if (!this._board[castlingFrom + 1] && !this._board[castlingTo] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom + 1) && !this._attacked(them, castlingTo)) {
+            addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.KSIDE_CASTLE);
+          }
+        }
+        if (this._castling[us] & BITS.QSIDE_CASTLE) {
+          const castlingFrom = this._kings[us];
+          const castlingTo = castlingFrom - 2;
+          if (!this._board[castlingFrom - 1] && !this._board[castlingFrom - 2] && !this._board[castlingFrom - 3] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom - 1) && !this._attacked(them, castlingTo)) {
+            addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.QSIDE_CASTLE);
+          }
+        }
+      }
+    }
+    if (!legal || this._kings[us] === -1) {
+      return moves;
+    }
+    const legalMoves = [];
+    for (let i = 0, len = moves.length; i < len; i++) {
+      this._makeMove(moves[i]);
+      if (!this._isKingAttacked(us)) {
+        legalMoves.push(moves[i]);
+      }
+      this._undoMove();
+    }
+    return legalMoves;
+  }
+  move(move2, { strict = false } = {}) {
+    let moveObj = null;
+    if (typeof move2 === "string") {
+      moveObj = this._moveFromSan(move2, strict);
+    } else if (move2 === null) {
+      moveObj = this._moveFromSan(SAN_NULLMOVE, strict);
+    } else if (typeof move2 === "object") {
+      const moves = this._moves();
+      for (let i = 0, len = moves.length; i < len; i++) {
+        if (move2.from === algebraic(moves[i].from) && move2.to === algebraic(moves[i].to) && (!("promotion" in moves[i]) || move2.promotion === moves[i].promotion)) {
+          moveObj = moves[i];
+          break;
+        }
+      }
+    }
+    if (!moveObj) {
+      if (typeof move2 === "string") {
+        throw new Error(`Invalid move: ${move2}`);
+      } else {
+        throw new Error(`Invalid move: ${JSON.stringify(move2)}`);
+      }
+    }
+    if (this.isCheck() && moveObj.flags & BITS.NULL_MOVE) {
+      throw new Error("Null move not allowed when in check");
+    }
+    const prettyMove = new Move(this, moveObj);
+    this._makeMove(moveObj);
+    this._incPositionCount();
+    return prettyMove;
+  }
+  _push(move2) {
+    this._history.push({
+      move: move2,
+      kings: { b: this._kings.b, w: this._kings.w },
+      turn: this._turn,
+      castling: { b: this._castling.b, w: this._castling.w },
+      epSquare: this._epSquare,
+      halfMoves: this._halfMoves,
+      moveNumber: this._moveNumber
+    });
+  }
+  _movePiece(from, to) {
+    this._hash ^= this._pieceKey(from);
+    this._board[to] = this._board[from];
+    delete this._board[from];
+    this._hash ^= this._pieceKey(to);
+  }
+  _makeMove(move2) {
+    const us = this._turn;
+    const them = swapColor(us);
+    this._push(move2);
+    if (move2.flags & BITS.NULL_MOVE) {
+      if (us === BLACK) {
+        this._moveNumber++;
+      }
+      this._halfMoves++;
+      this._turn = them;
+      this._epSquare = EMPTY;
+      return;
+    }
+    this._hash ^= this._epKey();
+    this._hash ^= this._castlingKey();
+    if (move2.captured) {
+      this._hash ^= this._pieceKey(move2.to);
+    }
+    this._movePiece(move2.from, move2.to);
+    if (move2.flags & BITS.EP_CAPTURE) {
+      if (this._turn === BLACK) {
+        this._clear(move2.to - 16);
+      } else {
+        this._clear(move2.to + 16);
+      }
+    }
+    if (move2.promotion) {
+      this._clear(move2.to);
+      this._set(move2.to, { type: move2.promotion, color: us });
+    }
+    if (this._board[move2.to].type === KING) {
+      this._kings[us] = move2.to;
+      if (move2.flags & BITS.KSIDE_CASTLE) {
+        const castlingTo = move2.to - 1;
+        const castlingFrom = move2.to + 1;
+        this._movePiece(castlingFrom, castlingTo);
+      } else if (move2.flags & BITS.QSIDE_CASTLE) {
+        const castlingTo = move2.to + 1;
+        const castlingFrom = move2.to - 2;
+        this._movePiece(castlingFrom, castlingTo);
+      }
+      this._castling[us] = 0;
+    }
+    if (this._castling[us]) {
+      for (let i = 0, len = ROOKS[us].length; i < len; i++) {
+        if (move2.from === ROOKS[us][i].square && this._castling[us] & ROOKS[us][i].flag) {
+          this._castling[us] ^= ROOKS[us][i].flag;
+          break;
+        }
+      }
+    }
+    if (this._castling[them]) {
+      for (let i = 0, len = ROOKS[them].length; i < len; i++) {
+        if (move2.to === ROOKS[them][i].square && this._castling[them] & ROOKS[them][i].flag) {
+          this._castling[them] ^= ROOKS[them][i].flag;
+          break;
+        }
+      }
+    }
+    this._hash ^= this._castlingKey();
+    if (move2.flags & BITS.BIG_PAWN) {
+      let epSquare;
+      if (us === BLACK) {
+        epSquare = move2.to - 16;
+      } else {
+        epSquare = move2.to + 16;
+      }
+      if (!(move2.to - 1 & 136) && this._board[move2.to - 1]?.type === PAWN && this._board[move2.to - 1]?.color === them || !(move2.to + 1 & 136) && this._board[move2.to + 1]?.type === PAWN && this._board[move2.to + 1]?.color === them) {
+        this._epSquare = epSquare;
+        this._hash ^= this._epKey();
+      } else {
+        this._epSquare = EMPTY;
+      }
+    } else {
+      this._epSquare = EMPTY;
+    }
+    if (move2.piece === PAWN) {
+      this._halfMoves = 0;
+    } else if (move2.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+      this._halfMoves = 0;
+    } else {
+      this._halfMoves++;
+    }
+    if (us === BLACK) {
+      this._moveNumber++;
+    }
+    this._turn = them;
+    this._hash ^= SIDE_KEY;
+  }
+  undo() {
+    const hash3 = this._hash;
+    const move2 = this._undoMove();
+    if (move2) {
+      const prettyMove = new Move(this, move2);
+      this._decPositionCount(hash3);
+      return prettyMove;
+    }
+    return null;
+  }
+  _undoMove() {
+    const old = this._history.pop();
+    if (old === void 0) {
+      return null;
+    }
+    this._hash ^= this._epKey();
+    this._hash ^= this._castlingKey();
+    const move2 = old.move;
+    this._kings = old.kings;
+    this._turn = old.turn;
+    this._castling = old.castling;
+    this._epSquare = old.epSquare;
+    this._halfMoves = old.halfMoves;
+    this._moveNumber = old.moveNumber;
+    this._hash ^= this._epKey();
+    this._hash ^= this._castlingKey();
+    this._hash ^= SIDE_KEY;
+    const us = this._turn;
+    const them = swapColor(us);
+    if (move2.flags & BITS.NULL_MOVE) {
+      return move2;
+    }
+    this._movePiece(move2.to, move2.from);
+    if (move2.piece) {
+      this._clear(move2.from);
+      this._set(move2.from, { type: move2.piece, color: us });
+    }
+    if (move2.captured) {
+      if (move2.flags & BITS.EP_CAPTURE) {
+        let index;
+        if (us === BLACK) {
+          index = move2.to - 16;
+        } else {
+          index = move2.to + 16;
+        }
+        this._set(index, { type: PAWN, color: them });
+      } else {
+        this._set(move2.to, { type: move2.captured, color: them });
+      }
+    }
+    if (move2.flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)) {
+      let castlingTo, castlingFrom;
+      if (move2.flags & BITS.KSIDE_CASTLE) {
+        castlingTo = move2.to + 1;
+        castlingFrom = move2.to - 1;
+      } else {
+        castlingTo = move2.to - 2;
+        castlingFrom = move2.to + 1;
+      }
+      this._movePiece(castlingFrom, castlingTo);
+    }
+    return move2;
+  }
+  pgn({ newline = "\n", maxWidth = 0 } = {}) {
+    const result = [];
+    let headerExists = false;
+    for (const i in this._header) {
+      const headerTag = this._header[i];
+      if (headerTag)
+        result.push(`[${i} "${this._header[i]}"]` + newline);
+      headerExists = true;
+    }
+    if (headerExists && this._history.length) {
+      result.push(newline);
+    }
+    const appendComment = (moveString2) => {
+      const comment = this._comments[this.fen()];
+      if (typeof comment !== "undefined") {
+        const delimiter = moveString2.length > 0 ? " " : "";
+        moveString2 = `${moveString2}${delimiter}{${comment}}`;
+      }
+      return moveString2;
+    };
+    const reversedHistory = [];
+    while (this._history.length > 0) {
+      reversedHistory.push(this._undoMove());
+    }
+    const moves = [];
+    let moveString = "";
+    if (reversedHistory.length === 0) {
+      moves.push(appendComment(""));
+    }
+    while (reversedHistory.length > 0) {
+      moveString = appendComment(moveString);
+      const move2 = reversedHistory.pop();
+      if (!move2) {
+        break;
+      }
+      if (!this._history.length && move2.color === "b") {
+        const prefix = `${this._moveNumber}. ...`;
+        moveString = moveString ? `${moveString} ${prefix}` : prefix;
+      } else if (move2.color === "w") {
+        if (moveString.length) {
+          moves.push(moveString);
+        }
+        moveString = this._moveNumber + ".";
+      }
+      moveString = moveString + " " + this._moveToSan(move2, this._moves({ legal: true }));
+      this._makeMove(move2);
+    }
+    if (moveString.length) {
+      moves.push(appendComment(moveString));
+    }
+    moves.push(this._header.Result || "*");
+    if (maxWidth === 0) {
+      return result.join("") + moves.join(" ");
+    }
+    const strip = function() {
+      if (result.length > 0 && result[result.length - 1] === " ") {
+        result.pop();
+        return true;
+      }
+      return false;
+    };
+    const wrapComment = function(width, move2) {
+      for (const token2 of move2.split(" ")) {
+        if (!token2) {
+          continue;
+        }
+        if (width + token2.length > maxWidth) {
+          while (strip()) {
+            width--;
+          }
+          result.push(newline);
+          width = 0;
+        }
+        result.push(token2);
+        width += token2.length;
+        result.push(" ");
+        width++;
+      }
+      if (strip()) {
+        width--;
+      }
+      return width;
+    };
+    let currentWidth = 0;
+    for (let i = 0; i < moves.length; i++) {
+      if (currentWidth + moves[i].length > maxWidth) {
+        if (moves[i].includes("{")) {
+          currentWidth = wrapComment(currentWidth, moves[i]);
+          continue;
+        }
+      }
+      if (currentWidth + moves[i].length > maxWidth && i !== 0) {
+        if (result[result.length - 1] === " ") {
+          result.pop();
+        }
+        result.push(newline);
+        currentWidth = 0;
+      } else if (i !== 0) {
+        result.push(" ");
+        currentWidth++;
+      }
+      result.push(moves[i]);
+      currentWidth += moves[i].length;
+    }
+    return result.join("");
+  }
+  /**
+   * @deprecated Use `setHeader` and `getHeaders` instead. This method will return null header tags (which is not what you want)
+   */
+  header(...args) {
+    for (let i = 0; i < args.length; i += 2) {
+      if (typeof args[i] === "string" && typeof args[i + 1] === "string") {
+        this._header[args[i]] = args[i + 1];
+      }
+    }
+    return this._header;
+  }
+  // TODO: value validation per spec
+  setHeader(key, value) {
+    this._header[key] = value ?? SEVEN_TAG_ROSTER[key] ?? null;
+    return this.getHeaders();
+  }
+  removeHeader(key) {
+    if (key in this._header) {
+      this._header[key] = SEVEN_TAG_ROSTER[key] || null;
+      return true;
+    }
+    return false;
+  }
+  // return only non-null headers (omit placemarker nulls)
+  getHeaders() {
+    const nonNullHeaders = {};
+    for (const [key, value] of Object.entries(this._header)) {
+      if (value !== null) {
+        nonNullHeaders[key] = value;
+      }
+    }
+    return nonNullHeaders;
+  }
+  loadPgn(pgn2, { strict = false, newlineChar = "\r?\n" } = {}) {
+    if (newlineChar !== "\r?\n") {
+      pgn2 = pgn2.replace(new RegExp(newlineChar, "g"), "\n");
+    }
+    const parsedPgn = peg$parse(pgn2);
+    this.reset();
+    const headers = parsedPgn.headers;
+    let fen = "";
+    for (const key in headers) {
+      if (key.toLowerCase() === "fen") {
+        fen = headers[key];
+      }
+      this.header(key, headers[key]);
+    }
+    if (!strict) {
+      if (fen) {
+        this.load(fen, { preserveHeaders: true });
+      }
+    } else {
+      if (headers["SetUp"] === "1") {
+        if (!("FEN" in headers)) {
+          throw new Error("Invalid PGN: FEN tag must be supplied with SetUp tag");
+        }
+        this.load(headers["FEN"], { preserveHeaders: true });
+      }
+    }
+    let node2 = parsedPgn.root;
+    while (node2) {
+      if (node2.move) {
+        const move2 = this._moveFromSan(node2.move, strict);
+        if (move2 == null) {
+          throw new Error(`Invalid move in PGN: ${node2.move}`);
+        } else {
+          this._makeMove(move2);
+          this._incPositionCount();
+        }
+      }
+      if (node2.comment !== void 0) {
+        this._comments[this.fen()] = node2.comment;
+      }
+      node2 = node2.variations[0];
+    }
+    const result = parsedPgn.result;
+    if (result && Object.keys(this._header).length && this._header["Result"] !== result) {
+      this.setHeader("Result", result);
+    }
+  }
+  /*
+   * Convert a move from 0x88 coordinates to Standard Algebraic Notation
+   * (SAN)
+   *
+   * @param {boolean} strict Use the strict SAN parser. It will throw errors
+   * on overly disambiguated moves (see below):
+   *
+   * r1bqkbnr/ppp2ppp/2n5/1B1pP3/4P3/8/PPPP2PP/RNBQK1NR b KQkq - 2 4
+   * 4. ... Nge7 is overly disambiguated because the knight on c6 is pinned
+   * 4. ... Ne7 is technically the valid SAN
+   */
+  _moveToSan(move2, moves) {
+    let output = "";
+    if (move2.flags & BITS.KSIDE_CASTLE) {
+      output = "O-O";
+    } else if (move2.flags & BITS.QSIDE_CASTLE) {
+      output = "O-O-O";
+    } else if (move2.flags & BITS.NULL_MOVE) {
+      return SAN_NULLMOVE;
+    } else {
+      if (move2.piece !== PAWN) {
+        const disambiguator = getDisambiguator(move2, moves);
+        output += move2.piece.toUpperCase() + disambiguator;
+      }
+      if (move2.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+        if (move2.piece === PAWN) {
+          output += algebraic(move2.from)[0];
+        }
+        output += "x";
+      }
+      output += algebraic(move2.to);
+      if (move2.promotion) {
+        output += "=" + move2.promotion.toUpperCase();
+      }
+    }
+    this._makeMove(move2);
+    if (this.isCheck()) {
+      if (this.isCheckmate()) {
+        output += "#";
+      } else {
+        output += "+";
+      }
+    }
+    this._undoMove();
+    return output;
+  }
+  // convert a move from Standard Algebraic Notation (SAN) to 0x88 coordinates
+  _moveFromSan(move2, strict = false) {
+    let cleanMove = strippedSan(move2);
+    if (!strict) {
+      if (cleanMove === "0-0") {
+        cleanMove = "O-O";
+      } else if (cleanMove === "0-0-0") {
+        cleanMove = "O-O-O";
+      }
+    }
+    if (cleanMove == SAN_NULLMOVE) {
+      const res = {
+        color: this._turn,
+        from: 0,
+        to: 0,
+        piece: "k",
+        flags: BITS.NULL_MOVE
+      };
+      return res;
+    }
+    let pieceType = inferPieceType(cleanMove);
+    let moves = this._moves({ legal: true, piece: pieceType });
+    for (let i = 0, len = moves.length; i < len; i++) {
+      if (cleanMove === strippedSan(this._moveToSan(moves[i], moves))) {
+        return moves[i];
+      }
+    }
+    if (strict) {
+      return null;
+    }
+    let piece = void 0;
+    let matches = void 0;
+    let from = void 0;
+    let to = void 0;
+    let promotion = void 0;
+    let overlyDisambiguated = false;
+    matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/);
+    if (matches) {
+      piece = matches[1];
+      from = matches[2];
+      to = matches[3];
+      promotion = matches[4];
+      if (from.length == 1) {
+        overlyDisambiguated = true;
+      }
+    } else {
+      matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h]?[1-8]?)x?-?([a-h][1-8])([qrbnQRBN])?/);
+      if (matches) {
+        piece = matches[1];
+        from = matches[2];
+        to = matches[3];
+        promotion = matches[4];
+        if (from.length == 1) {
+          overlyDisambiguated = true;
+        }
+      }
+    }
+    pieceType = inferPieceType(cleanMove);
+    moves = this._moves({
+      legal: true,
+      piece: piece ? piece : pieceType
+    });
+    if (!to) {
+      return null;
+    }
+    for (let i = 0, len = moves.length; i < len; i++) {
+      if (!from) {
+        if (cleanMove === strippedSan(this._moveToSan(moves[i], moves)).replace("x", "")) {
+          return moves[i];
+        }
+      } else if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[from] == moves[i].from && Ox88[to] == moves[i].to && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
+        return moves[i];
+      } else if (overlyDisambiguated) {
+        const square = algebraic(moves[i].from);
+        if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[to] == moves[i].to && (from == square[0] || from == square[1]) && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
+          return moves[i];
+        }
+      }
+    }
+    return null;
+  }
+  ascii() {
+    let s = "   +------------------------+\n";
+    for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+      if (file(i) === 0) {
+        s += " " + "87654321"[rank(i)] + " |";
+      }
+      if (this._board[i]) {
+        const piece = this._board[i].type;
+        const color = this._board[i].color;
+        const symbol = color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
+        s += " " + symbol + " ";
+      } else {
+        s += " . ";
+      }
+      if (i + 1 & 136) {
+        s += "|\n";
+        i += 8;
+      }
+    }
+    s += "   +------------------------+\n";
+    s += "     a  b  c  d  e  f  g  h";
+    return s;
+  }
+  perft(depth) {
+    const moves = this._moves({ legal: false });
+    let nodes = 0;
+    const color = this._turn;
+    for (let i = 0, len = moves.length; i < len; i++) {
+      this._makeMove(moves[i]);
+      if (!this._isKingAttacked(color)) {
+        if (depth - 1 > 0) {
+          nodes += this.perft(depth - 1);
+        } else {
+          nodes++;
+        }
+      }
+      this._undoMove();
+    }
+    return nodes;
+  }
+  setTurn(color) {
+    if (this._turn == color) {
+      return false;
+    }
+    this.move("--");
+    return true;
+  }
+  turn() {
+    return this._turn;
+  }
+  board() {
+    const output = [];
+    let row = [];
+    for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+      if (this._board[i] == null) {
+        row.push(null);
+      } else {
+        row.push({
+          square: algebraic(i),
+          type: this._board[i].type,
+          color: this._board[i].color
+        });
+      }
+      if (i + 1 & 136) {
+        output.push(row);
+        row = [];
+        i += 8;
+      }
+    }
+    return output;
+  }
+  squareColor(square) {
+    if (square in Ox88) {
+      const sq = Ox88[square];
+      return (rank(sq) + file(sq)) % 2 === 0 ? "light" : "dark";
+    }
+    return null;
+  }
+  history({ verbose = false } = {}) {
+    const reversedHistory = [];
+    const moveHistory = [];
+    while (this._history.length > 0) {
+      reversedHistory.push(this._undoMove());
+    }
+    while (true) {
+      const move2 = reversedHistory.pop();
+      if (!move2) {
+        break;
+      }
+      if (verbose) {
+        moveHistory.push(new Move(this, move2));
+      } else {
+        moveHistory.push(this._moveToSan(move2, this._moves()));
+      }
+      this._makeMove(move2);
+    }
+    return moveHistory;
+  }
+  /*
+   * Keeps track of position occurrence counts for the purpose of repetition
+   * checking. Old positions are removed from the map if their counts are reduced to 0.
+   */
+  _getPositionCount(hash3) {
+    return this._positionCount.get(hash3) ?? 0;
+  }
+  _incPositionCount() {
+    this._positionCount.set(this._hash, (this._positionCount.get(this._hash) ?? 0) + 1);
+  }
+  _decPositionCount(hash3) {
+    const currentCount = this._positionCount.get(hash3) ?? 0;
+    if (currentCount === 1) {
+      this._positionCount.delete(hash3);
+    } else {
+      this._positionCount.set(hash3, currentCount - 1);
+    }
+  }
+  _pruneComments() {
+    const reversedHistory = [];
+    const currentComments = {};
+    const copyComment = (fen) => {
+      if (fen in this._comments) {
+        currentComments[fen] = this._comments[fen];
+      }
+    };
+    while (this._history.length > 0) {
+      reversedHistory.push(this._undoMove());
+    }
+    copyComment(this.fen());
+    while (true) {
+      const move2 = reversedHistory.pop();
+      if (!move2) {
+        break;
+      }
+      this._makeMove(move2);
+      copyComment(this.fen());
+    }
+    this._comments = currentComments;
+  }
+  getComment() {
+    return this._comments[this.fen()];
+  }
+  setComment(comment) {
+    this._comments[this.fen()] = comment.replace("{", "[").replace("}", "]");
+  }
+  /**
+   * @deprecated Renamed to `removeComment` for consistency
+   */
+  deleteComment() {
+    return this.removeComment();
+  }
+  removeComment() {
+    const comment = this._comments[this.fen()];
+    delete this._comments[this.fen()];
+    return comment;
+  }
+  getComments() {
+    this._pruneComments();
+    return Object.keys(this._comments).map((fen) => {
+      return { fen, comment: this._comments[fen] };
+    });
+  }
+  /**
+   * @deprecated Renamed to `removeComments` for consistency
+   */
+  deleteComments() {
+    return this.removeComments();
+  }
+  removeComments() {
+    this._pruneComments();
+    return Object.keys(this._comments).map((fen) => {
+      const comment = this._comments[fen];
+      delete this._comments[fen];
+      return { fen, comment };
+    });
+  }
+  setCastlingRights(color, rights) {
+    for (const side of [KING, QUEEN]) {
+      if (rights[side] !== void 0) {
+        if (rights[side]) {
+          this._castling[color] |= SIDES[side];
+        } else {
+          this._castling[color] &= ~SIDES[side];
+        }
+      }
+    }
+    this._updateCastlingRights();
+    const result = this.getCastlingRights(color);
+    return (rights[KING] === void 0 || rights[KING] === result[KING]) && (rights[QUEEN] === void 0 || rights[QUEEN] === result[QUEEN]);
+  }
+  getCastlingRights(color) {
+    return {
+      [KING]: (this._castling[color] & SIDES[KING]) !== 0,
+      [QUEEN]: (this._castling[color] & SIDES[QUEEN]) !== 0
+    };
+  }
+  moveNumber() {
+    return this._moveNumber;
+  }
+};
+
+// convex/chess.js
+var CONTROLS = [[1, 0], [3, 0], [3, 2], [5, 0], [10, 0], [15, 10]];
+function clockOf(game, now) {
+  const turn = new Chess(game.fen).turn();
+  const key = turn === "w" ? "whiteMs" : "blackMs";
+  return { turn, key, left: game[key] - (now - game.turnStartedAt) };
+}
+function canMate(fen, color) {
+  const pieces = new Chess(fen).board().flat().filter((p) => p && p.color === color && p.type !== "k");
+  if (pieces.some((p) => p.type === "p" || p.type === "r" || p.type === "q")) return true;
+  return pieces.length >= 2;
+}
+async function flagIfOut(ctx, game, now) {
+  if (game.status !== "active" || !game.turnStartedAt) return false;
+  const { turn, key, left } = clockOf(game, now);
+  if (left > 0) return false;
+  const winner = turn === "w" ? "b" : "w";
+  const result = canMate(game.fen, winner) ? winner : "draw";
+  await ctx.db.patch(game._id, { status: "finished", result, reason: "vaqt", [key]: 0, updatedAt: now, ...await rate(ctx, game, result) });
+  return true;
+}
+async function scheduleFlag(ctx, gameId, ms, moveCount) {
+  await ctx.scheduler.runAfter(Math.max(0, ms) + 1e3, internal.chess.checkFlag, { gameId, moveCount });
+}
+var checkFlag = internalMutation({
+  args: { gameId: v.id("chessGames"), moveCount: v.number() },
+  handler: async (ctx, { gameId, moveCount }) => {
+    const game = await ctx.db.get(gameId);
+    if (!game || game.moves.length !== moveCount) return;
+    await flagIfOut(ctx, game, Date.now());
+  }
+});
+var claimTime = mutation({
+  args: { token: v.string(), gameId: v.id("chessGames") },
+  handler: async (ctx, { token: token2, gameId }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    await flagIfOut(ctx, game, Date.now());
+  }
+});
+async function me(ctx, token2) {
+  const scope = await getScope(ctx, token2);
+  if (scope.platformAdmin || !scope.centerId) throw new ConvexError("Shaxmat faqat markaz a'zolari uchun");
+  const user = await ctx.db.get(scope.session.userId);
+  if (!user || scope.session.role === "student" && user.status !== "active") throw new ConvexError("Foydalanuvchi topilmadi");
+  const name = scope.session.role === "student" ? user.login : user.username ?? user.fullName;
+  return { id: String(user._id), name, avatar: user.avatar ?? null, centerId: String(scope.centerId) };
+}
+var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var normalizeCode = (code2) => code2.toUpperCase().replace(/[^A-Z0-9]/g, "");
+async function profileOf(ctx, userId) {
+  return await ctx.db.query("chessProfiles").withIndex("by_user", (q2) => q2.eq("userId", userId)).first();
+}
+async function getGame(ctx, gameId, centerId) {
+  const game = await ctx.db.get(gameId);
+  if (!game || game.centerId !== centerId && !game.private) throw new ConvexError("O'yin topilmadi");
+  return game;
+}
+var isPlayer = (game, userId) => game.whiteId === userId || game.blackId === userId;
+function canView(game, userId) {
+  if (isPlayer(game, userId)) return true;
+  return game.status === "waiting" && (!game.invitedId || game.invitedId === userId);
+}
+async function newCode(ctx) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const code2 = Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+    const taken = await ctx.db.query("chessProfiles").withIndex("by_code", (q2) => q2.eq("code", code2)).first();
+    if (!taken) return code2;
+  }
+  throw new ConvexError("Kod yaratib bo'lmadi, qayta urinib ko'ring");
+}
+async function profileFor(ctx, userId, username, centerId) {
+  const existing = await profileOf(ctx, userId);
+  if (existing) return existing;
+  const id = await ctx.db.insert("chessProfiles", { userId, centerId, username, code: await newCode(ctx), rating: 1200, wins: 0, losses: 0, draws: 0, xp: 0, createdAt: Date.now() });
+  return await ctx.db.get(id);
+}
+var XP_ONLINE = { 1: 30, 0.5: 15, 0: 5 };
+var XP_AI = { 1: 10, 0.5: 5, 0: 2 };
+var MIN_MOVES_FOR_XP = 10;
+async function rate(ctx, game, result) {
+  if (!game.whiteId || !game.blackId) return {};
+  const w = await profileFor(ctx, game.whiteId, game.whiteName, game.centerId);
+  const b = await profileFor(ctx, game.blackId, game.blackName, game.centerId);
+  const rw = w.rating ?? 1200;
+  const rb = b.rating ?? 1200;
+  const score = result === "w" ? 1 : result === "b" ? 0 : 0.5;
+  const delta = Math.round(32 * (score - 1 / (1 + 10 ** ((rb - rw) / 400))));
+  const record2 = (p, s) => ({
+    wins: (p.wins ?? 0) + (s === 1 ? 1 : 0),
+    losses: (p.losses ?? 0) + (s === 0 ? 1 : 0),
+    draws: (p.draws ?? 0) + (s === 0.5 ? 1 : 0)
+  });
+  const earns = (game.moves?.length ?? 0) >= MIN_MOVES_FOR_XP;
+  const wXp = earns ? XP_ONLINE[score] : 0;
+  const bXp = earns ? XP_ONLINE[1 - score] : 0;
+  await ctx.db.patch(w._id, { rating: rw + delta, ...record2(w, score), xp: (w.xp ?? 0) + wXp });
+  await ctx.db.patch(b._id, { rating: rb - delta, ...record2(b, 1 - score), xp: (b.xp ?? 0) + bXp });
+  return { whiteDelta: delta, blackDelta: -delta, whiteXp: wXp, blackXp: bXp };
+}
+var leaderboard = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const user = await me(ctx, token2);
+    const rows = await ctx.db.query("chessProfiles").withIndex("by_center", (q2) => q2.eq("centerId", user.centerId)).collect();
+    return rows.filter((p) => (p.wins ?? 0) + (p.losses ?? 0) + (p.draws ?? 0) > 0).sort((a, b) => (b.rating ?? 1200) - (a.rating ?? 1200)).slice(0, 20).map((p) => ({ userId: p.userId, username: p.username, rating: p.rating ?? 1200, xp: p.xp ?? 0, wins: p.wins ?? 0, losses: p.losses ?? 0, draws: p.draws ?? 0 }));
+  }
+});
+var results = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const user = await me(ctx, token2);
+    const rows = await ctx.db.query("chessGames").withIndex("by_center_status", (q2) => q2.eq("centerId", user.centerId).eq("status", "finished")).order("desc").take(15);
+    return rows.map((g) => ({
+      _id: g._id,
+      whiteName: g.whiteName,
+      blackName: g.blackName,
+      result: g.result,
+      reason: g.reason,
+      whiteDelta: g.whiteDelta ?? null,
+      blackDelta: g.blackDelta ?? null,
+      moveCount: g.moves.length,
+      updatedAt: g.updatedAt
+    }));
+  }
+});
+var myGames = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const user = await me(ctx, token2);
+    const lists = await Promise.all(
+      ["waiting", "active"].map(
+        (status) => ctx.db.query("chessGames").withIndex("by_center_status", (q2) => q2.eq("centerId", user.centerId).eq("status", status)).order("desc").take(50)
+      )
+    );
+    return lists.flat().filter((g) => isPlayer(g, user.id)).map((g) => ({ _id: g._id, status: g.status, whiteName: g.whiteName, blackName: g.blackName, invitedName: g.invitedName ?? null, baseMin: g.baseMin, incSec: g.incSec, moveCount: g.moves.length }));
+  }
+});
+var myProfile = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const user = await me(ctx, token2);
+    const p = await profileOf(ctx, user.id);
+    return { username: user.name, avatar: user.avatar, code: p?.code ?? null, rating: p?.rating ?? 1200, xp: p?.xp ?? 0, wins: p?.wins ?? 0, losses: p?.losses ?? 0, draws: p?.draws ?? 0 };
+  }
+});
+var ensureProfile = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const user = await me(ctx, token2);
+    const p = await profileFor(ctx, user.id, user.name, user.centerId);
+    return p.code;
+  }
+});
+var awardAiXp = mutation({
+  args: { token: v.string(), score: v.number(), moves: v.number() },
+  handler: async (ctx, { token: token2, score, moves }) => {
+    const user = await me(ctx, token2);
+    if (![0, 0.5, 1].includes(score) || moves < MIN_MOVES_FOR_XP) return 0;
+    const p = await profileFor(ctx, user.id, user.name, user.centerId);
+    const now = Date.now();
+    if (p.aiXpAt && now - p.aiXpAt < 3e4) return 0;
+    const gain = XP_AI[score];
+    await ctx.db.patch(p._id, { xp: (p.xp ?? 0) + gain, aiXpAt: now });
+    return gain;
+  }
+});
+var myInvites = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const user = await me(ctx, token2);
+    const rows = await ctx.db.query("chessGames").withIndex("by_invited_status", (q2) => q2.eq("invitedId", user.id).eq("status", "waiting")).order("desc").take(20);
+    return rows.map((g) => ({ _id: g._id, from: g.whiteName ?? g.blackName, fromAvatar: g.whiteAvatar ?? g.blackAvatar ?? null, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt }));
+  }
+});
+var decline = mutation({
+  args: { token: v.string(), gameId: v.id("chessGames") },
+  handler: async (ctx, { token: token2, gameId }) => {
+    const user = await me(ctx, token2);
+    const game = await ctx.db.get(gameId);
+    if (!game || game.invitedId !== user.id || game.status !== "waiting") return;
+    await ctx.db.delete(gameId);
+  }
+});
+var lobby = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const { centerId } = await me(ctx, token2);
+    const [waiting, active] = await Promise.all(
+      ["waiting", "active"].map(
+        (status) => ctx.db.query("chessGames").withIndex("by_center_status", (q2) => q2.eq("centerId", centerId).eq("status", status)).order("desc").take(30)
+      )
+    );
+    const slim = (g) => ({ _id: g._id, status: g.status, whiteId: g.whiteId, whiteName: g.whiteName, blackId: g.blackId, blackName: g.blackName, whiteAvatar: g.whiteAvatar ?? null, blackAvatar: g.blackAvatar ?? null, moveCount: g.moves.length, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt });
+    const open = (g) => !g.private;
+    return { waiting: waiting.filter(open).map(slim), activeCount: active.length };
+  }
+});
+var get = query({
+  args: { token: v.string(), gameId: v.id("chessGames") },
+  handler: async (ctx, { token: token2, gameId }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    if (!canView(game, user.id)) return { _id: game._id, closed: true };
+    return game;
+  }
+});
+var create2 = mutation({
+  args: {
+    token: v.string(),
+    color: v.union(v.literal("w"), v.literal("b"), v.literal("random")),
+    baseMin: v.number(),
+    incSec: v.number(),
+    /** 'lobby' (everyone in the center sees it), 'link' (whoever gets the link) or 'code'. */
+    kind: v.optional(v.union(v.literal("lobby"), v.literal("link"), v.literal("code"))),
+    friendCode: v.optional(v.string())
+  },
+  handler: async (ctx, { token: token2, color, baseMin, incSec, kind = "lobby", friendCode }) => {
+    if (!CONTROLS.some(([m, i]) => m === baseMin && i === incSec)) throw new ConvexError("Bunday vaqt nazorati yo'q");
+    const user = await me(ctx, token2);
+    let invite = {};
+    if (kind === "code") {
+      const code2 = normalizeCode(friendCode ?? "");
+      const friend = code2 && await ctx.db.query("chessProfiles").withIndex("by_code", (q2) => q2.eq("code", code2)).first();
+      if (!friend) throw new ConvexError("Bunday kodli foydalanuvchi topilmadi");
+      if (friend.userId === user.id) throw new ConvexError("Bu o'zingizning kodingiz");
+      const friendUser = await ctx.db.get(friend.userId);
+      if (!friendUser || friendUser.status === "removed") throw new ConvexError("Bunday kodli foydalanuvchi topilmadi");
+      invite = { private: true, invitedId: friend.userId, invitedName: friend.username };
+    } else if (kind === "link") {
+      invite = { private: true };
+    }
+    const side = color === "random" ? Math.random() < 0.5 ? "w" : "b" : color;
+    const now = Date.now();
+    return await ctx.db.insert("chessGames", {
+      centerId: user.centerId,
+      status: "waiting",
+      ...invite,
+      ...side === "w" ? { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar } : { blackId: user.id, blackName: user.name, blackAvatar: user.avatar },
+      fen: new Chess().fen(),
+      moves: [],
+      baseMin,
+      incSec,
+      whiteMs: baseMin * 6e4,
+      blackMs: baseMin * 6e4,
+      createdAt: now,
+      updatedAt: now
+    });
+  }
+});
+var join = mutation({
+  args: { token: v.string(), gameId: v.id("chessGames") },
+  handler: async (ctx, { token: token2, gameId }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    if (game.status !== "waiting") throw new ConvexError("Bu o'yin allaqachon boshlangan");
+    if (game.whiteId === user.id || game.blackId === user.id) throw new ConvexError("O'z taklifingizga qo'shila olmaysiz");
+    if (game.invitedId && game.invitedId !== user.id) throw new ConvexError("Bu taklif boshqa foydalanuvchiga yuborilgan");
+    const seat = game.whiteId ? { blackId: user.id, blackName: user.name, blackAvatar: user.avatar } : { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar };
+    const now = Date.now();
+    await ctx.db.patch(gameId, { ...seat, status: "active", turnStartedAt: now, updatedAt: now });
+    if (game.whiteMs) await scheduleFlag(ctx, gameId, game.whiteMs, 0);
+  }
+});
+var move = mutation({
+  args: { token: v.string(), gameId: v.id("chessGames"), from: v.string(), to: v.string(), promotion: v.optional(v.string()) },
+  handler: async (ctx, { token: token2, gameId, from, to, promotion }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    if (game.status !== "active") throw new ConvexError("O'yin faol emas");
+    const now = Date.now();
+    if (await flagIfOut(ctx, game, now)) return;
+    const chess = new Chess(game.fen);
+    const mine2 = chess.turn() === "w" ? game.whiteId : game.blackId;
+    if (mine2 !== user.id) throw new ConvexError("Hozir sizning navbatingiz emas");
+    let m;
+    try {
+      m = chess.move({ from, to, promotion: promotion ?? "q" });
+    } catch {
+      throw new ConvexError("Noto'g'ri yurish");
+    }
+    const patch = { fen: chess.fen(), moves: [...game.moves, m.san], lastFrom: m.from, lastTo: m.to, updatedAt: now };
+    if (game.turnStartedAt) {
+      const { key, left } = clockOf(game, now);
+      patch[key] = left + (game.incSec ?? 0) * 1e3;
+      patch.turnStartedAt = now;
+    }
+    if (chess.isGameOver()) {
+      patch.status = "finished";
+      if (chess.isCheckmate()) Object.assign(patch, { result: m.color, reason: "mat" });
+      else Object.assign(patch, { result: "draw", reason: chess.isStalemate() ? "pat" : "durang" });
+      Object.assign(patch, await rate(ctx, game, patch.result));
+    }
+    await ctx.db.patch(gameId, patch);
+    if (!patch.status && game.turnStartedAt) {
+      const next2 = m.color === "w" ? game.blackMs : game.whiteMs;
+      await scheduleFlag(ctx, gameId, next2, patch.moves.length);
+    }
+  }
+});
+var leave = mutation({
+  args: { token: v.string(), gameId: v.id("chessGames") },
+  handler: async (ctx, { token: token2, gameId }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    if (game.whiteId !== user.id && game.blackId !== user.id) throw new ConvexError("Siz bu o'yinda emassiz");
+    if (game.status === "waiting") return await ctx.db.delete(gameId);
+    if (game.status !== "active") return;
+    const now = Date.now();
+    if (await flagIfOut(ctx, game, now)) return;
+    const winner = game.whiteId === user.id ? "b" : "w";
+    const patch = { status: "finished", result: winner, reason: "taslim", updatedAt: now, ...await rate(ctx, game, winner) };
+    if (game.turnStartedAt) {
+      const { key, left } = clockOf(game, now);
+      patch[key] = left;
+    }
+    await ctx.db.patch(gameId, patch);
+  }
+});
+var messages = query({
+  args: { token: v.string(), gameId: v.id("chessGames") },
+  handler: async (ctx, { token: token2, gameId }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    if (!isPlayer(game, user.id)) return [];
+    const rows = await ctx.db.query("chessMessages").withIndex("by_game", (q2) => q2.eq("gameId", gameId)).order("desc").take(60);
+    return rows.reverse().map((m) => ({ _id: m._id, userId: m.userId, name: m.name, text: m.text, createdAt: m.createdAt }));
+  }
+});
+var send = mutation({
+  args: { token: v.string(), gameId: v.id("chessGames"), text: v.string() },
+  handler: async (ctx, { token: token2, gameId, text }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    if (!isPlayer(game, user.id)) throw new ConvexError("Faqat o\u2018yinchilar yoza oladi");
+    const clean2 = text.replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!clean2) return;
+    const now = Date.now();
+    const last = await ctx.db.query("chessMessages").withIndex("by_game", (q2) => q2.eq("gameId", gameId)).order("desc").first();
+    if (last && last.userId === user.id && now - last.createdAt < 600) throw new ConvexError("Juda tez yozyapsiz");
+    await ctx.db.insert("chessMessages", { gameId, userId: user.id, name: user.name, text: clean2, createdAt: now });
+  }
+});
+
 // convex/coinBoard.js
 var coinBoard_exports = {};
 __export(coinBoard_exports, {
@@ -3219,11 +7104,11 @@ __export(games_exports, {
   activeForMe: () => activeForMe,
   answer: () => answer,
   autoReveal: () => autoReveal,
-  create: () => create2,
+  create: () => create3,
   fiftyFifty: () => fiftyFifty,
   finish: () => finish,
   getState: () => getState,
-  join: () => join,
+  join: () => join2,
   listForTeacher: () => listForTeacher,
   next: () => next,
   react: () => react,
@@ -3285,7 +7170,7 @@ async function openQuestion(ctx, game, index) {
     questionIndex: index
   });
 }
-var create2 = mutation({
+var create3 = mutation({
   args: {
     token: v.string(),
     groupId: v.id("groups"),
@@ -3367,7 +7252,7 @@ var autoReveal = internalMutation({
     }
   }
 });
-var join = mutation({
+var join2 = mutation({
   args: { token: v.string(), gameId: v.id("games"), hero: v.string() },
   handler: async (ctx, { token: token2, gameId, hero }) => {
     const game = await getGameOrThrow(ctx, gameId);
@@ -3512,7 +7397,7 @@ var getState = query({
     const revealed = game.status === "reveal" || game.status === "finished";
     const answers = showsQuestion ? await getAnswersFor(ctx, gameId, game.currentIndex) : [];
     const answerByPlayer = new Map(answers.map((a) => [a.playerId, a]));
-    const leaderboard = players.map((p, i) => ({
+    const leaderboard2 = players.map((p, i) => ({
       playerId: p._id,
       studentId: p.studentId,
       fullName: students[i]?.fullName ?? "O'quvchi",
@@ -3528,14 +7413,14 @@ var getState = query({
       lastBoost: game.status === "reveal" ? answerByPlayer.get(p._id)?.boost ?? null : null
     })).sort((a, b) => b.score - a.score || a.fullName.localeCompare(b.fullName)).map((p, i) => ({ ...p, rank: i + 1 }));
     if (game.status === "reveal") {
-      const before = [...leaderboard].sort(
+      const before = [...leaderboard2].sort(
         (a, b) => b.score - b.lastPoints - (a.score - a.lastPoints) || a.fullName.localeCompare(b.fullName)
       );
       const prevRankById = new Map(before.map((p, i) => [p.playerId, i + 1]));
-      leaderboard.forEach((p) => p.prevRank = prevRankById.get(p.playerId));
+      leaderboard2.forEach((p) => p.prevRank = prevRankById.get(p.playerId));
     }
     const teams = game.mode === "team" ? Array.from({ length: game.teamCount }, (_, team) => {
-      const members = leaderboard.filter((p) => p.team === team);
+      const members = leaderboard2.filter((p) => p.team === team);
       const total = members.reduce((sum, p) => sum + p.score, 0);
       return { team, members: members.length, score: members.length ? Math.round(total / members.length) : 0 };
     }).sort((a, b) => b.score - a.score) : [];
@@ -3557,7 +7442,7 @@ var getState = query({
     if (game.status === "reveal") {
       const best = answers.filter((a) => a.correct).sort((a, b) => a.elapsedMs - b.elapsedMs)[0];
       if (best) {
-        const p = leaderboard.find((x) => x.playerId === best.playerId);
+        const p = leaderboard2.find((x) => x.playerId === best.playerId);
         fastest = {
           fullName: p?.fullName ?? "",
           hero: p?.hero ?? null,
@@ -3569,19 +7454,19 @@ var getState = query({
     }
     const reactionRows = await ctx.db.query("gameReactions").withIndex("by_game", (q2) => q2.eq("gameId", gameId)).order("desc").take(24);
     const reactions = reactionRows.map((r) => {
-      const p = leaderboard.find((x) => x.playerId === r.playerId);
+      const p = leaderboard2.find((x) => x.playerId === r.playerId);
       return p ? { id: r._id, emoji: r.emoji, playerId: r.playerId, fullName: p.fullName, hero: p.hero, photoUrl: p.photoUrl, team: p.team } : null;
     }).filter(Boolean).reverse();
-    let me = null;
+    let me2 = null;
     let myPhotoUrl = null;
     if (viewer.role === "player") {
       const myStudent = await ctx.db.get(viewer.studentId);
       myPhotoUrl = myStudent?.avatar ?? null;
-      const mine2 = leaderboard.find((p) => p.studentId === viewer.studentId);
+      const mine2 = leaderboard2.find((p) => p.studentId === viewer.studentId);
       if (mine2) {
         const myAnswer = answerByPlayer.get(mine2.playerId);
         const row = players.find((p) => p._id === mine2.playerId);
-        me = {
+        me2 = {
           ...mine2,
           powerUps: {
             fifty: row?.fiftyAt === void 0,
@@ -3615,9 +7500,9 @@ var getState = query({
       viewerRole: viewer.role,
       question,
       answeredCount: answers.length,
-      leaderboard,
+      leaderboard: leaderboard2,
       teams,
-      me,
+      me: me2,
       myPhotoUrl,
       reactions
     };
@@ -3742,7 +7627,7 @@ async function requireOrderHandler(ctx, token2, orderId) {
 }
 async function enrich(ctx, orders, { withBalance }) {
   const cache = /* @__PURE__ */ new Map();
-  const get = async (id) => {
+  const get2 = async (id) => {
     if (!id) return null;
     if (!cache.has(id)) cache.set(id, await ctx.db.get(id));
     return cache.get(id);
@@ -3750,9 +7635,9 @@ async function enrich(ctx, orders, { withBalance }) {
   const balances = /* @__PURE__ */ new Map();
   const result = [];
   for (const order of orders) {
-    const student = await get(order.studentId);
-    const group = await get(order.groupId);
-    const handler = await get(order.handledBy);
+    const student = await get2(order.studentId);
+    const group = await get2(order.groupId);
+    const handler = await get2(order.handledBy);
     let studentBalance;
     if (withBalance) {
       if (!balances.has(order.studentId)) balances.set(order.studentId, await getAvailable(ctx, order.studentId));
@@ -4024,7 +7909,7 @@ var setPin = action({
 var gifts_exports = {};
 __export(gifts_exports, {
   adjustPrices: () => adjustPrices,
-  create: () => create3,
+  create: () => create4,
   importProductCatalog: () => importProductCatalog,
   list: () => list5,
   remove: () => remove,
@@ -4055,7 +7940,7 @@ var list5 = query({
     return await ctx.db.query("gifts").withIndex("by_center", (q2) => q2.eq("centerId", scope.centerId)).collect();
   }
 });
-var create3 = mutation({
+var create4 = mutation({
   args: {
     token: v.string(),
     name: v.string(),
@@ -4391,7 +8276,7 @@ var importProductCatalog = internalMutation({
 // convex/groups.js
 var groups_exports = {};
 __export(groups_exports, {
-  create: () => create4,
+  create: () => create5,
   list: () => list6,
   remove: () => remove2,
   requireGroupOwnerToken: () => requireGroupOwnerToken,
@@ -4417,7 +8302,7 @@ function cleanFields({ name, startTime, endTime, ...rest }) {
   if (endTime <= startTime) throw new ConvexError("Dars tugash vaqti boshlanish vaqtidan keyin bo'lishi kerak");
   return { name: trimmed, startTime, endTime, ...rest };
 }
-var create4 = mutation({
+var create5 = mutation({
   args: { token: v.string(), name: v.string(), ...groupFields },
   handler: async (ctx, { token: token2, ...fields }) => {
     const scope = await getScope(ctx, token2);
@@ -4456,7 +8341,7 @@ __export(homework_exports, {
   checkFailed: () => checkFailed,
   checkInput: () => checkInput,
   cleanHomeworkContent: () => cleanHomeworkContent,
-  create: () => create5,
+  create: () => create6,
   finish: () => finish2,
   forGroup: () => forGroup,
   generateScope: () => generateScope,
@@ -4663,7 +8548,7 @@ async function insertHomework(ctx, { groupId, lesson, teacherId, content, dueAt 
   );
   return homeworkId;
 }
-var create5 = mutation({
+var create6 = mutation({
   args: {
     token: v.string(),
     groupId: v.id("groups"),
@@ -6605,19 +10490,19 @@ var restoreBotirxon = internalMutation({
   handler: async (ctx, { dryRun }) => {
     const student = await ctx.db.query("students").withIndex("by_login", (q2) => q2.eq("login", LOGIN)).unique();
     if (!student) throw new Error("student not found");
-    const me = await ctx.db.query("townPlayers").withIndex("by_user", (q2) => q2.eq("userId", student._id)).unique();
-    if (!me) throw new Error("town player not found");
+    const me2 = await ctx.db.query("townPlayers").withIndex("by_user", (q2) => q2.eq("userId", student._id)).unique();
+    if (!me2) throw new Error("town player not found");
     const already = await ctx.db.query("notifications").withIndex("by_recipient", (q2) => q2.eq("recipientId", student._id)).collect();
     if (already.some((n) => n.type === "town_restored")) throw new Error("already restored");
-    const allSales = (await ctx.db.query("townSales").collect()).filter((s) => s.townKey === me.townKey).sort((a, b) => a.at - b.at);
+    const allSales = (await ctx.db.query("townSales").collect()).filter((s) => s.townKey === me2.townKey).sort((a, b) => a.at - b.at);
     const windowSales = allSales.filter((s) => s.at >= FROM && s.at < TO);
-    const sales = windowSales.filter((s) => s.sellerId === me._id || s.buyerId === me._id);
-    const received = sales.filter((s) => s.sellerId === me._id).reduce((sum, s) => sum + s.price, 0);
-    const paid = sales.filter((s) => s.buyerId === me._id).reduce((sum, s) => sum + s.price, 0);
+    const sales = windowSales.filter((s) => s.sellerId === me2._id || s.buyerId === me2._id);
+    const received = sales.filter((s) => s.sellerId === me2._id).reduce((sum, s) => sum + s.price, 0);
+    const paid = sales.filter((s) => s.buyerId === me2._id).reduce((sum, s) => sum + s.price, 0);
     const refund = Math.max(0, paid - received);
     const stolen = /* @__PURE__ */ new Map();
     for (const s of sales) {
-      if (s.what === "plot" && s.sellerId === me._id && !stolen.has(s.plotId)) stolen.set(s.plotId, s);
+      if (s.what === "plot" && s.sellerId === me2._id && !stolen.has(s.plotId)) stolen.set(s.plotId, s);
     }
     const flows = /* @__PURE__ */ new Map();
     const profitAt = /* @__PURE__ */ new Map();
@@ -6627,7 +10512,7 @@ var restoreBotirxon = internalMutation({
         [s.buyerId, "paid"],
         [s.sellerId, "got"]
       ]) {
-        if (playerId === me._id) continue;
+        if (playerId === me2._id) continue;
         const key = `${playerId}|${s.plotId}`;
         if (!flows.has(key)) flows.set(key, { playerId, paid: 0, got: 0 });
         const f = flows.get(key);
@@ -6645,9 +10530,9 @@ var restoreBotirxon = internalMutation({
     const demolishedBy = /* @__PURE__ */ new Map();
     for (const [plotId, sale] of stolen) {
       buyers.add(sale.buyerId);
-      const row = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", me.townKey).eq("plotId", plotId)).first();
+      const row = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", me2.townKey).eq("plotId", plotId)).first();
       if (!row) continue;
-      if (row.ownerId === me._id) {
+      if (row.ownerId === me2._id) {
         plots.push({ plot: PLOT_BY_ID[plotId]?.number, action: "already his" });
         continue;
       }
@@ -6664,7 +10549,7 @@ var restoreBotirxon = internalMutation({
       if (dryRun) continue;
       if (holder) await cancelQuizzesOn(ctx, holder._id, plotId);
       await ctx.db.patch(row._id, {
-        ownerId: me._id,
+        ownerId: me2._id,
         salePrice: void 0,
         floors,
         ...reset && floors === 0 ? { kind: void 0, design: void 0, builtAt: void 0 } : {},
@@ -6727,12 +10612,12 @@ var restoreBotirxon = internalMutation({
     }
     const report = {
       dryRun,
-      botirxon: { moneyNow: me.money, received, paid, refund, moneyAfter: me.money + refund },
+      botirxon: { moneyNow: me2.money, received, paid, refund, moneyAfter: me2.money + refund },
       plots,
       penalties: penalties.map((p) => Object.fromEntries(Object.entries(p).filter(([key]) => key !== "userId")))
     };
     if (dryRun) return report;
-    await ctx.db.patch(me._id, { money: me.money + refund });
+    await ctx.db.patch(me2._id, { money: me2.money + refund });
     for (const p of penalties) {
       let extra = "";
       if (p.profit > 0) {
@@ -6753,7 +10638,7 @@ __export(lessonQuiz_exports, {
   activeForMe: () => activeForMe2,
   answer: () => answer2,
   close: () => close,
-  create: () => create6,
+  create: () => create7,
   getForTeacher: () => getForTeacher,
   getMine: () => getMine,
   leftScreen: () => leftScreen,
@@ -6853,7 +10738,7 @@ async function recordAnswer(ctx, quiz, attempt, selectedIndex, correct, extra = 
   if (!done) await scheduleTimeout(ctx, quiz, { ...attempt, ...patch });
   return { correct, done, correctCount: patch.correctCount };
 }
-var create6 = mutation({
+var create7 = mutation({
   args: {
     token: v.string(),
     groupId: v.id("groups"),
@@ -8827,7 +12712,7 @@ var removeMyAvatar = mutation({
 var studentsActions_exports = {};
 __export(studentsActions_exports, {
   changeMyPassword: () => changeMyPassword,
-  create: () => create7,
+  create: () => create8,
   resetStudentPassword: () => resetStudentPassword,
   revealPassword: () => revealPassword,
   setStudentPassword: () => setStudentPassword,
@@ -8873,7 +12758,7 @@ function generateStudentLogin(fullName, existingLogins = []) {
 }
 
 // convex/studentsActions.js
-var create7 = action({
+var create8 = action({
   args: { token: v.string(), groupId: v.id("groups"), fullName: v.string() },
   handler: async (ctx, { token: token2, groupId, fullName }) => {
     await ctx.runQuery(internal.groups.requireGroupOwnerToken, { token: token2, groupId });
@@ -8917,12 +12802,12 @@ function checkNewPassword(password, login) {
 var changeMyPassword = action({
   args: { token: v.string(), currentPassword: v.string(), newPassword: v.string() },
   handler: async (ctx, { token: token2, currentPassword, newPassword }) => {
-    const me = await ctx.runQuery(internal.students.getMyPasswordContext, { token: token2 });
-    if (!verifyPassword(currentPassword, me.passwordHash)) throw new ConvexError("Joriy parol noto'g'ri");
-    checkNewPassword(newPassword, me.login);
+    const me2 = await ctx.runQuery(internal.students.getMyPasswordContext, { token: token2 });
+    if (!verifyPassword(currentPassword, me2.passwordHash)) throw new ConvexError("Joriy parol noto'g'ri");
+    checkNewPassword(newPassword, me2.login);
     if (newPassword === currentPassword) throw new ConvexError("Yangi parol eskisidan farq qilsin");
     return await ctx.runMutation(internal.students.savePassword, {
-      studentId: me.studentId,
+      studentId: me2.studentId,
       passwordHash: hashPassword(newPassword),
       passwordEnc: encryptPassword(newPassword),
       keepToken: token2
@@ -9183,7 +13068,7 @@ var unassign = mutation({
 // convex/testQuestions.js
 var testQuestions_exports = {};
 __export(testQuestions_exports, {
-  create: () => create8,
+  create: () => create9,
   generateUploadUrl: () => generateUploadUrl2,
   listForTeacher: () => listForTeacher3,
   remove: () => remove4,
@@ -9216,7 +13101,7 @@ var listForTeacher3 = query({
     );
   }
 });
-var create8 = mutation({
+var create9 = mutation({
   args: {
     token: v.string(),
     testId: v.id("tests"),
@@ -9276,7 +13161,7 @@ var remove4 = mutation({
 // convex/tests.js
 var tests_exports = {};
 __export(tests_exports, {
-  create: () => create9,
+  create: () => create10,
   importPresets: () => importPresets,
   listForTeacher: () => listForTeacher4,
   remove: () => remove5,
@@ -12053,7 +15938,7 @@ var listForTeacher4 = query({
     return rows.sort((a, b) => b._creationTime - a._creationTime);
   }
 });
-var create9 = mutation({
+var create10 = mutation({
   args: { token: v.string(), title: v.string(), subject: v.optional(v.string()), section: v.optional(v.string()) },
   handler: async (ctx, { token: token2, title, subject, section }) => {
     const scope = await getScope(ctx, token2);
@@ -12151,7 +16036,7 @@ __export(town_exports, {
   getTownMe: () => getTownMe,
   giveCharity: () => giveCharity,
   insurePlot: () => insurePlot,
-  join: () => join2,
+  join: () => join3,
   learnedRefs: () => learnedRefs,
   learningProfile: () => learningProfile,
   listCar: () => listCar,
@@ -12251,18 +16136,18 @@ async function findMe(ctx, userId) {
 }
 async function requireMe(ctx, token2) {
   const { townKey, userId } = await resolveTownUser(ctx, token2);
-  const me = await findMe(ctx, userId);
-  if (!me) throw new ConvexError("Avval shaharchaga qo'shiling");
-  return { me, townKey };
+  const me2 = await findMe(ctx, userId);
+  if (!me2) throw new ConvexError("Avval shaharchaga qo'shiling");
+  return { me: me2, townKey };
 }
-function spend(me, amount) {
-  if (me.money < amount) throw new ConvexError("Pulingiz yetmaydi");
-  return me.money - amount;
+function spend(me2, amount) {
+  if (me2.money < amount) throw new ConvexError("Pulingiz yetmaydi");
+  return me2.money - amount;
 }
-function bankNow(me, now, rate) {
-  const bal = me.bankBalance ?? 0;
-  if (!bal || !me.bankAt || !rate) return bal;
-  return Math.floor(bal * (1 + rate * ((now - me.bankAt) / 36e5)));
+function bankNow(me2, now, rate2) {
+  const bal = me2.bankBalance ?? 0;
+  if (!bal || !me2.bankAt || !rate2) return bal;
+  return Math.floor(bal * (1 + rate2 * ((now - me2.bankAt) / 36e5)));
 }
 function townEconomy(players, plots) {
   const incomePerHour = plots.reduce((sum, p) => sum + BUILDING_KINDS[kindOf(p)].income * p.floors, 0);
@@ -12380,12 +16265,12 @@ var getTownMe = query({
   handler: async (ctx, { token: token2 }) => {
     const { townKey, userId, role } = await resolveTownUser(ctx, token2);
     const viewer = { staff: role === "teacher" };
-    const me = await findMe(ctx, userId);
-    if (!me) return { viewer, me: null };
+    const me2 = await findMe(ctx, userId);
+    if (!me2) return { viewer, me: null };
     const now = Date.now();
-    const rate = await townRate(ctx, townKey);
-    const myPlots = (await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).collect()).filter((x) => x.townKey === townKey);
-    const saleRows = await ctx.db.query("townSales").withIndex("by_seller", (q2) => q2.eq("sellerId", me._id)).order("desc").take(5);
+    const rate2 = await townRate(ctx, townKey);
+    const myPlots = (await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me2._id)).collect()).filter((x) => x.townKey === townKey);
+    const saleRows = await ctx.db.query("townSales").withIndex("by_seller", (q2) => q2.eq("sellerId", me2._id)).order("desc").take(5);
     const sales = [];
     for (const x of saleRows) {
       const buyer = await ctx.db.query("townRoster").withIndex("by_player", (q2) => q2.eq("playerId", x.buyerId)).unique();
@@ -12394,32 +16279,32 @@ var getTownMe = query({
     return {
       viewer,
       me: {
-        id: me._id,
-        nickname: me.nickname,
-        color: me.color,
-        money: me.money,
-        car: me.car ?? null,
-        carCollectAt: me.carCollectAt ?? null,
-        nextBonusAt: (me.lastBonusAt ?? 0) + TOWN.BONUS_COOLDOWN_MS,
-        learnCorrect: me.learnCorrect ?? 0,
-        learnEarned: me.learnEarned ?? 0,
-        buildCooldownUntil: me.buildCooldownUntil ?? 0,
-        bankBalance: bankNow(me, now, rate),
-        loan: me.loan ?? 0,
-        loanLimit: loanLimit(me, myPlots),
-        zakatPaid: me.zakatPaid ?? 0,
-        mudarabaProfit: me.mudarabaProfit ?? 0,
-        helpAt: me.helpAt ?? 0,
-        scholarUntil: me.scholarUntil ?? 0,
-        builderKits: me.builderKits ?? 0,
-        carInDeal: !!me.carDealId,
+        id: me2._id,
+        nickname: me2.nickname,
+        color: me2.color,
+        money: me2.money,
+        car: me2.car ?? null,
+        carCollectAt: me2.carCollectAt ?? null,
+        nextBonusAt: (me2.lastBonusAt ?? 0) + TOWN.BONUS_COOLDOWN_MS,
+        learnCorrect: me2.learnCorrect ?? 0,
+        learnEarned: me2.learnEarned ?? 0,
+        buildCooldownUntil: me2.buildCooldownUntil ?? 0,
+        bankBalance: bankNow(me2, now, rate2),
+        loan: me2.loan ?? 0,
+        loanLimit: loanLimit(me2, myPlots),
+        zakatPaid: me2.zakatPaid ?? 0,
+        mudarabaProfit: me2.mudarabaProfit ?? 0,
+        helpAt: me2.helpAt ?? 0,
+        scholarUntil: me2.scholarUntil ?? 0,
+        builderKits: me2.builderKits ?? 0,
+        carInDeal: !!me2.carDealId,
         sales,
-        claims: (await ctx.db.query("townClaims").withIndex("by_player", (q2) => q2.eq("playerId", me._id)).order("desc").take(5)).map((c2) => ({ id: c2._id, label: c2.label, amount: c2.amount, status: c2.status, note: c2.note ?? null, createdAt: c2.createdAt }))
+        claims: (await ctx.db.query("townClaims").withIndex("by_player", (q2) => q2.eq("playerId", me2._id)).order("desc").take(5)).map((c2) => ({ id: c2._id, label: c2.label, amount: c2.amount, status: c2.status, note: c2.note ?? null, createdAt: c2.createdAt }))
       }
     };
   }
 });
-var join2 = mutation2({
+var join3 = mutation2({
   args: { token: v.string(), nickname: v.string(), color: v.string() },
   handler: async (ctx, { token: token2, nickname, color }) => {
     const { townKey, userId } = await resolveTownUser(ctx, token2);
@@ -12447,36 +16332,36 @@ var join2 = mutation2({
 var buyPlot = mutation2({
   args: { token: v.string(), plotId: v.string() },
   handler: async (ctx, { token: token2, plotId }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const plot = PLOT_BY_ID[plotId];
     if (!plot || plot.public) throw new ConvexError("Bu joy sotilmaydi");
     const owned = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", townKey).eq("plotId", plotId)).first();
     if (owned) throw new ConvexError("Bu joyni kimdir sotib olgan");
-    await ctx.db.patch(me._id, { money: spend(me, plot.price) });
+    await ctx.db.patch(me2._id, { money: spend(me2, plot.price) });
     await ctx.db.insert("townPlots", {
       townKey,
       plotId,
-      ownerId: me._id,
+      ownerId: me2._id,
       floors: 0,
       style: HOUSE_STYLES[Math.floor(Math.random() * HOUSE_STYLES.length)].id,
       boughtAt: Date.now()
     });
   }
 });
-function buildCost(me, kind, floors) {
+function buildCost(me2, kind, floors) {
   const cost = stageCost(kind, floors);
-  return (me.builderKits ?? 0) > 0 ? Math.round(cost * 0.75) : cost;
+  return (me2.builderKits ?? 0) > 0 ? Math.round(cost * 0.75) : cost;
 }
-async function requireMyPlot(ctx, me, townKey, plotId) {
+async function requireMyPlot(ctx, me2, townKey, plotId) {
   const row = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", townKey).eq("plotId", plotId)).first();
-  if (!row || row.ownerId !== me._id) throw new ConvexError("Bu sizning joyingiz emas");
+  if (!row || row.ownerId !== me2._id) throw new ConvexError("Bu sizning joyingiz emas");
   return row;
 }
 var setStyle = mutation2({
   args: { token: v.string(), plotId: v.string(), style: v.string() },
   handler: async (ctx, { token: token2, plotId, style }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
-    const row = await requireMyPlot(ctx, me, townKey, plotId);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
+    const row = await requireMyPlot(ctx, me2, townKey, plotId);
     if (!HOUSE_STYLES.some((s) => s.id === style)) throw new ConvexError("Uslub noto'g'ri");
     await ctx.db.patch(row._id, { style });
   }
@@ -12484,39 +16369,39 @@ var setStyle = mutation2({
 var buyCar = mutation2({
   args: { token: v.string(), model: v.string(), color: v.string() },
   handler: async (ctx, { token: token2, model, color }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const car = CAR_MODELS.find((c2) => c2.id === model);
     if (!car || !CAR_COLORS.includes(color)) throw new ConvexError("Mashina noto'g'ri");
-    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).collect();
+    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me2._id)).collect();
     if (!myPlots.some((p) => p.townKey === townKey)) throw new ConvexError("Mashinani qo'yish uchun avval hovli sotib oling");
-    const tradeIn = me.car ? Math.round((CAR_MODELS.find((c2) => c2.id === me.car.model)?.price ?? 0) / 2) : 0;
-    const cost = me.car?.model === model ? 500 : car.price - tradeIn;
-    await ctx.db.patch(me._id, {
-      money: spend(me, cost),
+    const tradeIn = me2.car ? Math.round((CAR_MODELS.find((c2) => c2.id === me2.car.model)?.price ?? 0) / 2) : 0;
+    const cost = me2.car?.model === model ? 500 : car.price - tradeIn;
+    await ctx.db.patch(me2._id, {
+      money: spend(me2, cost),
       car: { model, color },
-      ...me.car?.model === model ? {} : { carCollectAt: Date.now() }
+      ...me2.car?.model === model ? {} : { carCollectAt: Date.now() }
     });
-    await syncRoster(ctx, me._id);
+    await syncRoster(ctx, me2._id);
   }
 });
 var claimBonus = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
-    const { me } = await requireMe(ctx, token2);
+    const { me: me2 } = await requireMe(ctx, token2);
     const now = Date.now();
-    if (now < (me.lastBonusAt ?? 0) + TOWN.BONUS_COOLDOWN_MS) throw new ConvexError("Bonusni hali olib bo'lmaydi");
-    await ctx.db.patch(me._id, { money: me.money + TOWN.DAILY_BONUS, lastBonusAt: now });
+    if (now < (me2.lastBonusAt ?? 0) + TOWN.BONUS_COOLDOWN_MS) throw new ConvexError("Bonusni hali olib bo'lmaydi");
+    await ctx.db.patch(me2._id, { money: me2.money + TOWN.DAILY_BONUS, lastBonusAt: now });
   }
 });
 var collectCarIncome = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
-    const { me } = await requireMe(ctx, token2);
-    if (!me.car) throw new ConvexError("Mashinangiz yo'q");
+    const { me: me2 } = await requireMe(ctx, token2);
+    if (!me2.car) throw new ConvexError("Mashinangiz yo'q");
     const now = Date.now();
-    const amount = pendingCarIncome(me.car.model, me.carCollectAt, now);
+    const amount = pendingCarIncome(me2.car.model, me2.carCollectAt, now);
     if (amount < 100) throw new ConvexError("Hali yig'iladigan daromad yo'q");
-    await ctx.db.patch(me._id, { money: me.money + amount, carCollectAt: now });
+    await ctx.db.patch(me2._id, { money: me2.money + amount, carCollectAt: now });
     return amount;
   }
 });
@@ -12680,9 +16565,9 @@ var learnedRefs = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const { userId } = await resolveTownUser(ctx, token2);
-    const me = await findMe(ctx, userId);
-    if (!me) return [];
-    const rows = await ctx.db.query("townLearned").withIndex("by_player", (q2) => q2.eq("playerId", me._id)).collect();
+    const me2 = await findMe(ctx, userId);
+    if (!me2) return [];
+    const rows = await ctx.db.query("townLearned").withIndex("by_player", (q2) => q2.eq("playerId", me2._id)).collect();
     return rows.filter((r) => r.correctCount > 0).map((r) => r.ref);
   }
 });
@@ -12702,29 +16587,29 @@ var quizStart = mutation2({
     topicKey: v.optional(v.string())
   },
   handler: async (ctx, { token: token2, kind, plotId, topicKey }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
-    const old = await activeQuiz(ctx, me._id);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
+    const old = await activeQuiz(ctx, me2._id);
     if (old) await ctx.db.patch(old._id, { status: "cancelled" });
     const { topics, currentKey } = await buildTopics(ctx, token2);
     if (topics.length === 0) throw new ConvexError("Hali savollar yo'q \u2014 ustozingizdan test biriktirishni so'rang");
-    const learned = await learnedMap(ctx, me._id);
+    const learned = await learnedMap(ctx, me2._id);
     let count = LEARN.LIBRARY_QUESTIONS;
     let need = 0;
     if (kind === "collect") {
       if (!plotId) throw new ConvexError("Hovli tanlanmagan");
-      const row = await requireMyPlot(ctx, me, townKey, plotId);
+      const row = await requireMyPlot(ctx, me2, townKey, plotId);
       if (pendingIncome(kindOf(row), row.floors, row.lastCollectAt, Date.now()) < 100) throw new ConvexError("Hali yig'iladigan daromad yo'q");
       count = 1;
     }
     if (kind === "build") {
       if (!plotId) throw new ConvexError("Hovli tanlanmagan");
-      const row = await requireMyPlot(ctx, me, townKey, plotId);
+      const row = await requireMyPlot(ctx, me2, townKey, plotId);
       const bk = kindOf(row);
       if (row.floors >= BUILDING_KINDS[bk].maxFloors) throw new ConvexError("Bino eng baland qavatga yetgan");
       const next2 = nextStage(bk, row.floors);
-      if (me.money < buildCost(me, bk, row.floors)) throw new ConvexError("Qurilish uchun pul yetmaydi \u2014 kutubxonada ishlang");
-      if ((me.buildCooldownUntil ?? 0) > Date.now()) {
-        const sec = Math.ceil(((me.buildCooldownUntil ?? 0) - Date.now()) / 1e3);
+      if (me2.money < buildCost(me2, bk, row.floors)) throw new ConvexError("Qurilish uchun pul yetmaydi \u2014 kutubxonada ishlang");
+      if ((me2.buildCooldownUntil ?? 0) > Date.now()) {
+        const sec = Math.ceil(((me2.buildCooldownUntil ?? 0) - Date.now()) / 1e3);
         throw new ConvexError(`Imtihonni ${sec} soniyadan keyin qayta topshirish mumkin`);
       }
       count = LEARN.examQuestions(next2);
@@ -12742,7 +16627,7 @@ var quizStart = mutation2({
     if (refs.length === 0) throw new ConvexError("Bu mavzuda savol yo'q");
     if (kind === "build" && refs.length < count) need = Math.max(1, refs.length - 1);
     return await ctx.db.insert("townQuizzes", {
-      playerId: me._id,
+      playerId: me2._id,
       kind,
       ...plotId ? { plotId } : {},
       refs,
@@ -12760,12 +16645,12 @@ var quizState = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const { userId } = await resolveTownUser(ctx, token2);
-    const me = await findMe(ctx, userId);
-    if (!me) return null;
-    const quiz = await activeQuiz(ctx, me._id);
+    const me2 = await findMe(ctx, userId);
+    if (!me2) return null;
+    const quiz = await activeQuiz(ctx, me2._id);
     if (!quiz) return null;
     const q2 = await loadQuestion(ctx, quiz.refs[quiz.index]);
-    const learned = await ctx.db.query("townLearned").withIndex("by_player", (x) => x.eq("playerId", me._id).eq("ref", quiz.refs[quiz.index])).first();
+    const learned = await ctx.db.query("townLearned").withIndex("by_player", (x) => x.eq("playerId", me2._id).eq("ref", quiz.refs[quiz.index])).first();
     return {
       id: quiz._id,
       kind: quiz.kind,
@@ -12784,22 +16669,22 @@ var quizState = query({
 var quizAnswer = mutation2({
   args: { token: v.string(), quizId: v.id("townQuizzes"), index: v.number(), selectedIndex: v.number() },
   handler: async (ctx, { token: token2, quizId, index, selectedIndex }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const quiz = await ctx.db.get(quizId);
-    if (!quiz || quiz.playerId !== me._id || quiz.status !== "active") throw new ConvexError("Sessiya topilmadi");
+    if (!quiz || quiz.playerId !== me2._id || quiz.status !== "active") throw new ConvexError("Sessiya topilmadi");
     if (quiz.index !== index) throw new ConvexError("Bu savolga allaqachon javob berilgan");
     const ref = quiz.refs[index];
     const q2 = await loadQuestion(ctx, ref);
     const seed = `${quiz._id}:${index}`;
     const correct = !!q2 && storedIndex(selectedIndex, seed, q2.options.length) === q2.correctIndex;
-    const learnedRow = await ctx.db.query("townLearned").withIndex("by_player", (x) => x.eq("playerId", me._id).eq("ref", ref)).first();
+    const learnedRow = await ctx.db.query("townLearned").withIndex("by_player", (x) => x.eq("playerId", me2._id).eq("ref", ref)).first();
     let reward = 0;
     const streak = correct ? quiz.streak + 1 : 0;
     if (correct) {
       if (quiz.kind === "library") {
         const known = (learnedRow?.correctCount ?? 0) > 0;
         reward = (known ? LEARN.REPEAT_REWARD : LEARN.NEW_REWARD) + Math.min((streak - 1) * LEARN.STREAK_BONUS, LEARN.MAX_STREAK_BONUS);
-        if ((me.scholarUntil ?? 0) > Date.now()) reward = Math.round(reward * 1.5);
+        if ((me2.scholarUntil ?? 0) > Date.now()) reward = Math.round(reward * 1.5);
       }
     }
     if (q2) {
@@ -12812,7 +16697,7 @@ var quizAnswer = mutation2({
         });
       } else {
         await ctx.db.insert("townLearned", {
-          playerId: me._id,
+          playerId: me2._id,
           ref,
           topic: q2.topicKey,
           correctCount: correct ? 1 : 0,
@@ -12830,11 +16715,11 @@ var quizAnswer = mutation2({
     let built = null;
     let collected = 0;
     let kitUsed = false;
-    let money = me.money + reward;
+    let money = me2.money + reward;
     if (finished || cannotPass) {
       if (quiz.kind === "collect") {
         status = "done";
-        const row = await requireMyPlot(ctx, me, townKey, quiz.plotId);
+        const row = await requireMyPlot(ctx, me2, townKey, quiz.plotId);
         const pending = pendingIncome(kindOf(row), row.floors, row.lastCollectAt, Date.now());
         collected = correct ? pending : Math.floor(pending / 2);
         money += collected;
@@ -12842,13 +16727,13 @@ var quizAnswer = mutation2({
       } else if (quiz.kind !== "build") status = "done";
       else if (correctTotal >= quiz.need) {
         status = "passed";
-        const row = await requireMyPlot(ctx, me, townKey, quiz.plotId);
+        const row = await requireMyPlot(ctx, me2, townKey, quiz.plotId);
         const bk = kindOf(row);
         const max = BUILDING_KINDS[bk].maxFloors;
-        const cost = buildCost(me, bk, row.floors);
+        const cost = buildCost(me2, bk, row.floors);
         if (row.floors < max && money >= cost) {
           money -= cost;
-          kitUsed = (me.builderKits ?? 0) > 0;
+          kitUsed = (me2.builderKits ?? 0) > 0;
           const floors = Math.min(max, row.floors + BUILDING_KINDS[bk].step);
           await ctx.db.patch(row._id, {
             floors,
@@ -12868,14 +16753,14 @@ var quizAnswer = mutation2({
       earned: quiz.earned + reward,
       status
     });
-    await ctx.db.patch(me._id, {
+    await ctx.db.patch(me2._id, {
       money,
-      learnCorrect: (me.learnCorrect ?? 0) + (correct ? 1 : 0),
-      learnEarned: (me.learnEarned ?? 0) + reward,
+      learnCorrect: (me2.learnCorrect ?? 0) + (correct ? 1 : 0),
+      learnEarned: (me2.learnEarned ?? 0) + reward,
       ...status === "failed" ? { buildCooldownUntil: Date.now() + LEARN.FAIL_COOLDOWN_MS } : {},
-      ...kitUsed ? { builderKits: (me.builderKits ?? 1) - 1 } : {}
+      ...kitUsed ? { builderKits: (me2.builderKits ?? 1) - 1 } : {}
     });
-    if (status !== "active") await syncRoster(ctx, me._id);
+    if (status !== "active") await syncRoster(ctx, me2._id);
     return {
       correct,
       correctIndex: q2 ? shownIndex(q2.correctIndex, seed, q2.options.length) : null,
@@ -12896,17 +16781,17 @@ var quizAnswer = mutation2({
 var quizCancel = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
-    const { me } = await requireMe(ctx, token2);
-    const quiz = await activeQuiz(ctx, me._id);
+    const { me: me2 } = await requireMe(ctx, token2);
+    const quiz = await activeQuiz(ctx, me2._id);
     if (quiz) await ctx.db.patch(quiz._id, { status: "cancelled" });
-    await syncRoster(ctx, me._id);
+    await syncRoster(ctx, me2._id);
   }
 });
 var setPlan = mutation2({
   args: { token: v.string(), plotId: v.string(), kind: v.string(), design: v.string() },
   handler: async (ctx, { token: token2, plotId, kind, design }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
-    const row = await requireMyPlot(ctx, me, townKey, plotId);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
+    const row = await requireMyPlot(ctx, me2, townKey, plotId);
     const k = BUILDING_KINDS[kind];
     if (!k || !k.designs.some((d) => d.id === design)) throw new ConvexError("Dizayn noto'g'ri");
     if (row.floors > 0 && kindOf(row) !== kind) throw new ConvexError("Qurilgan bino turini o'zgartirib bo'lmaydi");
@@ -12917,73 +16802,73 @@ var setPlan = mutation2({
 var upgradeKind = mutation2({
   args: { token: v.string(), plotId: v.string() },
   handler: async (ctx, { token: token2, plotId }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
-    const row = await requireMyPlot(ctx, me, townKey, plotId);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
+    const row = await requireMyPlot(ctx, me2, townKey, plotId);
     const up = upgradeOf(PLOT_BY_ID[plotId], kindOf(row), row.floors);
     if (!up) throw new ConvexError("Bu binoni hozircha kattalashtirib bo'lmaydi");
     await ctx.db.patch(row._id, { kind: up.kind, design: up.design });
   }
 });
-function loanLimit(me, myPlots) {
+function loanLimit(me2, myPlots) {
   const assets = myPlots.reduce((sum, p) => sum + estimateValue(PLOT_BY_ID[p.plotId], p), 0);
   return Math.round(Math.min(BANK.LOAN_MAX, Math.max(BANK.LOAN_MIN_LIMIT, assets * 0.5)) / 100) * 100;
 }
-async function settleBank(ctx, me, townKey, now) {
-  const rate = await townRate(ctx, townKey);
-  const settled = bankNow(me, now, rate);
-  const profit = settled - (me.bankBalance ?? 0);
-  return { bankBalance: settled, bankAt: now, mudarabaProfit: (me.mudarabaProfit ?? 0) + Math.max(0, profit) };
+async function settleBank(ctx, me2, townKey, now) {
+  const rate2 = await townRate(ctx, townKey);
+  const settled = bankNow(me2, now, rate2);
+  const profit = settled - (me2.bankBalance ?? 0);
+  return { bankBalance: settled, bankAt: now, mudarabaProfit: (me2.mudarabaProfit ?? 0) + Math.max(0, profit) };
 }
 var bankDeposit = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const a = Math.floor(amount);
     if (!(a > 0)) throw new ConvexError("Summa noto'g'ri");
-    const bank = await settleBank(ctx, me, townKey, Date.now());
-    await ctx.db.patch(me._id, { ...bank, money: spend(me, a), bankBalance: bank.bankBalance + a });
-    await syncRoster(ctx, me._id);
+    const bank = await settleBank(ctx, me2, townKey, Date.now());
+    await ctx.db.patch(me2._id, { ...bank, money: spend(me2, a), bankBalance: bank.bankBalance + a });
+    await syncRoster(ctx, me2._id);
   }
 });
 var bankWithdraw = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
-    const bank = await settleBank(ctx, me, townKey, Date.now());
+    const { me: me2, townKey } = await requireMe(ctx, token2);
+    const bank = await settleBank(ctx, me2, townKey, Date.now());
     const a = Math.min(Math.floor(amount), bank.bankBalance);
     if (!(a > 0)) throw new ConvexError("Bankda pul yo'q");
-    await ctx.db.patch(me._id, { ...bank, money: me.money + a, bankBalance: bank.bankBalance - a });
-    await syncRoster(ctx, me._id);
+    await ctx.db.patch(me2._id, { ...bank, money: me2.money + a, bankBalance: bank.bankBalance - a });
+    await syncRoster(ctx, me2._id);
   }
 });
 var qardTake = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
-    const { me } = await requireMe(ctx, token2);
+    const { me: me2 } = await requireMe(ctx, token2);
     const a = Math.floor(amount);
     if (!(a > 0)) throw new ConvexError("Summa noto'g'ri");
-    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).collect();
-    const limit = loanLimit(me, myPlots);
-    if ((me.loan ?? 0) + a > limit) throw new ConvexError(`Qarz chegarasi ${limit.toLocaleString("en-US")}$ \u2014 avvalgisini qaytaring`);
-    await ctx.db.patch(me._id, { money: me.money + a, loan: (me.loan ?? 0) + a });
+    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me2._id)).collect();
+    const limit = loanLimit(me2, myPlots);
+    if ((me2.loan ?? 0) + a > limit) throw new ConvexError(`Qarz chegarasi ${limit.toLocaleString("en-US")}$ \u2014 avvalgisini qaytaring`);
+    await ctx.db.patch(me2._id, { money: me2.money + a, loan: (me2.loan ?? 0) + a });
   }
 });
 var qardRepay = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
-    const { me } = await requireMe(ctx, token2);
-    const a = Math.min(Math.floor(amount), me.loan ?? 0);
+    const { me: me2 } = await requireMe(ctx, token2);
+    const a = Math.min(Math.floor(amount), me2.loan ?? 0);
     if (!(a > 0)) throw new ConvexError("Qarzingiz yo'q");
-    await ctx.db.patch(me._id, { money: spend(me, a), loan: (me.loan ?? 0) - a });
+    await ctx.db.patch(me2._id, { money: spend(me2, a), loan: (me2.loan ?? 0) - a });
   }
 });
 var giveCharity = mutation2({
   args: { token: v.string(), kind: v.union(v.literal("zakat"), v.literal("sadaqa")), amount: v.optional(v.number()) },
   handler: async (ctx, { token: token2, kind, amount }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const now = Date.now();
-    const bank = await settleBank(ctx, me, townKey, now);
-    const wealth = me.money + bank.bankBalance - (me.loan ?? 0);
+    const bank = await settleBank(ctx, me2, townKey, now);
+    const wealth = me2.money + bank.bankBalance - (me2.loan ?? 0);
     let give;
     if (kind === "zakat") {
       if (wealth < BANK.NISAB) throw new ConvexError(`Zakot nisobdan (${BANK.NISAB.toLocaleString("en-US")}$) ortiq boylikdan beriladi`);
@@ -12992,45 +16877,45 @@ var giveCharity = mutation2({
       give = Math.floor(amount ?? 0);
       if (!(give > 0)) throw new ConvexError("Summa noto'g'ri");
     }
-    if (me.money < give) throw new ConvexError("Naqd pulingiz yetmaydi");
+    if (me2.money < give) throw new ConvexError("Naqd pulingiz yetmaydi");
     const fund = await getFund(ctx, townKey);
     await ctx.db.patch(fund._id, { balance: fund.balance + give, donors: fund.donors + 1 });
-    await ctx.db.patch(me._id, { ...bank, money: me.money - give, zakatPaid: (me.zakatPaid ?? 0) + give });
-    await syncRoster(ctx, me._id);
+    await ctx.db.patch(me2._id, { ...bank, money: me2.money - give, zakatPaid: (me2.zakatPaid ?? 0) + give });
+    await syncRoster(ctx, me2._id);
     return give;
   }
 });
 var askHelp = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const now = Date.now();
-    if (me.money >= BANK.HELP_POOR) throw new ConvexError("Yordam faqat puli juda kam o'yinchilarga beriladi");
-    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).first();
+    if (me2.money >= BANK.HELP_POOR) throw new ConvexError("Yordam faqat puli juda kam o'yinchilarga beriladi");
+    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me2._id)).first();
     if (myPlots) throw new ConvexError("Hovlisi bor o'yinchilar yordam olmaydi");
-    if (now - (me.helpAt ?? 0) < BANK.HELP_COOLDOWN_MS) throw new ConvexError("Yordam kuniga bir marta beriladi");
+    if (now - (me2.helpAt ?? 0) < BANK.HELP_COOLDOWN_MS) throw new ConvexError("Yordam kuniga bir marta beriladi");
     const fund = await getFund(ctx, townKey);
     const amount = Math.min(BANK.HELP_AMOUNT, fund.balance);
     if (amount <= 0) throw new ConvexError("Jamg'armada hozircha pul yo'q");
     await ctx.db.patch(fund._id, { balance: fund.balance - amount, given: fund.given + amount });
-    await ctx.db.patch(me._id, { money: me.money + amount, helpAt: now });
+    await ctx.db.patch(me2._id, { money: me2.money + amount, helpAt: now });
     return amount;
   }
 });
 var buyItem = mutation2({
   args: { token: v.string(), item: v.string() },
   handler: async (ctx, { token: token2, item }) => {
-    const { me } = await requireMe(ctx, token2);
+    const { me: me2 } = await requireMe(ctx, token2);
     const it = SHOP_ITEMS[item];
     if (!it) throw new ConvexError("Bunday mahsulot yo'q");
     const now = Date.now();
-    const patch = { money: spend(me, it.price) };
-    if (it.buff === "scholar") patch.scholarUntil = Math.max(now, me.scholarUntil ?? 0) + it.minutes * 6e4;
+    const patch = { money: spend(me2, it.price) };
+    if (it.buff === "scholar") patch.scholarUntil = Math.max(now, me2.scholarUntil ?? 0) + it.minutes * 6e4;
     if (it.buff === "builder") {
-      if ((me.builderKits ?? 0) >= 3) throw new ConvexError("Ko'pi bilan 3 ta to'plam saqlash mumkin");
-      patch.builderKits = (me.builderKits ?? 0) + 1;
+      if ((me2.builderKits ?? 0) >= 3) throw new ConvexError("Ko'pi bilan 3 ta to'plam saqlash mumkin");
+      patch.builderKits = (me2.builderKits ?? 0) + 1;
     }
-    await ctx.db.patch(me._id, patch);
+    await ctx.db.patch(me2._id, patch);
   }
 });
 function checkPrice(price) {
@@ -13041,8 +16926,8 @@ function checkPrice(price) {
 var listPlot = mutation2({
   args: { token: v.string(), plotId: v.string(), price: v.union(v.number(), v.null()) },
   handler: async (ctx, { token: token2, plotId, price }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
-    const row = await requireMyPlot(ctx, me, townKey, plotId);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
+    const row = await requireMyPlot(ctx, me2, townKey, plotId);
     if (row.dealId) throw new ConvexError("Bu hovli bo'yicha bitim ketyapti \u2014 avval uni bekor qiling");
     await ctx.db.patch(row._id, { salePrice: price === null ? void 0 : checkPrice(price) });
   }
@@ -13076,15 +16961,15 @@ function formatPrice(n) {
 var buyListedPlot = mutation2({
   args: { token: v.string(), plotId: v.string(), price: v.number() },
   handler: async (ctx, { token: token2, plotId, price }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const row = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", townKey).eq("plotId", plotId)).first();
     if (!row || row.salePrice === void 0) throw new ConvexError("Bu hovli sotuvda emas");
-    if (row.ownerId === me._id) throw new ConvexError("O'zingizning hovlingiz");
+    if (row.ownerId === me2._id) throw new ConvexError("O'zingizning hovlingiz");
     if (row.dealId) throw new ConvexError("Bu hovlini boshqa xaridor sotib olyapti");
     if (row.salePrice !== price) throw new ConvexError("Narx o'zgardi \u2014 qaytadan ko'ring");
     const seller = await ctx.db.get(row.ownerId);
     if (!seller) throw new ConvexError("Sotuvchi topilmadi");
-    await ctx.db.patch(me._id, { money: spend(me, row.salePrice) });
+    await ctx.db.patch(me2._id, { money: spend(me2, row.salePrice) });
     const plot = PLOT_BY_ID[plotId];
     const k = BUILDING_KINDS[kindOf(row)];
     const dealId = await startDeal(ctx, {
@@ -13092,7 +16977,7 @@ var buyListedPlot = mutation2({
       what: "plot",
       plotId,
       seller,
-      buyer: me,
+      buyer: me2,
       price: row.salePrice,
       label: `Hovli \u2116${plot?.number}${row.floors ? ` (${k.name}, ${row.floors} qavat)` : ""}`
     });
@@ -13103,30 +16988,30 @@ var buyListedPlot = mutation2({
 var listCar = mutation2({
   args: { token: v.string(), price: v.union(v.number(), v.null()) },
   handler: async (ctx, { token: token2, price }) => {
-    const { me } = await requireMe(ctx, token2);
-    if (!me.car) throw new ConvexError("Sizda mashina yo'q");
-    if (me.carDealId) throw new ConvexError("Mashina bo'yicha bitim ketyapti \u2014 avval uni bekor qiling");
-    await ctx.db.patch(me._id, { carSalePrice: price === null ? void 0 : checkPrice(price) });
-    await syncRoster(ctx, me._id);
+    const { me: me2 } = await requireMe(ctx, token2);
+    if (!me2.car) throw new ConvexError("Sizda mashina yo'q");
+    if (me2.carDealId) throw new ConvexError("Mashina bo'yicha bitim ketyapti \u2014 avval uni bekor qiling");
+    await ctx.db.patch(me2._id, { carSalePrice: price === null ? void 0 : checkPrice(price) });
+    await syncRoster(ctx, me2._id);
   }
 });
 var buyListedCar = mutation2({
   args: { token: v.string(), sellerId: v.id("townPlayers"), price: v.number() },
   handler: async (ctx, { token: token2, sellerId, price }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
     const seller = await ctx.db.get(sellerId);
     if (!seller || seller.townKey !== townKey || !seller.car || seller.carSalePrice === void 0) throw new ConvexError("Bu mashina sotuvda emas");
-    if (seller._id === me._id) throw new ConvexError("O'zingizning mashinangiz");
+    if (seller._id === me2._id) throw new ConvexError("O'zingizning mashinangiz");
     if (seller.carDealId) throw new ConvexError("Bu mashinani boshqa xaridor sotib olyapti");
     if (seller.carSalePrice !== price) throw new ConvexError("Narx o'zgardi \u2014 qaytadan ko'ring");
-    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me._id)).first();
+    const myPlots = await ctx.db.query("townPlots").withIndex("by_owner", (q2) => q2.eq("ownerId", me2._id)).first();
     if (!myPlots) throw new ConvexError("Mashina qo'yish uchun avval hovli sotib oling");
-    await ctx.db.patch(me._id, { money: spend(me, seller.carSalePrice) });
+    await ctx.db.patch(me2._id, { money: spend(me2, seller.carSalePrice) });
     const dealId = await startDeal(ctx, {
       townKey,
       what: "car",
       seller,
-      buyer: me,
+      buyer: me2,
       price: seller.carSalePrice,
       label: CAR_MODELS.find((c2) => c2.id === seller.car.model)?.name ?? "Mashina"
     });
@@ -13153,16 +17038,16 @@ async function releaseDealLock(ctx, deal) {
 var cancelDeal = mutation2({
   args: { token: v.string(), dealId: v.id("townDeals") },
   handler: async (ctx, { token: token2, dealId }) => {
-    const { me } = await requireMe(ctx, token2);
+    const { me: me2 } = await requireMe(ctx, token2);
     const deal = await ctx.db.get(dealId);
-    if (!deal || deal.sellerId !== me._id) throw new ConvexError("Bitim topilmadi");
+    if (!deal || deal.sellerId !== me2._id) throw new ConvexError("Bitim topilmadi");
     if (deal.status !== "pending") throw new ConvexError("Bitim allaqachon yakunlangan");
     if (deal.what === "plot") {
       const row = await ctx.db.query("townPlots").withIndex("by_town_plot", (q2) => q2.eq("townKey", deal.townKey).eq("plotId", deal.plotId)).first();
       if (row) await ctx.db.patch(row._id, { salePrice: void 0 });
     } else {
-      await ctx.db.patch(me._id, { carSalePrice: void 0 });
-      await syncRoster(ctx, me._id);
+      await ctx.db.patch(me2._id, { carSalePrice: void 0 });
+      await syncRoster(ctx, me2._id);
     }
     const buyer = await unwindDeal(ctx, deal, "seller");
     if (buyer) {
@@ -13271,10 +17156,10 @@ var myDeals = query({
   handler: async (ctx, { token: token2 }) => {
     const scope = await getScope(ctx, token2);
     if (scope.platformAdmin) return [];
-    const me = await findMe(ctx, scope.session.userId);
-    if (!me) return [];
-    const selling = await ctx.db.query("townDeals").withIndex("by_seller_status", (q2) => q2.eq("sellerId", me._id).eq("status", "pending")).collect();
-    const buying = await ctx.db.query("townDeals").withIndex("by_buyer_status", (q2) => q2.eq("buyerId", me._id).eq("status", "pending")).collect();
+    const me2 = await findMe(ctx, scope.session.userId);
+    if (!me2) return [];
+    const selling = await ctx.db.query("townDeals").withIndex("by_seller_status", (q2) => q2.eq("sellerId", me2._id).eq("status", "pending")).collect();
+    const buying = await ctx.db.query("townDeals").withIndex("by_buyer_status", (q2) => q2.eq("buyerId", me2._id).eq("status", "pending")).collect();
     const nameOf = async (playerId) => (await ctx.db.query("townRoster").withIndex("by_player", (q2) => q2.eq("playerId", playerId)).unique())?.nickname ?? "?";
     const out = [];
     for (const d of selling) out.push({ id: d._id, role: "seller", label: d.label, price: d.price, createdAt: d.createdAt, closesAt: d.closesAt, other: await nameOf(d.buyerId) });
@@ -13285,13 +17170,13 @@ var myDeals = query({
 var insurePlot = mutation2({
   args: { token: v.string(), plotId: v.string() },
   handler: async (ctx, { token: token2, plotId }) => {
-    const { me, townKey } = await requireMe(ctx, token2);
-    const row = await requireMyPlot(ctx, me, townKey, plotId);
+    const { me: me2, townKey } = await requireMe(ctx, token2);
+    const row = await requireMyPlot(ctx, me2, townKey, plotId);
     if (row.dealId) throw new ConvexError("Bitim jarayonidagi hovlini sug'urtalab bo'lmaydi");
     const value = estimateValue(PLOT_BY_ID[plotId], row);
     const premium = insurancePremium(value, row.insuredValue ?? 0);
     if (premium <= 0) throw new ConvexError("Hovli allaqachon to'liq qiymatiga sug'urtalangan");
-    await ctx.db.patch(me._id, { money: spend(me, premium) });
+    await ctx.db.patch(me2._id, { money: spend(me2, premium) });
     await ctx.db.patch(row._id, { insuredValue: value, insuredAt: Date.now() });
     const fund = await getFund(ctx, townKey);
     await ctx.db.patch(fund._id, {
@@ -13433,6 +17318,7 @@ var modules = {
   "authActions": authActions_exports,
   "backup": backup_exports,
   "centers": centers_exports,
+  "chess": chess_exports,
   "coinBoard": coinBoard_exports,
   "coinEntries": coinEntries_exports,
   "games": games_exports,
@@ -13745,3 +17631,33 @@ Deno.serve(async (req) => {
     return json({ error: message(e) }, 500);
   }
 });
+/*! Bundled license information:
+
+chess.js/dist/esm/chess.js:
+  (**
+   * @license
+   * Copyright (c) 2025, Jeff Hlywa (jhlywa@gmail.com)
+   * All rights reserved.
+   *
+   * Redistribution and use in source and binary forms, with or without
+   * modification, are permitted provided that the following conditions are met:
+   *
+   * 1. Redistributions of source code must retain the above copyright notice,
+   *    this list of conditions and the following disclaimer.
+   * 2. Redistributions in binary form must reproduce the above copyright notice,
+   *    this list of conditions and the following disclaimer in the documentation
+   *    and/or other materials provided with the distribution.
+   *
+   * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+   * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   * POSSIBILITY OF SUCH DAMAGE.
+   *)
+*/

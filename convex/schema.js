@@ -732,4 +732,74 @@ export default defineSchema({
   })
     .index('by_student', ['studentId'])
     .index('by_test', ['testId']),
+
+  /** Online chess between two people of the same center. The server holds the position and
+   * checks every move, so neither side can cheat by editing the client. */
+  chessGames: defineTable({
+    centerId: v.string(),
+    status: v.union(v.literal('waiting'), v.literal('active'), v.literal('finished')),
+    whiteId: v.optional(v.string()),
+    whiteName: v.optional(v.string()),
+    blackId: v.optional(v.string()),
+    blackName: v.optional(v.string()),
+    fen: v.string(),
+    moves: v.array(v.string()),
+    lastFrom: v.optional(v.string()),
+    lastTo: v.optional(v.string()),
+    /** 'w' | 'b' | 'draw' once finished. */
+    result: v.optional(v.string()),
+    reason: v.optional(v.string()),
+    /** Clock: minutes each and seconds added per move. Remaining time is stored as of
+     * `turnStartedAt`; the side to move is losing time since then. */
+    baseMin: v.optional(v.number()),
+    incSec: v.optional(v.number()),
+    whiteMs: v.optional(v.number()),
+    blackMs: v.optional(v.number()),
+    turnStartedAt: v.optional(v.number()),
+    /** Private games stay out of the lobby: a direct invite (invitedId) or a shared link. */
+    private: v.optional(v.boolean()),
+    invitedId: v.optional(v.string()),
+    invitedName: v.optional(v.string()),
+    /** Rating change each player got from this game, once it ended. */
+    whiteDelta: v.optional(v.number()),
+    blackDelta: v.optional(v.number()),
+    whiteXp: v.optional(v.number()),
+    blackXp: v.optional(v.number()),
+    whiteAvatar: v.optional(v.union(v.string(), v.null())),
+    blackAvatar: v.optional(v.union(v.string(), v.null())),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_center_status', ['centerId', 'status'])
+    .index('by_invited_status', ['invitedId', 'status']),
+
+  /** Chat between the two players of an online chess game. */
+  chessMessages: defineTable({
+    gameId: v.id('chessGames'),
+    userId: v.string(),
+    name: v.string(),
+    text: v.string(),
+    createdAt: v.number(),
+  }).index('by_game', ['gameId']),
+
+  /** A student's chess identity: the friend code others type to challenge them. */
+  chessProfiles: defineTable({
+    userId: v.string(),
+    centerId: v.string(),
+    username: v.string(),
+    code: v.string(),
+    /** Online rating (Elo, starts at 1200) and record, updated when a game ends. */
+    rating: v.optional(v.number()),
+    wins: v.optional(v.number()),
+    losses: v.optional(v.number()),
+    draws: v.optional(v.number()),
+    /** Experience points: everyone starts at 0; earned by finishing games. */
+    xp: v.optional(v.number()),
+    /** When XP was last given for a game against the computer (simple anti-farming gap). */
+    aiXpAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_center', ['centerId'])
+    .index('by_code', ['code']),
 })

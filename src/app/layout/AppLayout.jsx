@@ -75,7 +75,7 @@ const PAGE_META = {
 
 /** Full-bleed pages: the 3D town and a live game fill the space under the bar. */
 function isFullBleed(pathname) {
-  return pathname === ROUTES.TOWN || (pathname.startsWith('/oyinlar/') && pathname !== ROUTES.GAMES)
+  return pathname === ROUTES.TOWN || pathname === ROUTES.CHESS || (pathname.startsWith('/oyinlar/') && pathname !== ROUTES.GAMES)
 }
 
 export function AppLayout() {

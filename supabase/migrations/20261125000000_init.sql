@@ -100,6 +100,8 @@ create index if not exists ix_testattempts_by_test on public.documents ((doc->'t
 create index if not exists ix_chessgames_by_center_status on public.documents ((doc->'centerId'), (doc->'status'), _ct) where tbl = 'chessGames';
 create index if not exists ix_chessgames_by_invited_status on public.documents ((doc->'invitedId'), (doc->'status'), _ct) where tbl = 'chessGames';
 create index if not exists ix_chessmessages_by_game on public.documents ((doc->'gameId'), _ct) where tbl = 'chessMessages';
+create index if not exists ix_chessguests_by_token on public.documents ((doc->'token'), _ct) where tbl = 'chessGuests';
+create index if not exists ix_chessguests_by_username on public.documents ((doc->'usernameLower'), _ct) where tbl = 'chessGuests';
 create index if not exists ix_chessprofiles_by_user on public.documents ((doc->'userId'), _ct) where tbl = 'chessProfiles';
 create index if not exists ix_chessprofiles_by_center on public.documents ((doc->'centerId'), _ct) where tbl = 'chessProfiles';
 create index if not exists ix_chessprofiles_by_code on public.documents ((doc->'code'), _ct) where tbl = 'chessProfiles';

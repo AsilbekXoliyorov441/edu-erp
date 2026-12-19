@@ -1,0 +1,8 @@
+/* The chess app's CSS: the same tokens as the ERP, but Tailwind only scans chess files, so the
+ * stylesheet stays small. */
+@import "tailwindcss" source(none);
+@source "../pages/ChessPage";
+@source "../chess-app";
+@source "../shared/ui/silent-boundary.jsx";
+@source "../shared/lib/utils.js";
+@import "../app/styles/tokens.css";

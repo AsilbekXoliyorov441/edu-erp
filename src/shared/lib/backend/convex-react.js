@@ -8,7 +8,8 @@
 import { createContext, createElement, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { getFunctionName } from 'convex/server'
 import { ConvexError } from 'convex/values'
-import { createClient } from '@supabase/supabase-js'
+// Only the realtime part of Supabase is needed here (the full client is ~4× bigger).
+import { RealtimeClient } from '@supabase/realtime-js'
 
 const SKIP = 'skip'
 const stableArgs = (args) => JSON.stringify(args ?? {}, (k, v) => (v === undefined ? null : v))
@@ -35,7 +36,8 @@ export class ConvexReactClient {
     this.flushTimer = null
 
     if (supabaseUrl && anonKey && typeof window !== 'undefined') {
-      this.realtime = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
+      this.realtime = new RealtimeClient(`${supabaseUrl.replace(/^http/, 'ws').replace(/\/+$/, '')}/realtime/v1`, { params: { apikey: anonKey } })
+      this.realtime.setAuth(anonKey)
       this.realtime
         .channel('db-changes')
         .on('broadcast', { event: 'changed' }, ({ payload }) => this._onRemoteChange(payload?.tables ?? []))

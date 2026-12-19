@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 /* "Warriors" piece set, drawn for this app on a 45×45 grid: a soldier, a stone golem tower,
  * an armoured war horse, a mage, a warrior queen and a king with a sword. White's army wears
@@ -727,8 +728,31 @@ const EVIL_SKIN = { skin: ['#e4dce6', '#a99bb0', '#4e3f58'], stone: ['#8a8496', 
 const SHARED = { skin: ['#ffe4cc', '#f3c9a1', '#c98d62'], stone: ['#d6dae3', '#9aa0ad', '#5f6575'], stoneLight: ['#eef0f5', '#b3b9c6', '#7d8394'] }
 
 export function HeroPiece({ type, color, className, style }) {
-  const c = color === 'b' ? 'b' : 'w'
   const uid = 'hp' + useId().replace(/[^a-zA-Z0-9]/g, '')
+  return <HeroSvg type={type} color={color} uid={uid} className={className} style={style} />
+}
+
+/* The SVG lighting filters are costly; drawn live 32 times they make phones stutter. Each of the
+ * 12 pieces is drawn once into an image, which the browser then rasterises and caches. */
+const imgCache = new Map()
+function heroUrl(type, color) {
+  const key = type + color
+  let url = imgCache.get(key)
+  if (!url) {
+    const svg = renderToStaticMarkup(<HeroSvg type={type} color={color} uid={'hq' + key} />).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+    url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+    imgCache.set(key, url)
+  }
+  return url
+}
+
+/** The board's version: the same piece, as a cached image. */
+export function HeroPieceImg({ type, color, className, style }) {
+  return <img src={heroUrl(type, color)} alt="" draggable={false} className={className} style={{ ...style, userSelect: 'none', WebkitUserDrag: 'none' }} />
+}
+
+function HeroSvg({ type, color, uid, className, style }) {
+  const c = color === 'b' ? 'b' : 'w'
   const ramps = { ...RAMPS[c], ...SHARED, ...(c === 'b' ? EVIL_SKIN : {}) }
   const f = Object.fromEntries(Object.keys(ramps).map((k) => [k, `url(#${uid}${k})`]))
   f.glow = `url(#${uid}glow)`

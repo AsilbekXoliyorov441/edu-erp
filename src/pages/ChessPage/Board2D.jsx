@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { FX_SLOW } from './chessLogic'
-import { HeroPiece } from './heroPieces'
+import { HeroPieceImg } from './heroPieces'
 import { playMoveSound, primeAudio } from './chessSounds'
 import { usePieceTheme } from './pieceTheme'
 
@@ -133,6 +133,10 @@ const FX_CSS = `
 @keyframes cs-flash { 0% { opacity: .85 } 100% { opacity: 0 } }
 @keyframes cs-shake { 0%,100% { transform: none } 20% { transform: translate(-1.2%, .6%) } 40% { transform: translate(1.2%, -.6%) } 60% { transform: translate(-.8%, .4%) } 80% { transform: translate(.6%, 0) } }
 @keyframes cs-bob { from { transform: translateY(0) } to { transform: translateY(-3.5%) } }
+/* idle bobbing only where it is cheap: real mice / desktops, and never with reduced motion */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cs-bobbing { animation: cs-bob var(--bob-d) ease-in-out var(--bob-delay) infinite alternate; will-change: transform }
+}
 @keyframes cs-banner { 0% { transform: translate(-50%, -50%) scale(.3) rotate(-8deg); opacity: 0 } 25% { transform: translate(-50%, -50%) scale(1.18) rotate(2deg); opacity: 1 } 40% { transform: translate(-50%, -50%) scale(1) rotate(0) } 80% { opacity: 1 } 100% { transform: translate(-50%, -50%) scale(1.05); opacity: 0 } }
 @keyframes cs-pawn { 0% { transform: translate(var(--dx), var(--dy)) } 8% { transform: translate(var(--dx), var(--dy)) rotate(-12deg) scale(1.08) } 16% { transform: translate(var(--dx), var(--dy)) rotate(6deg) } 24%, 66% { transform: translate(var(--dx), var(--dy)) } 100% { transform: none } }
 @keyframes cs-spear { 0% { transform: translate(0, 0) scale(.7); opacity: 0 } 12% { opacity: 1 } 100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 1 } }
@@ -174,7 +178,7 @@ const FX_CSS = `
 `
 
 function Piece({ type, color, theme, className, style }) {
-  return theme === 'hero' ? <HeroPiece type={type} color={color} className={className} style={style} /> : <PieceSvg type={type} color={color} className={className} style={style} />
+  return theme === 'hero' ? <HeroPieceImg type={type} color={color} className={className} style={style} /> : <PieceSvg type={type} color={color} className={className} style={style} />
 }
 
 function squareAt(el, x, y, flipped) {
@@ -324,8 +328,8 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
                       type={piece.type}
                       color={piece.color}
                       theme={theme}
-                      className="size-full"
-                      style={theme === 'hero' && !moved ? { animation: `cs-bob ${2 + ((fi * 7 + ri * 3) % 5) * 0.25}s ease-in-out ${-(fi + ri) * 0.3}s infinite alternate` } : undefined}
+                      className={cn('size-full', theme === 'hero' && !moved && 'cs-bobbing')}
+                      style={theme === 'hero' && !moved ? { '--bob-d': `${2 + ((fi * 7 + ri * 3) % 5) * 0.25}s`, '--bob-delay': `${-(fi + ri) * 0.3}s` } : undefined}
                     />
                   </div>
                 )

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { ROUTES } from '@/shared/config/constants'
@@ -26,11 +27,12 @@ import { TakeTestPage } from '@/pages/TakeTestPage/TakeTestPage'
 import { LessonQuizPage } from '@/pages/LessonQuizPage/LessonQuizPage'
 import { HomeworkRoute } from './HomeworkRoute'
 import { GamesPage } from '@/pages/GamesPage/GamesPage'
-import { ChessPage } from '@/pages/ChessPage/ChessPage'
 import { GamePage } from '@/pages/GamePage/GamePage'
 import { NotFoundPage } from '@/pages/NotFoundPage/NotFoundPage'
 
 // The 3D town pulls in three.js — load it only when someone opens it.
+// Chess is big too (pieces, animations, chess engine): its own chunk, loaded on first visit.
+const ChessPage = lazy(() => import('@/pages/ChessPage/ChessPage').then((m) => ({ default: m.ChessPage })))
 
 export function AppRouter() {
   const location = useLocation()
@@ -123,7 +125,7 @@ export function AppRouter() {
             }
           />
           <Route path="oyinlar" element={<GamesPage />} />
-          <Route path="shaxmat" element={<ChessPage />} />
+          <Route path="shaxmat" element={<Suspense fallback={null}><ChessPage /></Suspense>} />
           {/* Shaharcha is switched off for now (TOWN_ENABLED): the old link lands on games. */}
           <Route path="oyinlar/shaharcha" element={<Navigate to={ROUTES.GAMES} replace />} />
           <Route path="oyinlar/:gameId" element={<GamePage />} />

@@ -1,0 +1,374 @@
+/* Design tokens and base styles, shared by the ERP (globals.css) and the chess app (chess.css). */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --canvas: #eef2f8;
+  --surface: #ffffff;
+  --raised: #f1f3f6;
+  --control: #e9ecf1;
+  --fg: #070b16;
+  --fg-muted: #334155;
+  --fg-faint: #475569;
+  --line: #d6dde8;
+  --line-strong: #b4c0d0;
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
+  --brand-deep: #1e40af;
+  --on-brand: #ffffff;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --on-accent: #ffffff;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --on-primary: #ffffff;
+  --ok: #067647;
+  --ok-soft: #ecfdf3;
+  --warn: #b54708;
+  --warn-soft: #fffaeb;
+  --danger: #d92d20;
+  --danger-soft: #fef3f2;
+  --info: #1570ef;
+  --info-soft: #eff8ff;
+  --coin: #c2410c;
+  --coin-soft: #fff4e5;
+  --person: #eff6ff;
+  --on-person: #1d4ed8;
+  --chart-1: #2563eb;
+  --chart-2: #f59e0b;
+  --chart-3: #0ea5e9;
+  --chart-4: #17b26a;
+  --chart-5: #7a5af8;
+  --overlay: rgb(15 23 42 / 0.45);
+  --elevation: 0 24px 60px -20px rgb(15 23 42 / 0.45), 0 4px 8px -4px rgb(16 24 40 / 0.06);
+  --soft-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 2px rgb(15 23 42 / .04), 0 12px 32px -20px rgb(30 64 175 / .28);
+}
+
+:root[data-theme="dark"],
+:root.dark {
+  color-scheme: dark;
+  --canvas: #090e1a;
+  --surface: #0f1627;
+  --raised: #182236;
+  --control: #1d283d;
+  --fg: #f1f5fb;
+  --fg-muted: #b2bdd0;
+  --fg-faint: #93a0b8;
+  --line: #26324a;
+  --line-strong: #3b4865;
+  --brand: #4b8df8;
+  --brand-hover: #60a5fa;
+  --brand-deep: #1e40af;
+  --on-brand: #ffffff;
+  --accent: #8ab8fc;
+  --accent-soft: #112142;
+  --on-accent: #ffffff;
+  --primary: #3b82f6;
+  --primary-hover: #4b8df8;
+  --on-primary: #ffffff;
+  --ok: #6ee7a8;
+  --ok-soft: #0b2a1d;
+  --warn: #fcd34d;
+  --warn-soft: #2c1f09;
+  --danger: #fca5a5;
+  --danger-soft: #2e1315;
+  --info: #7cb7fb;
+  --info-soft: #0d2038;
+  --coin: #fdba74;
+  --coin-soft: #2c1a0b;
+  --person: #112142;
+  --on-person: #8ab8fc;
+  --chart-1: #60a5fa;
+  --chart-2: #fbbf24;
+  --chart-3: #38bdf8;
+  --chart-4: #34d399;
+  --chart-5: #a78bfa;
+  --overlay: rgb(0 0 0 / 0.6);
+  --elevation: 0 16px 40px rgb(0 0 0 / 0.6);
+  --soft-shadow: inset 0 1px 0 rgb(255 255 255 / .045), 0 1px 2px rgb(0 0 0 / .45), 0 14px 32px -20px rgb(0 0 0 / .8);
+}
+
+@theme inline {
+  /* Only the roles exist: no default palette. */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-control: var(--control);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-on-brand: var(--on-brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-coin: var(--coin);
+  --color-coin-soft: var(--coin-soft);
+  --color-person: var(--person);
+  --color-on-person: var(--on-person);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-overlay: var(--overlay);
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* A dense console scale: 13 px body. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.90625rem;
+  --text-sm--line-height: 1.4rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2rem;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+
+  --shadow-pop: var(--elevation);
+  --shadow-soft: var(--soft-shadow);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  /* One focus ring, everywhere: the brand colour, 2 px, outside. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  /* A native select's list: its own ground and ink, or a dark page gets light words on a white list. */
+  select option,
+  select optgroup {
+    background-color: var(--surface);
+    color: var(--fg);
+  }
+  /* Numbers in tables and money keep one width. */
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Motion: what opens grows in from where it comes, what closes leaves a little faster.
+ * Open 200 ms on an expo-out curve, close 140 ms. Reduced motion turns it all off (below).
+ */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* Lets `height: auto` be animated (an accordion opening). */
+  interpolate-size: allow-keywords;
+}
+
+/* A modal <dialog> (Dialog, Confirm, the palette): fades and rises in, the page dims behind it. */
+dialog.ui-modal,
+dialog.ui-sheet {
+  opacity: 0;
+  transition:
+    opacity 140ms var(--ease-in),
+    transform 140ms var(--ease-in),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+dialog.ui-modal {
+  transform: translateY(6px) scale(0.98);
+}
+dialog.ui-sheet {
+  transform: translateX(100%);
+}
+dialog.ui-modal[open],
+dialog.ui-sheet[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+}
+@starting-style {
+  dialog.ui-modal[open] {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  dialog.ui-sheet[open] {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+}
+dialog.ui-modal::backdrop,
+dialog.ui-sheet::backdrop {
+  background-color: transparent;
+  transition:
+    background-color 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+dialog.ui-modal[open]::backdrop,
+dialog.ui-sheet[open]::backdrop {
+  background-color: var(--overlay);
+}
+@starting-style {
+  dialog.ui-modal[open]::backdrop,
+  dialog.ui-sheet[open]::backdrop {
+    background-color: transparent;
+  }
+}
+
+/* Something that floats by its trigger (menu, popover, tooltip, pickers): `data-state` from usePresence. */
+.ui-float[data-state="open"] {
+  animation: float-in 180ms var(--ease-out);
+}
+.ui-float[data-state="closed"] {
+  animation: float-out 120ms var(--ease-in) forwards;
+}
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes float-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* A toast comes up from the corner and leaves the same way. */
+.ui-toast[data-state="open"] {
+  animation: toast-in 240ms var(--ease-out);
+}
+.ui-toast[data-state="closed"] {
+  animation: toast-out 160ms var(--ease-in) forwards;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* An accordion's part grows to its height. Browsers without ::details-content just open. */
+details.ui-fold::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 220ms var(--ease-out),
+    content-visibility 220ms allow-discrete;
+}
+details.ui-fold[open]::details-content {
+  block-size: auto;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Radix overlays (dialog, alert, select, menus) open and close with the same motion as ours. */
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes overlay-out { to { opacity: 0; } }
+@keyframes content-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); } }
+@keyframes content-out { to { opacity: 0; transform: translate(-50%, -48%) scale(0.98); } }
+@utility animate-overlay-in { animation: overlay-in 200ms var(--ease-out); }
+@utility animate-overlay-out { animation: overlay-out 140ms var(--ease-in); }
+@utility animate-content-in { animation: content-in 220ms var(--ease-out); }
+@utility animate-content-out { animation: content-out 140ms var(--ease-in); }
+
+/* ---------- 3D design layer ---------- */
+@layer components {
+  .btn3d { transform: translateY(0); }
+  .btn3d svg { transition: transform .18s cubic-bezier(.2,.7,.2,1); }
+  .btn3d:hover:not(:disabled) svg:last-child:not(:first-child) { transform: translateX(2px); }
+  .btn3d-primary {
+    color: #fff; background: linear-gradient(180deg, #4f8ff7, #2563eb); border-color: #1d4ed8;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 3px 0 #1e40af, 0 10px 20px -8px rgb(37 99 235 / .6);
+    text-shadow: 0 1px 0 rgb(30 64 175 / .4);
+  }
+  .btn3d-primary:hover:not(:disabled) { transform: translateY(-1px); background: linear-gradient(180deg, #5b98f8, #2b6cf0); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 4px 0 #1e40af, 0 16px 26px -10px rgb(37 99 235 / .65); }
+  .btn3d-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 0 0 #1e40af; }
+  .btn3d-soft {
+    color: var(--fg); background: linear-gradient(180deg, #fff, #f8fafc); border-color: #dbe3ef;
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 #d5deea, 0 6px 14px -8px rgb(15 23 42 / .2);
+  }
+  .btn3d-soft:hover:not(:disabled) { transform: translateY(-1px); color: var(--accent); border-color: #bfdbfe; box-shadow: inset 0 1px 0 #fff, 0 3px 0 #c9d6ea, 0 12px 20px -10px rgb(37 99 235 / .28); }
+  .btn3d-soft:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 2px rgb(15 23 42 / .06); }
+  :root[data-theme="dark"] .btn3d-soft { background: linear-gradient(180deg, #1a2438, #141d30); border-color: var(--line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 2px 0 #0b111f; }
+  .btn3d-danger { color: #fff; background: linear-gradient(180deg, #f97066, #d92d20); border-color: #b42318; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 3px 0 #912018, 0 10px 20px -8px rgb(217 45 32 / .5); }
+  .btn3d-coin { color: #fff; background: linear-gradient(135deg, #ea580c, #f59e0b); border-color: #c2410c; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 3px 0 #c2410c, 0 10px 20px -8px rgb(234 88 12 / .5); }
+  .btn3d-danger:hover:not(:disabled), .btn3d-coin:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn3d-danger:active:not(:disabled), .btn3d-coin:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+
+  /* panels: every framed surface gets the soft 3D lift */
+  .rounded-xl.border.bg-surface, .rounded-2xl.border.bg-surface, .rounded-lg.border.bg-surface { box-shadow: var(--soft-shadow); }
+  .rounded-xl.border.bg-surface { border-radius: 16px; }
+}
+body { font-size: 15px; background: var(--canvas); }
+h1, h2, h3 { letter-spacing: -.02em; }

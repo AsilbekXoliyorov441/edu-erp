@@ -17,5 +17,14 @@ export default defineConfig(() => {
       },
     },
     server: { port: 4000 },
+    build: {
+      rollupOptions: {
+        // Two apps: the full ERP, and the standalone, installable chess app at /chess/.
+        input: {
+          main: fileURLToPath(new URL('./index.html', import.meta.url)),
+          chess: fileURLToPath(new URL('./chess/index.html', import.meta.url)),
+        },
+      },
+    },
   }
 })

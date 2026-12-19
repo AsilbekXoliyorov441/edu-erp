@@ -120,7 +120,7 @@ export function ChessChat({ slot, gameId, local }) {
             setNow(Date.now())
             setOpen(true)
           }}
-          className="fixed top-[128px] left-1/2 z-50 flex max-w-[86vw] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-[#232a42]/95 py-2 pr-4 pl-2 text-left shadow-[0_14px_30px_-10px_rgb(0_0_0/.9)] backdrop-blur-md"
+          className="fixed top-[128px] left-1/2 z-50 flex max-w-[86vw] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-[#232a42]/95 py-2 pr-4 pl-2 text-left shadow-[0_14px_30px_-10px_rgb(0_0_0/.9)] md:backdrop-blur-md"
         >
           <span className={cn(GOLD, 'flex size-7 shrink-0 items-center justify-center rounded-full')}>
             <MessageCircle className="size-4" />
@@ -140,7 +140,7 @@ export function ChessChat({ slot, gameId, local }) {
             ref={listRef}
             className={cn(
               'flex flex-col gap-1.5 overflow-y-auto px-1 [scrollbar-width:none]',
-              expanded ? 'pointer-events-auto max-h-[50dvh] rounded-[20px] border border-white/[0.08] bg-[#11162a]/50 p-3 backdrop-blur-md' : 'max-h-[26dvh] overflow-hidden',
+              expanded ? 'pointer-events-auto max-h-[50dvh] rounded-[20px] border border-white/[0.08] bg-[#11162a]/50 p-3 md:backdrop-blur-md' : 'max-h-[26dvh] overflow-hidden',
             )}
           >
             {(expanded ? list : list.filter((m, i) => i === list.length - 1 || now - shownAt(m) < FADE_MS).slice(-4)).map((m, i, arr) => {
@@ -171,7 +171,7 @@ export function ChessChat({ slot, gameId, local }) {
           </div>
 
           {emojis && (
-            <div className="pointer-events-auto flex gap-1.5 overflow-x-auto rounded-[18px] border border-white/[0.08] bg-[#171c2e]/50 p-1.5 backdrop-blur-md [scrollbar-width:none]">
+            <div className="pointer-events-auto flex gap-1.5 overflow-x-auto rounded-[18px] border border-white/[0.08] bg-[#171c2e]/50 p-1.5 md:backdrop-blur-md [scrollbar-width:none]">
               <button
                 type="button"
                 onClick={() => setExpanded((x) => !x)}
@@ -193,7 +193,7 @@ export function ChessChat({ slot, gameId, local }) {
           )}
 
           <form
-            className="pointer-events-auto flex gap-1.5 rounded-[18px] border border-white/[0.08] bg-[#171c2e]/50 p-1.5 shadow-[0_16px_36px_-14px_rgb(0_0_0/.9)] backdrop-blur-md"
+            className="pointer-events-auto flex gap-1.5 rounded-[18px] border border-white/[0.08] bg-[#171c2e]/50 p-1.5 shadow-[0_16px_36px_-14px_rgb(0_0_0/.9)] md:backdrop-blur-md"
             onSubmit={(e) => {
               e.preventDefault()
               submit()

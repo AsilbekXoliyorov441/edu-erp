@@ -56,8 +56,25 @@ export const claimTime = mutation({
   },
 })
 
-/** Who is calling: a student or a teacher of a center. Their login is their name at the board. */
+/** Guests play in their own open "center". Their tokens carry a prefix so they are never looked up
+ * as app sessions. */
+const PUBLIC_CENTER = 'public'
+const GUEST_PREFIX = 'cg_'
+const USERNAME_RE = /^[a-zA-Z0-9_.]{3,20}$/
+
+async function guestOf(ctx, token) {
+  if (!token?.startsWith(GUEST_PREFIX)) return null
+  return await ctx.db.query('chessGuests').withIndex('by_token', (q) => q.eq('token', token)).first()
+}
+
+/** Who is calling: a student or a teacher of a center, or a public guest. Their login is their
+ * name at the board. */
 async function me(ctx, token) {
+  if (token?.startsWith(GUEST_PREFIX)) {
+    const g = await guestOf(ctx, token)
+    if (!g) throw new ConvexError('Mehmon topilmadi, qaytadan kiring')
+    return { id: `guest:${g._id}`, name: g.username, avatar: null, centerId: PUBLIC_CENTER }
+  }
   const scope = await getScope(ctx, token)
   if (scope.platformAdmin || !scope.centerId) throw new ConvexError("Shaxmat faqat markaz a'zolari uchun")
   const user = await ctx.db.get(scope.session.userId)
@@ -227,6 +244,48 @@ export const awardAiXp = mutation({
     const gain = XP_AI[score]
     await ctx.db.patch(p._id, { xp: (p.xp ?? 0) + gain, aiXpAt: now })
     return gain
+  },
+})
+
+/** Whether a username is already used by anyone: a guest, a student login, a teacher, or a chess
+ * player. Case does not matter. */
+async function usernameTaken(ctx, name) {
+  const lower = name.toLowerCase()
+  if (await ctx.db.query('chessGuests').withIndex('by_username', (q) => q.eq('usernameLower', lower)).first()) return true
+  for (const login of new Set([name, lower])) {
+    if (await ctx.db.query('students').withIndex('by_login', (q) => q.eq('login', login)).first()) return true
+    if (await ctx.db.query('teachers').withIndex('by_username', (q) => q.eq('username', login)).first()) return true
+  }
+  const teachers = await ctx.db.query('teachers').collect()
+  if (teachers.some((t) => [t.username, t.fullName].some((n) => n && n.toLowerCase() === lower))) return true
+  const profiles = await ctx.db.query('chessProfiles').collect()
+  return profiles.some((p) => p.username?.toLowerCase() === lower)
+}
+
+/** Anyone may play: pick a username nobody has, get a chess-only token. */
+export const guestJoin = mutation({
+  args: { username: v.string() },
+  handler: async (ctx, { username }) => {
+    const name = username.trim().replace(/^@/, '')
+    if (!USERNAME_RE.test(name)) throw new ConvexError("Username 3–20 ta belgi bo'lsin: lotin harflari, raqamlar, _ yoki .")
+    if (await usernameTaken(ctx, name)) throw new ConvexError('Bu username band, boshqasini tanlang')
+    const bytes = crypto.getRandomValues(new Uint8Array(24))
+    const token = GUEST_PREFIX + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    const id = await ctx.db.insert('chessGuests', { username: name, usernameLower: name.toLowerCase(), token, createdAt: Date.now() })
+    return { token, userId: `guest:${id}`, username: name }
+  },
+})
+
+/** Who a chess token belongs to: a guest or a member. Null when it is no longer valid. */
+export const whoAmI = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    try {
+      const user = await me(ctx, token)
+      return { userId: user.id, username: user.name, guest: user.centerId === PUBLIC_CENTER }
+    } catch {
+      return null
+    }
   },
 })
 

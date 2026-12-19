@@ -16,6 +16,7 @@ import { OnlineChess } from './OnlineChess'
 import { usePieceTheme } from './pieceTheme'
 import { ChessChat } from './ChessChat'
 import { LearnView } from './LearnView'
+import { InstallCard } from '@/chess-app/InstallCard'
 
 const TIME_OPTIONS = [
   { id: 0, label: 'Yo‘q' },
@@ -25,14 +26,14 @@ const TIME_OPTIONS = [
 ]
 
 /** The chess section: its own dark screen with a header, the game and a tab bar. */
-export function ChessPage() {
+export function ChessPage({ standalone = false }) {
   const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get('game') ? 'tournaments' : 'home'))
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [menuSlot, setMenuSlot] = useState(null)
   const [settings, setSettings] = useState({ mode: 'ai', level: 2, color: 'w', minutes: 10 })
 
   return (
-    <div className="relative isolate flex h-[calc(100dvh-56px)] min-h-[520px] flex-col overflow-hidden bg-[radial-gradient(120%_60%_at_100%_0%,#1f2742_0%,#11162a_55%,#0d1120_100%)] text-white">
+    <div className={cn('relative isolate flex min-h-[520px]', standalone ? 'h-dvh pt-[env(safe-area-inset-top)]' : 'h-[calc(100dvh-56px)]', 'flex-col overflow-hidden bg-[radial-gradient(120%_60%_at_100%_0%,#1f2742_0%,#11162a_55%,#0d1120_100%)] text-white')}>
       <BackdropKing />
       <div className="relative mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col gap-2.5 px-3 pt-2.5 pb-2.5">
         <ChessHeader menuSlot={setMenuSlot} onSettings={() => setSettingsOpen(true)} onStats={() => setTab('stats')} />
@@ -45,7 +46,7 @@ export function ChessPage() {
         )}
         {tab === 'learn' && <LearnView menuSlot={menuSlot} />}
         {tab === 'stats' && <Scroll><StatsView /></Scroll>}
-        {tab === 'profile' && <Scroll><ProfileView settings={settings} onEdit={() => setSettingsOpen(true)} /></Scroll>}
+        {tab === 'profile' && <Scroll><ProfileView settings={settings} standalone={standalone} onEdit={() => setSettingsOpen(true)} /></Scroll>}
       </div>
       <BottomNav
         tab={tab}
@@ -424,7 +425,7 @@ function StatsView() {
   )
 }
 
-function ProfileView({ settings, onEdit }) {
+function ProfileView({ settings, standalone, onEdit }) {
   const fullName = useAuthStore((s) => s.fullName)
   const token = useAuthStore((s) => s.token)
   const userId = useAuthStore((s) => s.userId)
@@ -506,6 +507,27 @@ function ProfileView({ settings, onEdit }) {
       <button type="button" onClick={onEdit} className={cn(GOLD, 'h-14 rounded-[20px] text-base font-bold')}>
         <Flag className="mr-2 inline size-5" /> Sozlamalarni o‘zgartirish
       </button>
+      {standalone ? (
+        <>
+          <InstallCard />
+          {token?.startsWith('cg_') && (
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.removeItem('chess:guest-token')
+                window.location.reload()
+              }}
+              className="h-12 rounded-[16px] border border-white/10 text-[14px] font-semibold text-[#c9cee0]"
+            >
+              Boshqa username bilan kirish
+            </button>
+          )}
+        </>
+      ) : (
+        <a href="/chess/" className="flex h-12 items-center justify-center gap-2 rounded-[16px] border border-[#f5b82e]/30 bg-[#f5b82e]/[0.08] text-[14px] font-semibold text-[#f5b82e]">
+          📲 Shaxmatni alohida ilova sifatida ochish
+        </a>
+      )}
     </div>
   )
 }

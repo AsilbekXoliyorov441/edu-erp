@@ -40,7 +40,8 @@ const controlLabel = (g) => (g.baseMin ? `${g.baseMin}${g.incSec ? ` | ${g.incSe
 const errText = (err, fallback) => (typeof err?.data === 'string' ? err.data : fallback)
 
 const prettyCode = (c) => (c ? `${c.slice(0, 3)}-${c.slice(3)}` : '')
-const gameLink = (id) => `${window.location.origin}/shaxmat?game=${id}`
+// The standalone chess app opens for everyone: members keep their account, others pick a username.
+const gameLink = (id) => `${window.location.origin}/chess/?game=${id}`
 
 /** Phone share sheet (Telegram, WhatsApp…) where there is one, else copy to the clipboard. */
 async function shareText({ text, url }) {

@@ -783,6 +783,17 @@ export default defineSchema({
   }).index('by_game', ['gameId']),
 
   /** A student's chess identity: the friend code others type to challenge them. */
+  /** Public chess players who are not members of any center: they pick a username and play. Their
+   * tokens only ever work for chess, never for the rest of the app. */
+  chessGuests: defineTable({
+    username: v.string(),
+    usernameLower: v.string(),
+    token: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_token', ['token'])
+    .index('by_username', ['usernameLower']),
+
   chessProfiles: defineTable({
     userId: v.string(),
     centerId: v.string(),

@@ -2024,6 +2024,14 @@ var schema_default = defineSchema({
     createdAt: v.number()
   }).index("by_game", ["gameId"]),
   /** A student's chess identity: the friend code others type to challenge them. */
+  /** Public chess players who are not members of any center: they pick a username and play. Their
+   * tokens only ever work for chess, never for the rest of the app. */
+  chessGuests: defineTable({
+    username: v.string(),
+    usernameLower: v.string(),
+    token: v.string(),
+    createdAt: v.number()
+  }).index("by_token", ["token"]).index("by_username", ["usernameLower"]),
   chessProfiles: defineTable({
     userId: v.string(),
     centerId: v.string(),
@@ -3131,6 +3139,7 @@ __export(chess_exports, {
   decline: () => decline,
   ensureProfile: () => ensureProfile,
   get: () => get,
+  guestJoin: () => guestJoin,
   join: () => join,
   leaderboard: () => leaderboard,
   leave: () => leave,
@@ -3141,7 +3150,8 @@ __export(chess_exports, {
   myInvites: () => myInvites,
   myProfile: () => myProfile,
   results: () => results,
-  send: () => send
+  send: () => send,
+  whoAmI: () => whoAmI2
 });
 
 // node_modules/chess.js/dist/esm/chess.js
@@ -6640,7 +6650,19 @@ var claimTime = mutation({
     await flagIfOut(ctx, game, Date.now());
   }
 });
+var PUBLIC_CENTER = "public";
+var GUEST_PREFIX = "cg_";
+var USERNAME_RE = /^[a-zA-Z0-9_.]{3,20}$/;
+async function guestOf(ctx, token2) {
+  if (!token2?.startsWith(GUEST_PREFIX)) return null;
+  return await ctx.db.query("chessGuests").withIndex("by_token", (q2) => q2.eq("token", token2)).first();
+}
 async function me(ctx, token2) {
+  if (token2?.startsWith(GUEST_PREFIX)) {
+    const g = await guestOf(ctx, token2);
+    if (!g) throw new ConvexError("Mehmon topilmadi, qaytadan kiring");
+    return { id: `guest:${g._id}`, name: g.username, avatar: null, centerId: PUBLIC_CENTER };
+  }
   const scope = await getScope(ctx, token2);
   if (scope.platformAdmin || !scope.centerId) throw new ConvexError("Shaxmat faqat markaz a'zolari uchun");
   const user = await ctx.db.get(scope.session.userId);
@@ -6765,6 +6787,41 @@ var awardAiXp = mutation({
     const gain = XP_AI[score];
     await ctx.db.patch(p._id, { xp: (p.xp ?? 0) + gain, aiXpAt: now });
     return gain;
+  }
+});
+async function usernameTaken(ctx, name) {
+  const lower = name.toLowerCase();
+  if (await ctx.db.query("chessGuests").withIndex("by_username", (q2) => q2.eq("usernameLower", lower)).first()) return true;
+  for (const login of /* @__PURE__ */ new Set([name, lower])) {
+    if (await ctx.db.query("students").withIndex("by_login", (q2) => q2.eq("login", login)).first()) return true;
+    if (await ctx.db.query("teachers").withIndex("by_username", (q2) => q2.eq("username", login)).first()) return true;
+  }
+  const teachers = await ctx.db.query("teachers").collect();
+  if (teachers.some((t) => [t.username, t.fullName].some((n) => n && n.toLowerCase() === lower))) return true;
+  const profiles = await ctx.db.query("chessProfiles").collect();
+  return profiles.some((p) => p.username?.toLowerCase() === lower);
+}
+var guestJoin = mutation({
+  args: { username: v.string() },
+  handler: async (ctx, { username }) => {
+    const name = username.trim().replace(/^@/, "");
+    if (!USERNAME_RE.test(name)) throw new ConvexError("Username 3\u201320 ta belgi bo'lsin: lotin harflari, raqamlar, _ yoki .");
+    if (await usernameTaken(ctx, name)) throw new ConvexError("Bu username band, boshqasini tanlang");
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const token2 = GUEST_PREFIX + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    const id = await ctx.db.insert("chessGuests", { username: name, usernameLower: name.toLowerCase(), token: token2, createdAt: Date.now() });
+    return { token: token2, userId: `guest:${id}`, username: name };
+  }
+});
+var whoAmI2 = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    try {
+      const user = await me(ctx, token2);
+      return { userId: user.id, username: user.name, guest: user.centerId === PUBLIC_CENTER };
+    } catch {
+      return null;
+    }
   }
 });
 var myInvites = query({

@@ -202,7 +202,7 @@ const TABS = [
 
 export function BottomNav({ tab, onTab, badges = {} }) {
   return (
-    <nav className="relative z-30 shrink-0 border-t border-white/[0.07] bg-[#11162a]/95 pb-[max(4px,env(safe-area-inset-bottom))] backdrop-blur-md">
+    <nav className="relative z-30 shrink-0 border-t border-white/[0.07] bg-[#11162a] pb-[max(4px,env(safe-area-inset-bottom))]">
       <div className="mx-auto grid max-w-[560px] grid-cols-5">
         {TABS.map(({ id, label, icon: Icon }) => {
           const on = tab === id

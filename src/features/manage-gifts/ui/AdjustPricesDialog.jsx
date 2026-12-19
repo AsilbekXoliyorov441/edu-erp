@@ -12,7 +12,7 @@ import { cn } from '@/shared/lib/utils'
 const QUICK = [5, 9, 10, 15, 20]
 const nextPrice = (price, percent, step) => Math.max(1, Math.round((price * (1 + percent / 100)) / step) * step)
 
-/** Director: raise (or lower) every gift's coin price by a percent, with a before → after
+/** Teacher: raise (or lower) every gift's coin price by a percent, with a before → after
  * preview of every product before anything is saved. */
 export function AdjustPricesDialog({ gifts, categories }) {
   const adjustPrices = useGiftStore((s) => s.adjustPrices)

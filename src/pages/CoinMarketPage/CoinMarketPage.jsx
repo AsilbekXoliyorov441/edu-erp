@@ -30,7 +30,6 @@ export function CoinMarketPage() {
   const [sort, setSort] = useState('none')
 
   const isTeacher = role === ROLES.TEACHER
-  const isSuperAdmin = useAuthStore((st) => st.isSuperAdmin)
   const currentStudent = !isTeacher ? students.find((s) => s.id === userId) : null
   const balance = currentStudent ? getStudentBalance(currentStudent.id, transactions) : null
   const { items: orders } = useGiftOrders()
@@ -79,7 +78,7 @@ export function CoinMarketPage() {
         )}
         {isTeacher && (
           <div className="flex flex-wrap items-center gap-2">
-            {isSuperAdmin && <AdjustPricesDialog gifts={gifts} categories={categories} />}
+            <AdjustPricesDialog gifts={gifts} categories={categories} />
             <GiftFormDialog
               trigger={
                 <Button className="gap-1.5">

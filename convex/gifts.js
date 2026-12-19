@@ -70,14 +70,13 @@ export const update = mutation({
   },
 })
 
-/** Director / edu admin: changes every gift's coin price (or one category's) by a percent,
+/** Any center teacher (who can already edit each price): changes every gift's coin price (or one category's) by a percent,
  * e.g. +9 turns 500 into 545. Rounded to a whole coin (or to `roundTo`), never below 1.
  * Orders already placed keep the price they were placed at. */
 export const adjustPrices = mutation({
   args: { token: v.string(), percent: v.number(), category: v.optional(v.string()), roundTo: v.optional(v.number()) },
   handler: async (ctx, { token, percent, category, roundTo = 1 }) => {
     const scope = await requireCenterTeacher(ctx, token)
-    if (!scope.all) throw new ConvexError("Narxlarni ommaviy o'zgartirish faqat direktor yoki o'quv bo'limi uchun")
     if (!Number.isFinite(percent) || percent === 0 || percent < -90 || percent > 500) {
       throw new ConvexError("Foiz -90 dan 500 gacha bo'lsin (0 emas)")
     }

@@ -4068,7 +4068,6 @@ var adjustPrices = mutation({
   args: { token: v.string(), percent: v.number(), category: v.optional(v.string()), roundTo: v.optional(v.number()) },
   handler: async (ctx, { token: token2, percent, category, roundTo = 1 }) => {
     const scope = await requireCenterTeacher(ctx, token2);
-    if (!scope.all) throw new ConvexError("Narxlarni ommaviy o'zgartirish faqat direktor yoki o'quv bo'limi uchun");
     if (!Number.isFinite(percent) || percent === 0 || percent < -90 || percent > 500) {
       throw new ConvexError("Foiz -90 dan 500 gacha bo'lsin (0 emas)");
     }

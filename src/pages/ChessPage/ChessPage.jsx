@@ -11,7 +11,8 @@ import { useAuthStore } from '@/entities/session/model/store'
 import { cn } from '@/shared/lib/utils'
 import { Board2D, BoardArea } from './Board2D'
 import { ActionMenu, Avatar, BackdropKing, BottomNav, CARD, ChessHeader, GOLD, Label, PlayerCard, ResultOverlay, Segmented, Sheet, XpBar } from './chessUi'
-import { LEVELS, bestMove, capturedPieces, materialDiff, moveAnimMs, readStats, recordResult } from './chessLogic'
+import { thinkMove } from './aiClient'
+import { LEVELS, capturedPieces, materialDiff, moveAnimMs, readStats, recordResult } from './chessLogic'
 import { OnlineChess } from './OnlineChess'
 import { usePieceTheme } from './pieceTheme'
 import { ChessChat } from './ChessChat'
@@ -257,11 +258,15 @@ function LocalGame({ settings, menuSlot }) {
   const fen = game.fen()
   useEffect(() => {
     if (!aiTurn) return
-    const id = setTimeout(() => {
-      const m = bestMove(new Chess(fen), level)
-      if (m) play(m)
-    }, 350 + moveAnimMs(game.history({ verbose: true }).at(-1)))
-    return () => clearTimeout(id)
+    // Think in a worker while the last move is still animating; play once both are done.
+    let live = true
+    const wait = new Promise((r) => setTimeout(r, 350 + moveAnimMs(game.history({ verbose: true }).at(-1))))
+    Promise.all([thinkMove(fen, level), wait]).then(([m]) => {
+      if (live && m) play(m)
+    })
+    return () => {
+      live = false
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aiTurn, fen, level])
 
@@ -309,8 +314,7 @@ function LocalGame({ settings, menuSlot }) {
   }
 
   const showHint = () => {
-    const m = bestMove(new Chess(fen), 2)
-    if (m) setHint({ from: m.from, to: m.to })
+    thinkMove(fen, 2).then((m) => m && setHint({ from: m.from, to: m.to }))
   }
 
   const captured = capturedPieces(game)

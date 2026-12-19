@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { FX_SLOW } from './chessLogic'
+
+/** Phones and tablets: skip the costliest effect layers (blur, glow shadows, blend modes). */
+const LITE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 import { HeroPieceImg } from './heroPieces'
 import { playMoveSound, primeAudio } from './chessSounds'
 import { usePieceTheme } from './pieceTheme'
@@ -11,16 +14,11 @@ const SQUARE_LIGHT = 'linear-gradient(135deg, #f7f0dc 0%, #e8dcc0 55%, #d8c9a5 1
 const SQUARE_DARK = 'linear-gradient(135deg, #3a3633 0%, #24211f 50%, #141211 100%)'
 
 /** Fine marble veining laid over the squares (under the pieces). */
+/* Marble veins over the board. Drawn live, the noise filter was redone on every move and made
+ * phones stutter; as an image it is rasterised once and only composited after that. */
+const MARBLE_URL = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><filter id="m" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.35"/></filter><rect width="100%" height="100%" filter="url(#m)"/></svg>')}`
 function MarbleGrain() {
-  return (
-    <svg className="pointer-events-none absolute inset-0 z-[5] size-full mix-blend-soft-light" aria-hidden="true">
-      <filter id="cs-marble" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="4" seed="7" />
-        <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.35" />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#cs-marble)" opacity=".55" />
-    </svg>
-  )
+  return <img src={MARBLE_URL} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute inset-0 z-[5] size-full opacity-[.22]" />
 }
 
 /* Classic Staunton-style pieces drawn for this app on a 45×45 grid, shaded like polished
@@ -132,6 +130,11 @@ const FX_CSS = `
 @keyframes cs-float { 0% { transform: translate(-50%, 0) scale(.6); opacity: 0 } 20% { transform: translate(-50%, -40%) scale(1.15); opacity: 1 } 100% { transform: translate(-50%, -150%) scale(1); opacity: 0 } }
 @keyframes cs-flash { 0% { opacity: .85 } 100% { opacity: 0 } }
 @keyframes cs-shake { 0%,100% { transform: none } 20% { transform: translate(-1.2%, .6%) } 40% { transform: translate(1.2%, -.6%) } 60% { transform: translate(-.8%, .4%) } 80% { transform: translate(.6%, 0) } }
+/* phones: effects keep their motion but lose blur, glow and blend layers (the costly part) */
+.cs-lite *:not(img) { filter: none !important; box-shadow: none !important; mix-blend-mode: normal !important; backdrop-filter: none !important }
+.cs-lite span[style*="text-shadow"], .cs-lite span { text-shadow: 0 2px 0 rgb(0 0 0 / .6) !important }
+.cs-lite { will-change: transform }
+.cs-lite .mix-blend-overlay, .cs-lite [style*="conic-gradient"] { display: none !important }
 @keyframes cs-bob { from { transform: translateY(0) } to { transform: translateY(-3.5%) } }
 /* idle bobbing only where it is cheap: real mice / desktops, and never with reduced motion */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -246,6 +249,16 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
   }, [moveKey])
   // Each warrior captures its own way (see ATTACKS); the classic set just lunges.
   const attack = theme === 'hero' && victim && animated ? ATTACKS[mover.type] : null
+  const shakeKey = victim ? moveKey : null
+  const shakeAnim = victim ? (attack ? `cs-punch 560ms ease-out ${attack.T}ms` : 'cs-shake 380ms ease-out 200ms') : null
+  // Shake the board on a capture without remounting its 64 squares (remounting caused jank).
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !shakeAnim) return
+    el.style.animation = 'none'
+    void el.offsetWidth
+    el.style.animation = shakeAnim
+  }, [shakeKey, shakeAnim])
 
   const onPointerDown = (e) => {
     const sq = squareAt(ref.current, e.clientX, e.clientY, flipped)
@@ -281,9 +294,7 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
     <div
       ref={ref}
       onPointerDownCapture={primeAudio}
-      key={victim ? `shake-${moveKey}` : 'board'}
-      className="cs-anim relative grid aspect-square w-full touch-none grid-cols-8 grid-rows-8 overflow-hidden rounded-[4px] shadow-[0_0_0_1.5px_#c9a14a,0_0_0_4px_#2a180e,0_0_0_5px_rgb(201_161_74/.35),inset_0_0_18px_rgb(0_0_0/.35)] select-none"
-      style={victim ? { animation: attack ? `cs-punch 560ms ease-out ${attack.T}ms` : 'cs-shake 380ms ease-out 200ms' } : undefined}
+      className={cn('cs-anim relative grid aspect-square w-full touch-none grid-cols-8 grid-rows-8 overflow-hidden rounded-[4px] shadow-[0_0_0_1.5px_#c9a14a,0_0_0_4px_#2a180e,0_0_0_5px_rgb(201_161_74/.35),inset_0_0_18px_rgb(0_0_0/.35)] select-none', LITE && 'cs-lite')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={end}
@@ -380,6 +391,7 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
         />
       )}
       {attack?.fx === 'kick' &&
+        !LITE &&
         [70, 140, 210].map((d, i) => (
           <div
             key={`ghost-${moveKey}-${i}`}

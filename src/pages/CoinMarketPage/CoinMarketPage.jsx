@@ -6,6 +6,7 @@ import { Input } from '@/shared/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { GiftGrid } from '@/widgets/GiftGrid/GiftGrid'
 import { GiftFormDialog } from '@/features/manage-gifts/ui/GiftFormDialog'
+import { AdjustPricesDialog } from '@/features/manage-gifts/ui/AdjustPricesDialog'
 import { DeleteGiftDialog } from '@/features/manage-gifts/ui/DeleteGiftDialog'
 import { useAuthStore } from '@/entities/session/model/store'
 import { useGiftStore } from '@/entities/gift/model/store'
@@ -29,6 +30,7 @@ export function CoinMarketPage() {
   const [sort, setSort] = useState('none')
 
   const isTeacher = role === ROLES.TEACHER
+  const isSuperAdmin = useAuthStore((st) => st.isSuperAdmin)
   const currentStudent = !isTeacher ? students.find((s) => s.id === userId) : null
   const balance = currentStudent ? getStudentBalance(currentStudent.id, transactions) : null
   const { items: orders } = useGiftOrders()
@@ -76,13 +78,16 @@ export function CoinMarketPage() {
           </Button>
         )}
         {isTeacher && (
-          <GiftFormDialog
-            trigger={
-              <Button className="gap-1.5">
-                <Plus className="size-4" /> Sovg'a qo'shish
-              </Button>
-            }
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {isSuperAdmin && <AdjustPricesDialog gifts={gifts} categories={categories} />}
+            <GiftFormDialog
+              trigger={
+                <Button className="gap-1.5">
+                  <Plus className="size-4" /> Sovg'a qo'shish
+                </Button>
+              }
+            />
+          </div>
         )}
       </div>
 

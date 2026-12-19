@@ -17,6 +17,7 @@ export function useGiftStore(selector) {
   const createMutation = useMutation(api.gifts.create)
   const updateMutation = useMutation(api.gifts.update)
   const removeMutation = useMutation(api.gifts.remove)
+  const adjustMutation = useMutation(api.gifts.adjustPrices)
 
   return selector({
     items,
@@ -24,5 +25,6 @@ export function useGiftStore(selector) {
     update: (id, { name, icon, price, image, category }) =>
       updateMutation({ token, id, name, icon, price, image, category }),
     remove: (id) => removeMutation({ token, id }),
+    adjustPrices: ({ percent, category, roundTo }) => adjustMutation({ token, percent, roundTo, ...(category ? { category } : {}) }),
   })
 }

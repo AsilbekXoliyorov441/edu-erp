@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { BookOpenCheck, CalendarClock, Code2, Copy, Image, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react'
+import { BookOpenCheck, ChevronDown, CalendarClock, Code2, Copy, Image, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react'
 import { PageHeader, Toolbar, Segmented } from '@/shared/ui/page'
 import { Button } from '@/shared/ui/button'
 import { Badge } from '@/shared/ui/badge'
@@ -165,17 +165,63 @@ function Meta({ item }) {
   )
 }
 
-function Row({ item, children, badge }) {
+/** What the homework actually asks: the intro text, then each exercise (and its answer). */
+function Details({ item }) {
+  const code = item.mode === 'code'
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-      <div className="flex min-w-0 flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-2">
-          {badge}
-          <span className="truncate text-sm font-semibold text-fg">{item.title}</span>
-        </span>
-        <Meta item={item} />
+    <div className="space-y-3 border-t border-line bg-raised/50 px-4 py-3">
+      {item.task && <p className="text-sm whitespace-pre-wrap text-fg">{item.task}</p>}
+      {code && (
+        <ol className="space-y-2">
+          {item.exercises.map((e, i) => (
+            <li key={i} className="rounded-lg border border-line bg-surface p-3">
+              <p className="text-sm whitespace-pre-wrap text-fg">
+                <span className="mr-1 font-semibold text-accent">{i + 1}.</span>
+                {e.text}
+              </p>
+              {e.solution && (
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-xs font-semibold text-muted">Javobni ko'rish</summary>
+                  <pre className="mt-1 overflow-x-auto rounded-md bg-raised p-2 text-xs">{e.solution}</pre>
+                </details>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {item.criteria && (
+        <p className="text-xs whitespace-pre-wrap text-muted">
+          <span className="font-semibold">Tekshirish mezoni: </span>
+          {item.criteria}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Row({ item, children, badge }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex min-w-0 grow cursor-pointer items-start gap-2 text-left"
+        >
+          <ChevronDown className={`mt-0.5 size-4 shrink-0 text-faint transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="flex flex-wrap items-center gap-2">
+              {badge}
+              <span className="truncate text-sm font-semibold text-fg hover:text-accent">{item.title}</span>
+            </span>
+            <Meta item={item} />
+          </span>
+        </button>
+        <div className="flex flex-wrap items-center gap-2">{children}</div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
+      {open && <Details item={item} />}
     </div>
   )
 }

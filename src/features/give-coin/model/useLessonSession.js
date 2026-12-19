@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { lessonSessionRepo } from '@/shared/lib/storage/lessonSessionRepo'
 import { toast } from 'sonner'
 import { COIN_CATEGORY_LIST } from '@/shared/config/constants'
 import { useLessonStore } from '@/entities/lesson/model/store'
@@ -24,22 +25,40 @@ function emptyDraft(students, saved) {
   }
 }
 
+/** A stored draft, with rows added for students who joined since (and none for those gone). */
+function withStudents(draft, students) {
+  if (!draft?.scores) return null
+  const fresh = emptyDraft(students)
+  for (const s of students) {
+    if (draft.scores[s.id]) fresh.scores[s.id] = draft.scores[s.id]
+    if (s.id in (draft.attendance ?? {})) fresh.attendance[s.id] = draft.attendance[s.id]
+  }
+  return { ...fresh, qaSlots: draft.qaSlots ?? {}, reasons: draft.reasons ?? {} }
+}
+
 /** Owns the in-progress lesson session draft. Two separate steps, so a lesson can't be closed
  * without coins by mistake: `saveAttendance()` creates the Lesson + Attendance (and queues the
  * PDP mirror), then `saveScores()` writes the coins onto that lesson (replacing, never doubling).
  * `existing` = { lessonId, attendance } reopens a lesson whose attendance is saved but coins are not. */
-export function useLessonSession({ group, students, date, aiHomework = false, existing = null }) {
+export function useLessonSession({ group, students, date, aiHomework = false, existing = null, persistKey = null }) {
+  const stored = persistKey ? lessonSessionRepo.load(persistKey) : null
   // the column the AI fills (null when the teacher grades everything by hand)
   const locked = aiHomework ? AI_CATEGORY : null
   const pickedCategories = COIN_CATEGORY_LIST.filter((c) => c.input !== 'cells' && c.key !== locked)
   const maxScores = () => Object.fromEntries(COIN_CATEGORY_LIST.map((c) => [c.key, c.key === locked ? null : c.max]))
-  const [draft, setDraft] = useState(() => emptyDraft(students, existing?.attendance))
+  const [draft, setDraft] = useState(() => withStudents(stored?.draft, students) ?? emptyDraft(students, existing?.attendance))
   // Last successfully saved draft (or the initial empty one) — what "Bekor qilish" restores.
   const [baseline, setBaseline] = useState(draft)
   const [savedOnce, setSavedOnce] = useState(false)
   const [saving, setSaving] = useState(false)
   // Set once attendance is saved: from then on only coins can be changed.
-  const [lessonId, setLessonId] = useState(existing?.lessonId ?? null)
+  const [lessonId, setLessonId] = useState(stored?.lessonId ?? existing?.lessonId ?? null)
+  const [lessonNumber, setLessonNumber] = useState(stored?.lessonNumber ?? existing?.lessonNumber ?? null)
+
+  // Keep the draft (and the saved-attendance lesson) so the session survives navigation.
+  useEffect(() => {
+    if (persistKey) lessonSessionRepo.save(persistKey, { draft, lessonId, lessonNumber })
+  }, [persistKey, draft, lessonId, lessonNumber])
 
   const saveSession = useLessonStore((s) => s.saveSession)
   const saveScoresMutation = useLessonStore((s) => s.saveScores)
@@ -224,6 +243,7 @@ export function useLessonSession({ group, students, date, aiHomework = false, ex
     try {
       const result = await saveSession(group.id, [], attendanceList, date)
       setLessonId(result.lessonId)
+      setLessonNumber(result.lessonNumber)
       setBaseline(snapshot)
       setSavedOnce(true)
       toast.success(`✅ ${result.lessonNumber}-dars davomati saqlandi. Endi coinlarni qo'ying.`)
@@ -271,6 +291,7 @@ export function useLessonSession({ group, students, date, aiHomework = false, ex
     dirty,
     savedOnce,
     lessonId,
+    lessonNumber,
     coinTotal,
     saveAttendance,
     saveScores,

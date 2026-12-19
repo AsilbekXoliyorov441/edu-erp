@@ -27,6 +27,7 @@ import { useAttendanceStore } from '@/entities/attendance/model/store'
 import { useTransactionStore } from '@/entities/transaction/model/store'
 import { useTestsForGroup } from '@/entities/test-assignment/model/store'
 import { useLessonQuizActions } from '@/entities/lesson-quiz/model/store'
+import { lessonSessionRepo } from '@/shared/lib/storage/lessonSessionRepo'
 import { useBreadcrumbStore } from '@/shared/lib/store/breadcrumbStore'
 import { getGroupAttendanceOverview, getGroupStats } from '@/shared/lib/stats'
 import { Kpi } from '@/shared/ui/metric'
@@ -70,11 +71,16 @@ function GroupTestsTab({ groupId }) {
 
 export function GroupDetailPage() {
   const { groupId } = useParams()
-  const [sessionActive, setSessionActive] = useState(false)
-  const [lessonDate, setLessonDate] = useState(null)
-  const [quizId, setQuizId] = useState(null)
+  // An open session is kept in localStorage, so leaving the page doesn't close it.
+  const [restored] = useState(() => lessonSessionRepo.load(groupId))
+  const [sessionActive, setSessionActive] = useState(Boolean(restored))
+  const [lessonDate, setLessonDate] = useState(restored?.date ?? null)
+  const [quizId, setQuizId] = useState(restored?.quizId ?? null)
   // Reopened lesson whose attendance is saved but coins are not: { lessonId, attendance }.
-  const [existing, setExisting] = useState(null)
+  const [existing, setExisting] = useState(restored?.existing ?? null)
+  useEffect(() => {
+    if (sessionActive && lessonDate) lessonSessionRepo.save(groupId, { date: lessonDate, quizId, existing })
+  }, [groupId, sessionActive, lessonDate, quizId, existing])
   const quizActions = useLessonQuizActions()
 
   const groups = useGroupStore((s) => s.items)
@@ -136,6 +142,7 @@ export function GroupDetailPage() {
     setLessonDate(null)
     setQuizId(null)
     setExisting(null)
+    lessonSessionRepo.clear(group.id)
   }
 
   if (sessionActive) {
@@ -150,6 +157,7 @@ export function GroupDetailPage() {
         quizId={quizId}
         aiHomework={existing ? existing.aiHomework : aiHomework}
         existing={existing}
+        persistKey={group.id}
         onDone={closeSession}
         onCancel={closeSession}
       />

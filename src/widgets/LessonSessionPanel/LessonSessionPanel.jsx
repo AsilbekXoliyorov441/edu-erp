@@ -1,3 +1,4 @@
+import { getMonthFromLessonNumber } from '@/shared/lib/date'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Coins, ListChecks, Pencil, Square } from 'lucide-react'
@@ -176,8 +177,8 @@ function QuizLivePanel({ quiz, students, onClose }) {
   )
 }
 
-export function LessonSessionPanel({ group, students, stats, nextLessonNumber, monthIndex, date, quizId, aiHomework = false, existing = null, onDone, onCancel }) {
-  const session = useLessonSession({ group, students, date, aiHomework, existing })
+export function LessonSessionPanel({ group, students, stats, nextLessonNumber, monthIndex, date, quizId, aiHomework = false, existing = null, persistKey = null, onDone, onCancel }) {
+  const session = useLessonSession({ group, students, date, aiHomework, existing, persistKey })
   const quiz = useLessonQuizResults(quizId)
   const quizActions = useLessonQuizActions()
 
@@ -268,8 +269,8 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
       <LessonCard
         group={group}
         stats={stats}
-        lessonNumber={nextLessonNumber}
-        monthIndex={monthIndex}
+        lessonNumber={session.lessonNumber ?? nextLessonNumber}
+        monthIndex={session.lessonNumber ? getMonthFromLessonNumber(session.lessonNumber) : monthIndex}
         date={date}
         onBack={handleBack}
       />

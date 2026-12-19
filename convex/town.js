@@ -1,4 +1,15 @@
-import { query, mutation, internalMutation } from './_generated/server'
+import { query, mutation as baseMutation, internalMutation } from './_generated/server'
+import { TOWN_ENABLED } from '../src/shared/config/constants'
+
+/** Every public town mutation refuses while the town is switched off (`TOWN_ENABLED`). */
+const mutation = (def) =>
+  baseMutation({
+    ...def,
+    handler: async (ctx, args) => {
+      if (!TOWN_ENABLED) throw new ConvexError("Shaharcha vaqtincha o'chirilgan")
+      return def.handler(ctx, args)
+    },
+  })
 import { v, ConvexError } from 'convex/values'
 import { getScope } from './lib/scoping'
 import { internal } from './_generated/api'

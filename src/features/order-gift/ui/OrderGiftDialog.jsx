@@ -6,6 +6,7 @@ import { CheckCircle2, Coins, KeyRound, Lock, ShieldCheck } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/shared/ui/dialog'
 import { Button } from '@/shared/ui/button'
 import { Label } from '@/shared/ui/label'
+import { Textarea } from '@/shared/ui/textarea'
 import { PinInput } from '@/shared/ui/pin-input'
 import { GiftThumb } from '@/entities/gift-order/ui/GiftThumb'
 import { useGiftOrderActions, useMyPinStatus } from '@/entities/gift-order/model/store'
@@ -31,6 +32,7 @@ export function OrderGiftDialog({ gift, available, trigger }) {
   const [open, setOpen] = useState(false)
   const [pin, setPin] = useState('')
   const [pinRepeat, setPinRepeat] = useState('')
+  const [comment, setComment] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(false)
   const pinStatus = useMyPinStatus()
@@ -45,6 +47,7 @@ export function OrderGiftDialog({ gift, available, trigger }) {
     if (next) {
       setPin('')
       setPinRepeat('')
+      setComment('')
       setDone(false)
     }
   }
@@ -57,7 +60,7 @@ export function OrderGiftDialog({ gift, available, trigger }) {
     setSubmitting(true)
     try {
       if (needsSetup) await savePin(pin)
-      await placeOrder(gift.id, pin)
+      await placeOrder(gift.id, pin, comment)
       setDone(true)
     } catch (err) {
       toast.error(err.data ?? "Buyurtma yuborilmadi. Qayta urinib ko'ring")
@@ -127,6 +130,19 @@ export function OrderGiftDialog({ gift, available, trigger }) {
                   strong
                   tone={after < 0 ? 'text-danger' : 'text-fg'}
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="order-comment">Izoh (ixtiyoriy)</Label>
+                <Textarea
+                  id="order-comment"
+                  value={comment}
+                  maxLength={300}
+                  rows={2}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Masalan: o'lchami M, qora rangda, juma kuni olaman"
+                />
+                <p className="text-right text-2xs text-faint">{comment.length}/300</p>
               </div>
 
               {locked ? (

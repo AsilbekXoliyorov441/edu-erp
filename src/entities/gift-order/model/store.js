@@ -28,7 +28,7 @@ export function useGiftOrderActions() {
   const resetStudentPin = useMutation(api.giftOrders.resetStudentPin)
 
   return {
-    placeOrder: (giftId, pin) => placeOrder({ token, giftId, pin }),
+    placeOrder: (giftId, pin, comment) => placeOrder({ token, giftId, pin, ...(comment?.trim() ? { comment: comment.trim() } : {}) }),
     setPin: (pin, currentPin) => setPin({ token, pin, currentPin }),
     cancel: (orderId) => cancel({ token, orderId }),
     markOrdered: (orderId) => markOrdered({ token, orderId }),

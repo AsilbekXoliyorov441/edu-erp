@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertTriangle, CheckCircle2, Clock3, Coins, Inbox, PackageCheck, Search, ShoppingBag, Store } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock3, Coins, Inbox, MessageSquareText, PackageCheck, Search, ShoppingBag, Store } from 'lucide-react'
 import { Stat } from '@/shared/ui/page'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
@@ -40,6 +40,17 @@ const FILTERS = [
 
 function StatTile({ label, value }) {
   return <Stat label={label} value={value} />
+}
+
+/** The student's own note, quoted under the order. */
+function OrderComment({ order }) {
+  if (!order.comment) return null
+  return (
+    <p className="flex items-start gap-1.5 rounded-lg bg-raised px-2.5 py-1.5 text-xs text-fg">
+      <MessageSquareText className="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
+      <span className="whitespace-pre-wrap">{order.comment}</span>
+    </p>
+  )
 }
 
 function OrderMeta({ order }) {
@@ -96,6 +107,7 @@ function TeacherOrderCard({ order, index }) {
                   {short && " — yetarli emas, rad eting"}
                 </p>
               )}
+              <OrderComment order={order} />
               <OrderMeta order={order} />
               {(order.status === ORDER_STATUS.ORDERED || order.status === ORDER_STATUS.DELIVERED) && (
                 <OrderProgress status={order.status} className="max-w-md pt-1" />
@@ -282,6 +294,7 @@ function StudentOrders({ orders }) {
                     <OrderStatusBadge status={order.status} className="shrink-0" />
                   </div>
                   <OrderProgress status={order.status} />
+                  <OrderComment order={order} />
                   {order.status === ORDER_STATUS.PENDING && (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warn-soft px-3 py-2">
                       <p className="text-xs text-fg">

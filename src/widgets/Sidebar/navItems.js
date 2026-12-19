@@ -16,7 +16,7 @@ export const NAV_ITEMS = [
   { to: ROUTES.GROUPS, label: 'Guruhlar', icon: Users, roles: [ROLES.TEACHER], group: 'work', keywords: ['dars', 'davomat', 'baholash'] },
   { to: ROUTES.HOMEWORK, label: 'Uy vazifalari', icon: BookOpenCheck, roles: [ROLES.STUDENT, ROLES.TEACHER], keywords: ['vazifa banki', 'homework'], group: 'work', badge: 'homework' },
   { to: ROUTES.TESTS, label: 'Testlar', icon: ListChecks, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'work' },
-  { to: ROUTES.GAMES, label: "O'yinlar", icon: Gamepad2, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'work', keywords: ['shaharcha', 'jonli'] },
+  { to: ROUTES.GAMES, label: "O'yinlar", icon: Gamepad2, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'work', keywords: ['jonli', 'reyting'] },
   { to: ROUTES.COIN_MARKET, label: 'Coin Market', icon: Store, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'rewards', keywords: ['sovg‘a', 'do‘kon'] },
   { to: ROUTES.ORDERS, label: 'Buyurtmalar', icon: ShoppingBag, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'rewards', badge: 'orders' },
   { to: ROUTES.LEADERBOARD, label: 'Reyting', icon: Trophy, roles: [ROLES.TEACHER, ROLES.STUDENT], group: 'rewards' },

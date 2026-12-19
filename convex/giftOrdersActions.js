@@ -34,11 +34,11 @@ async function checkPin(ctx, pinContext, pin) {
 
 /** Places a gift order — only with the student's own purchase PIN. */
 export const placeOrder = action({
-  args: { token: v.string(), giftId: v.id('gifts'), pin: v.string() },
-  handler: async (ctx, { token, giftId, pin }) => {
+  args: { token: v.string(), giftId: v.id('gifts'), pin: v.string(), comment: v.optional(v.string()) },
+  handler: async (ctx, { token, giftId, pin, comment }) => {
     const pinContext = await ctx.runQuery(internal.giftOrders.getPinContext, { token })
     await checkPin(ctx, pinContext, pin)
-    return await ctx.runMutation(internal.giftOrders.createOrder, { token, giftId })
+    return await ctx.runMutation(internal.giftOrders.createOrder, { token, giftId, ...(comment ? { comment } : {}) })
   },
 })
 

@@ -63,7 +63,7 @@ const PAGE_META = {
   [ROUTES.PLATFORM_ADMIN]: { title: 'Markazlar', text: "O'quv markazlari, ularning direktorlari va obuna muddati." },
   [ROUTES.TESTS]: { title: 'Testlar', text: 'Mavzular bo‘yicha testlar: guruhga ulang, natijalarni ko‘ring.', student: 'Sizga ochilgan testlar. Yechib, coin ishlang.' },
   [ROUTES.HOMEWORK]: { title: 'Uy vazifalari', text: 'Har darsdan keyingi vazifa: muddatidan oldin topshiring.' },
-  [ROUTES.GAMES]: { title: "O'yinlar", text: "Jonli o'yinlar va shaharcha.", student: "Ustoz ochgan jonli o'yinlar va sizning shaharchangiz." },
+  [ROUTES.GAMES]: { title: "O'yinlar", text: "Jonli o'yinlar va coin reytingi.", student: "Ustoz ochgan jonli o'yinlar va coin reytingi." },
   [ROUTES.COIN_MARKET]: { title: 'Coin Market', text: 'Coinga almashtiriladigan sovg‘alar va ularning narxi.', student: 'Ishlagan coinlaringizni sovg‘aga almashtiring.' },
   [ROUTES.ORDERS]: { title: 'Buyurtmalar', text: 'O‘quvchilar so‘ragan sovg‘alar: tasdiqlang yoki rad eting.', student: 'Siz so‘ragan sovg‘alar va ularning holati.' },
   [ROUTES.LEADERBOARD]: { title: 'Reyting', text: 'Kim qancha coin ishlagani, guruh va davr bo‘yicha.' },

@@ -1796,6 +1796,8 @@ var schema_default = defineSchema({
     /** Teacher/admin who made the last decision (ordered/delivered/rejected). */
     handledBy: v.optional(v.id("teachers")),
     rejectReason: v.optional(v.string()),
+    /** The student's note to the teacher when ordering (size, colour, wish…). */
+    comment: v.optional(v.string()),
     transactionId: v.optional(v.id("transactions"))
   }).index("by_student", ["studentId"]).index("by_center", ["centerId"]),
   /** In-app notifications. `recipientId` is a `teachers` or `students` id, matching the
@@ -3053,35 +3055,10 @@ var updateCoinPrice = mutation({
   }
 });
 
-// convex/coinEntries.js
-var coinEntries_exports = {};
-__export(coinEntries_exports, {
-  list: () => list3
-});
-var list3 = query({
-  args: { token: v.string() },
-  handler: async (ctx, { token: token2 }) => {
-    return await collectScopedHistory(ctx, token2, "coinEntries");
-  }
-});
-
-// convex/games.js
-var games_exports = {};
-__export(games_exports, {
-  activeForMe: () => activeForMe,
-  answer: () => answer,
-  autoReveal: () => autoReveal,
-  create: () => create2,
-  fiftyFifty: () => fiftyFifty,
-  finish: () => finish,
-  getState: () => getState,
-  join: () => join,
-  listForTeacher: () => listForTeacher,
-  next: () => next,
-  react: () => react,
-  reveal: () => reveal,
-  serverTime: () => serverTime,
-  start: () => start
+// convex/coinBoard.js
+var coinBoard_exports = {};
+__export(coinBoard_exports, {
+  top: () => top
 });
 
 // src/shared/config/constants.js
@@ -3107,6 +3084,7 @@ var STUDENT_STATUS = {
   ACTIVE: "active",
   REMOVED: "removed"
 };
+var TOWN_ENABLED = false;
 var HOMEWORK = {
   MAX_COINS: 5,
   /** Coins kept when the work looks clearly written by AI (the rest is withheld). */
@@ -3189,7 +3167,66 @@ var TEST_SUBJECTS = [
 ];
 var TEST_SUBJECT_KEYS = TEST_SUBJECTS.map((s) => s.key);
 
+// convex/coinBoard.js
+var TZ_MS = 5 * 36e5;
+var TOP = 10;
+function periodStart(period, now = Date.now()) {
+  const d = new Date(now + TZ_MS);
+  const y = d.getUTCFullYear();
+  const m = d.getUTCMonth();
+  const day = d.getUTCDate();
+  const start3 = period === "week" ? Date.UTC(y, m, day - (d.getUTCDay() + 6) % 7) : Date.UTC(y, m, 1);
+  return new Date(start3 - TZ_MS).toISOString();
+}
+var top = query({
+  args: { token: v.string(), period: v.union(v.literal("month"), v.literal("week")) },
+  handler: async (ctx, { token: token2, period }) => {
+    const scope = await getScope(ctx, token2);
+    if (scope.platformAdmin) return { period, rows: [], me: null };
+    const groups2 = await getScopedGroups(ctx, token2);
+    const groupName = new Map(groups2.map((g) => [g._id, g.name]));
+    const students = (await getStudentsInGroups(ctx, groups2.map((g) => g._id))).filter((s) => s.status === STUDENT_STATUS.ACTIVE);
+    const byId = new Map(students.map((s) => [s._id, s]));
+    const entries = await ctx.db.query("coinEntries").withIndex("by_given_at", (q2) => q2.gte("givenAt", periodStart(period))).collect();
+    const coins = /* @__PURE__ */ new Map();
+    for (const e of entries) if (byId.has(e.studentId)) coins.set(e.studentId, (coins.get(e.studentId) ?? 0) + e.value);
+    const ranked = [...coins.entries()].sort((a, b) => b[1] - a[1]).map(([id, total], i) => ({ rank: i + 1, studentId: id, name: byId.get(id).fullName, avatar: byId.get(id).avatar ?? null, groupName: groupName.get(byId.get(id).groupId) ?? "\u2014", coins: total }));
+    const selfId = scope.session.role === "student" ? scope.session.userId : null;
+    const mine2 = selfId ? ranked.find((r) => r.studentId === selfId) : null;
+    return { period, rows: ranked.slice(0, TOP), me: mine2 && mine2.rank > TOP ? mine2 : null };
+  }
+});
+
+// convex/coinEntries.js
+var coinEntries_exports = {};
+__export(coinEntries_exports, {
+  list: () => list3
+});
+var list3 = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    return await collectScopedHistory(ctx, token2, "coinEntries");
+  }
+});
+
 // convex/games.js
+var games_exports = {};
+__export(games_exports, {
+  activeForMe: () => activeForMe,
+  answer: () => answer,
+  autoReveal: () => autoReveal,
+  create: () => create2,
+  fiftyFifty: () => fiftyFifty,
+  finish: () => finish,
+  getState: () => getState,
+  join: () => join,
+  listForTeacher: () => listForTeacher,
+  next: () => next,
+  react: () => react,
+  reveal: () => reveal,
+  serverTime: () => serverTime,
+  start: () => start
+});
 var ANSWER_GRACE_MS = 2e3;
 var LEAD_IN_MS = GAME_RULES.LEAD_IN_SEC * 1e3;
 function isFinalQuestion(game, index) {
@@ -3785,9 +3822,10 @@ var savePinHash = internalMutation({
   }
 });
 var createOrder = internalMutation({
-  args: { token: v.string(), giftId: v.id("gifts") },
-  handler: async (ctx, { token: token2, giftId }) => {
+  args: { token: v.string(), giftId: v.id("gifts"), comment: v.optional(v.string()) },
+  handler: async (ctx, { token: token2, giftId, comment }) => {
     const { scope, student } = await requireStudentSession(ctx, token2);
+    const note = comment?.trim().slice(0, 300) || void 0;
     await ctx.db.patch(student._id, { pinFailedAttempts: 0 });
     if (!scope.centerId) throw new ConvexError("Guruhingiz markazga biriktirilmagan");
     const gift = await ctx.db.get(giftId);
@@ -3811,12 +3849,13 @@ var createOrder = internalMutation({
       giftImage: gift.image,
       giftIcon: gift.icon,
       status: "pending",
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      ...note ? { comment: note } : {}
     });
     await notify(ctx, await getOrderHandlerIds(ctx, group, scope.centerId), {
       type: "order_new",
       title: "Yangi buyurtma",
-      body: `${student.fullName} (${group?.name ?? "guruhsiz"}) \u2014 ${gift.name}, ${gift.price} coin`,
+      body: `${student.fullName} (${group?.name ?? "guruhsiz"}) \u2014 ${gift.name}, ${gift.price} coin${note ? ` \xB7 \xAB${note}\xBB` : ""}`,
       orderId
     });
     return orderId;
@@ -3942,11 +3981,11 @@ async function checkPin(ctx, pinContext, pin) {
   }
 }
 var placeOrder = action({
-  args: { token: v.string(), giftId: v.id("gifts"), pin: v.string() },
-  handler: async (ctx, { token: token2, giftId, pin }) => {
+  args: { token: v.string(), giftId: v.id("gifts"), pin: v.string(), comment: v.optional(v.string()) },
+  handler: async (ctx, { token: token2, giftId, pin, comment }) => {
     const pinContext = await ctx.runQuery(internal.giftOrders.getPinContext, { token: token2 });
     await checkPin(ctx, pinContext, pin);
-    return await ctx.runMutation(internal.giftOrders.createOrder, { token: token2, giftId });
+    return await ctx.runMutation(internal.giftOrders.createOrder, { token: token2, giftId, ...comment ? { comment } : {} });
   }
 });
 var setPin = action({
@@ -12125,6 +12164,13 @@ function topicFitsLevel({ subject, lesson }, direction, currentLesson) {
 }
 
 // convex/town.js
+var mutation2 = (def) => mutation({
+  ...def,
+  handler: async (ctx, args) => {
+    if (!TOWN_ENABLED) throw new ConvexError("Shaharcha vaqtincha o'chirilgan");
+    return def.handler(ctx, args);
+  }
+});
 async function resolveTownUser(ctx, token2) {
   const scope = await getScope(ctx, token2);
   if (scope.platformAdmin) throw new ConvexError("Shaharcha markaz foydalanuvchilari uchun");
@@ -12303,7 +12349,7 @@ var getTownMe = query({
     };
   }
 });
-var join2 = mutation({
+var join2 = mutation2({
   args: { token: v.string(), nickname: v.string(), color: v.string() },
   handler: async (ctx, { token: token2, nickname, color }) => {
     const { townKey, userId } = await resolveTownUser(ctx, token2);
@@ -12328,7 +12374,7 @@ var join2 = mutation({
     return id;
   }
 });
-var buyPlot = mutation({
+var buyPlot = mutation2({
   args: { token: v.string(), plotId: v.string() },
   handler: async (ctx, { token: token2, plotId }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12356,7 +12402,7 @@ async function requireMyPlot(ctx, me, townKey, plotId) {
   if (!row || row.ownerId !== me._id) throw new ConvexError("Bu sizning joyingiz emas");
   return row;
 }
-var setStyle = mutation({
+var setStyle = mutation2({
   args: { token: v.string(), plotId: v.string(), style: v.string() },
   handler: async (ctx, { token: token2, plotId, style }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12365,7 +12411,7 @@ var setStyle = mutation({
     await ctx.db.patch(row._id, { style });
   }
 });
-var buyCar = mutation({
+var buyCar = mutation2({
   args: { token: v.string(), model: v.string(), color: v.string() },
   handler: async (ctx, { token: token2, model, color }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12383,7 +12429,7 @@ var buyCar = mutation({
     await syncRoster(ctx, me._id);
   }
 });
-var claimBonus = mutation({
+var claimBonus = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const { me } = await requireMe(ctx, token2);
@@ -12392,7 +12438,7 @@ var claimBonus = mutation({
     await ctx.db.patch(me._id, { money: me.money + TOWN.DAILY_BONUS, lastBonusAt: now });
   }
 });
-var collectCarIncome = mutation({
+var collectCarIncome = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const { me } = await requireMe(ctx, token2);
@@ -12577,7 +12623,7 @@ async function learnedMap(ctx, playerId) {
 async function activeQuiz(ctx, playerId) {
   return await ctx.db.query("townQuizzes").withIndex("by_player_status", (q2) => q2.eq("playerId", playerId).eq("status", "active")).first();
 }
-var quizStart = mutation({
+var quizStart = mutation2({
   args: {
     token: v.string(),
     kind: v.union(v.literal("library"), v.literal("build"), v.literal("collect")),
@@ -12665,7 +12711,7 @@ var quizState = query({
     };
   }
 });
-var quizAnswer = mutation({
+var quizAnswer = mutation2({
   args: { token: v.string(), quizId: v.id("townQuizzes"), index: v.number(), selectedIndex: v.number() },
   handler: async (ctx, { token: token2, quizId, index, selectedIndex }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12777,7 +12823,7 @@ var quizAnswer = mutation({
     };
   }
 });
-var quizCancel = mutation({
+var quizCancel = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const { me } = await requireMe(ctx, token2);
@@ -12786,7 +12832,7 @@ var quizCancel = mutation({
     await syncRoster(ctx, me._id);
   }
 });
-var setPlan = mutation({
+var setPlan = mutation2({
   args: { token: v.string(), plotId: v.string(), kind: v.string(), design: v.string() },
   handler: async (ctx, { token: token2, plotId, kind, design }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12798,7 +12844,7 @@ var setPlan = mutation({
     await ctx.db.patch(row._id, { kind, design });
   }
 });
-var upgradeKind = mutation({
+var upgradeKind = mutation2({
   args: { token: v.string(), plotId: v.string() },
   handler: async (ctx, { token: token2, plotId }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12818,7 +12864,7 @@ async function settleBank(ctx, me, townKey, now) {
   const profit = settled - (me.bankBalance ?? 0);
   return { bankBalance: settled, bankAt: now, mudarabaProfit: (me.mudarabaProfit ?? 0) + Math.max(0, profit) };
 }
-var bankDeposit = mutation({
+var bankDeposit = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12829,7 +12875,7 @@ var bankDeposit = mutation({
     await syncRoster(ctx, me._id);
   }
 });
-var bankWithdraw = mutation({
+var bankWithdraw = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12840,7 +12886,7 @@ var bankWithdraw = mutation({
     await syncRoster(ctx, me._id);
   }
 });
-var qardTake = mutation({
+var qardTake = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
     const { me } = await requireMe(ctx, token2);
@@ -12852,7 +12898,7 @@ var qardTake = mutation({
     await ctx.db.patch(me._id, { money: me.money + a, loan: (me.loan ?? 0) + a });
   }
 });
-var qardRepay = mutation({
+var qardRepay = mutation2({
   args: { token: v.string(), amount: v.number() },
   handler: async (ctx, { token: token2, amount }) => {
     const { me } = await requireMe(ctx, token2);
@@ -12861,7 +12907,7 @@ var qardRepay = mutation({
     await ctx.db.patch(me._id, { money: spend(me, a), loan: (me.loan ?? 0) - a });
   }
 });
-var giveCharity = mutation({
+var giveCharity = mutation2({
   args: { token: v.string(), kind: v.union(v.literal("zakat"), v.literal("sadaqa")), amount: v.optional(v.number()) },
   handler: async (ctx, { token: token2, kind, amount }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12884,7 +12930,7 @@ var giveCharity = mutation({
     return give;
   }
 });
-var askHelp = mutation({
+var askHelp = mutation2({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12901,7 +12947,7 @@ var askHelp = mutation({
     return amount;
   }
 });
-var buyItem = mutation({
+var buyItem = mutation2({
   args: { token: v.string(), item: v.string() },
   handler: async (ctx, { token: token2, item }) => {
     const { me } = await requireMe(ctx, token2);
@@ -12922,7 +12968,7 @@ function checkPrice(price) {
   if (!(p >= MARKET.MIN_PRICE && p <= MARKET.MAX_PRICE)) throw new ConvexError(`Narx $${MARKET.MIN_PRICE.toLocaleString("en-US")} dan katta bo'lsin`);
   return p;
 }
-var listPlot = mutation({
+var listPlot = mutation2({
   args: { token: v.string(), plotId: v.string(), price: v.union(v.number(), v.null()) },
   handler: async (ctx, { token: token2, plotId, price }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12957,7 +13003,7 @@ async function startDeal(ctx, { townKey, what, plotId, seller, buyer, price, lab
 function formatPrice(n) {
   return `$${Math.round(n).toLocaleString("en-US")}`;
 }
-var buyListedPlot = mutation({
+var buyListedPlot = mutation2({
   args: { token: v.string(), plotId: v.string(), price: v.number() },
   handler: async (ctx, { token: token2, plotId, price }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -12984,7 +13030,7 @@ var buyListedPlot = mutation({
     return dealId;
   }
 });
-var listCar = mutation({
+var listCar = mutation2({
   args: { token: v.string(), price: v.union(v.number(), v.null()) },
   handler: async (ctx, { token: token2, price }) => {
     const { me } = await requireMe(ctx, token2);
@@ -12994,7 +13040,7 @@ var listCar = mutation({
     await syncRoster(ctx, me._id);
   }
 });
-var buyListedCar = mutation({
+var buyListedCar = mutation2({
   args: { token: v.string(), sellerId: v.id("townPlayers"), price: v.number() },
   handler: async (ctx, { token: token2, sellerId, price }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -13034,7 +13080,7 @@ async function releaseDealLock(ctx, deal) {
     if (seller?.carDealId === deal._id) await ctx.db.patch(seller._id, { carDealId: void 0 });
   }
 }
-var cancelDeal = mutation({
+var cancelDeal = mutation2({
   args: { token: v.string(), dealId: v.id("townDeals") },
   handler: async (ctx, { token: token2, dealId }) => {
     const { me } = await requireMe(ctx, token2);
@@ -13166,7 +13212,7 @@ var myDeals = query({
     return out;
   }
 });
-var insurePlot = mutation({
+var insurePlot = mutation2({
   args: { token: v.string(), plotId: v.string() },
   handler: async (ctx, { token: token2, plotId }) => {
     const { me, townKey } = await requireMe(ctx, token2);
@@ -13229,7 +13275,7 @@ var listClaims = query({
     };
   }
 });
-var decideClaim = mutation({
+var decideClaim = mutation2({
   args: { token: v.string(), claimId: v.id("townClaims"), approve: v.boolean(), note: v.optional(v.string()) },
   handler: async (ctx, { token: token2, claimId, approve, note }) => {
     const { scope, townKey } = await requireTownAdmin(ctx, token2);
@@ -13317,6 +13363,7 @@ var modules = {
   "authActions": authActions_exports,
   "backup": backup_exports,
   "centers": centers_exports,
+  "coinBoard": coinBoard_exports,
   "coinEntries": coinEntries_exports,
   "games": games_exports,
   "giftOrders": giftOrders_exports,

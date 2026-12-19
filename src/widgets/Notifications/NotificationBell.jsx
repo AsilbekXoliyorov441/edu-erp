@@ -53,7 +53,7 @@ export function NotificationBell() {
     if (item.type === 'lesson_quiz') return ROUTES.LESSON_QUIZ
     if (item.type.startsWith('homework_')) return ROUTES.HOMEWORK
     if (item.type === 'insurance_claim' && isSuperAdmin) return ROUTES.INSURANCE
-    if (item.type.startsWith('town_') || item.type.startsWith('insurance_')) return ROUTES.TOWN
+    if (item.type.startsWith('town_') || item.type.startsWith('insurance_')) return ROUTES.GAMES
     return null
   }
 

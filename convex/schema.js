@@ -522,6 +522,8 @@ export default defineSchema({
     /** Teacher/admin who made the last decision (ordered/delivered/rejected). */
     handledBy: v.optional(v.id('teachers')),
     rejectReason: v.optional(v.string()),
+    /** The student's note to the teacher when ordering (size, colour, wish…). */
+    comment: v.optional(v.string()),
     transactionId: v.optional(v.id('transactions')),
   })
     .index('by_student', ['studentId'])

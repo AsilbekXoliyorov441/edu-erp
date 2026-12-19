@@ -63,6 +63,10 @@ export const STUDENT_STATUS = {
   REMOVED: 'removed',
 }
 
+/** Shaharcha (the 3D town game) is switched off for now: no way in, and the server refuses
+ * every town action. Flip to true to bring it back — nothing was deleted. */
+export const TOWN_ENABLED = false
+
 export const ROUTES = {
   LOGIN: '/login',
   DASHBOARD: '/',

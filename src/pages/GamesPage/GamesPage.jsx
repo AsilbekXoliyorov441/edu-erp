@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Building2, ChevronRight, Gamepad2, Play, User, Users } from 'lucide-react'
+import { ChevronRight, Coins, Gamepad2, Play, Trophy, User, Users } from 'lucide-react'
+import { useQuery } from 'convex/react'
+import { api } from '@convex/_generated/api'
+import { Segmented } from '@/shared/ui/page'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { Badge } from '@/shared/ui/badge'
@@ -234,29 +237,66 @@ function StudentGames() {
   )
 }
 
-/** The shared 3D town: one row with what it is and the way in. */
-function TownCard() {
-  return (
-    <Link
-      to={ROUTES.TOWN}
-      className="group relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand px-6 py-5 text-on-brand transition-colors hover:bg-brand-hover"
-    >
-      <svg aria-hidden="true" viewBox="0 0 240 80" className="pointer-events-none absolute right-40 bottom-0 h-20 text-white/15 max-md:hidden">
-        <path fill="currentColor" d="M0 80V52h18V34h22v46h10V20h26v60h8V44h20v36h12V10h28v70h10V40h18v40h14V28h22v52z" />
-      </svg>
-      <div className="relative flex min-w-0 items-start gap-3">
-        <Building2 className="mt-0.5 size-5 shrink-0 text-white/85" strokeWidth={1.75} aria-hidden="true" />
-        <div className="flex flex-col gap-0.5">
-          <h2 className="text-lg font-semibold">Shaharcha</h2>
-          <p className="max-w-xl text-sm text-white/80">
-            Coinga hovli oling, uy quring, mashina sotib oling. Markazdagi hamma bitta 3D shaharda yashaydi.
-          </p>
-        </div>
-      </div>
-      <span className="relative inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-semibold text-brand-deep">
-        Shaharchaga kirish <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+const MEDAL = ['bg-coin text-on-accent', 'bg-control text-fg', 'bg-warn-soft text-warn']
+
+/** Who earned the most coins: this month (default, always) or this week. */
+function CoinBoard() {
+  const token = useAuthStore((s) => s.token)
+  const userId = useAuthStore((s) => s.userId)
+  const [period, setPeriod] = useState('month')
+  const data = useQuery(api.coinBoard.top, token ? { token, period } : 'skip')
+  const rows = data?.rows ?? []
+
+  const row = (r) => (
+    <li key={r.studentId} className={cn('flex items-center gap-3 px-5 py-2.5', r.studentId === userId && 'bg-accent-soft/60')}>
+      <span className={cn('num flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold', MEDAL[r.rank - 1] ?? 'bg-raised text-muted')}>{r.rank}</span>
+      <span className="min-w-0 grow">
+        <span className="block truncate text-sm font-semibold text-fg">{r.name}</span>
+        <span className="block truncate text-xs text-faint">{r.groupName}</span>
       </span>
-    </Link>
+      <span className="num flex shrink-0 items-center gap-1 text-sm font-bold text-coin">
+        <Coins className="size-4" aria-hidden="true" /> {r.coins}
+      </span>
+    </li>
+  )
+
+  return (
+    <section aria-label="Coin reytingi" className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
+        <div className="flex items-center gap-2">
+          <Trophy className="size-5 text-coin" aria-hidden="true" />
+          <div>
+            <h2 className="text-base font-semibold text-fg">Coin reytingi</h2>
+            <p className="text-xs text-faint">{period === 'month' ? 'Shu oy' : 'Shu hafta (dushanbadan)'} eng ko‘p coin yig‘ganlar</p>
+          </div>
+        </div>
+        <Segmented
+          label="Davr"
+          size="sm"
+          value={period}
+          onChange={setPeriod}
+          options={[
+            { value: 'month', label: 'Oylik' },
+            { value: 'week', label: 'Haftalik' },
+          ]}
+        />
+      </header>
+      {data === undefined ? (
+        <p className="px-5 pb-5 text-sm text-muted">Yuklanmoqda…</p>
+      ) : rows.length === 0 ? (
+        <p className="px-5 pb-5 text-sm text-muted">{period === 'month' ? 'Shu oy' : 'Shu hafta'} hali coin berilmagan.</p>
+      ) : (
+        <ol className="divide-y divide-line border-t border-line">
+          {rows.map(row)}
+          {data.me && (
+            <>
+              <li className="px-5 py-1 text-center text-xs text-faint">…</li>
+              {row(data.me)}
+            </>
+          )}
+        </ol>
+      )}
+    </section>
   )
 }
 
@@ -282,7 +322,7 @@ export function GamesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <TownCard />
+      <CoinBoard />
       <div>
         <h2 className="text-base font-semibold text-fg">Jonli o'yinlar</h2>
         <p className="text-sm text-muted">

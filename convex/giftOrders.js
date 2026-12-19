@@ -161,9 +161,10 @@ export const savePinHash = internalMutation({
 
 /** Runs only after the action verified the PIN. Re-checks everything server-side. */
 export const createOrder = internalMutation({
-  args: { token: v.string(), giftId: v.id('gifts') },
-  handler: async (ctx, { token, giftId }) => {
+  args: { token: v.string(), giftId: v.id('gifts'), comment: v.optional(v.string()) },
+  handler: async (ctx, { token, giftId, comment }) => {
     const { scope, student } = await requireStudentSession(ctx, token)
+    const note = comment?.trim().slice(0, 300) || undefined
     await ctx.db.patch(student._id, { pinFailedAttempts: 0 })
 
     if (!scope.centerId) throw new ConvexError("Guruhingiz markazga biriktirilmagan")
@@ -191,12 +192,13 @@ export const createOrder = internalMutation({
       giftIcon: gift.icon,
       status: 'pending',
       createdAt: Date.now(),
+      ...(note ? { comment: note } : {}),
     })
 
     await notify(ctx, await getOrderHandlerIds(ctx, group, scope.centerId), {
       type: 'order_new',
       title: 'Yangi buyurtma',
-      body: `${student.fullName} (${group?.name ?? 'guruhsiz'}) — ${gift.name}, ${gift.price} coin`,
+      body: `${student.fullName} (${group?.name ?? 'guruhsiz'}) — ${gift.name}, ${gift.price} coin${note ? ` · «${note}»` : ''}`,
       orderId,
     })
     return orderId

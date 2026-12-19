@@ -4,66 +4,68 @@ import * as m1 from '../convex/auth.js'
 import * as m2 from '../convex/authActions.js'
 import * as m3 from '../convex/backup.js'
 import * as m4 from '../convex/centers.js'
-import * as m5 from '../convex/coinEntries.js'
-import * as m6 from '../convex/games.js'
-import * as m7 from '../convex/giftOrders.js'
-import * as m8 from '../convex/giftOrdersActions.js'
-import * as m9 from '../convex/gifts.js'
-import * as m10 from '../convex/groups.js'
-import * as m11 from '../convex/homework.js'
-import * as m12 from '../convex/homeworkActions.js'
-import * as m13 from '../convex/homeworkBank.js'
-import * as m14 from '../convex/incidents.js'
-import * as m15 from '../convex/lessonQuiz.js'
-import * as m16 from '../convex/lessons.js'
-import * as m17 from '../convex/migrations.js'
-import * as m18 from '../convex/monthlyGoal.js'
-import * as m19 from '../convex/notifications.js'
-import * as m20 from '../convex/pdpBot.js'
-import * as m21 from '../convex/pdpSync.js'
-import * as m22 from '../convex/quiz.js'
-import * as m23 from '../convex/studentStats.js'
-import * as m24 from '../convex/students.js'
-import * as m25 from '../convex/studentsActions.js'
-import * as m26 from '../convex/teachers.js'
-import * as m27 from '../convex/teachersActions.js'
-import * as m28 from '../convex/testAssignments.js'
-import * as m29 from '../convex/testQuestions.js'
-import * as m30 from '../convex/tests.js'
-import * as m31 from '../convex/town.js'
-import * as m32 from '../convex/transactions.js'
+import * as m5 from '../convex/coinBoard.js'
+import * as m6 from '../convex/coinEntries.js'
+import * as m7 from '../convex/games.js'
+import * as m8 from '../convex/giftOrders.js'
+import * as m9 from '../convex/giftOrdersActions.js'
+import * as m10 from '../convex/gifts.js'
+import * as m11 from '../convex/groups.js'
+import * as m12 from '../convex/homework.js'
+import * as m13 from '../convex/homeworkActions.js'
+import * as m14 from '../convex/homeworkBank.js'
+import * as m15 from '../convex/incidents.js'
+import * as m16 from '../convex/lessonQuiz.js'
+import * as m17 from '../convex/lessons.js'
+import * as m18 from '../convex/migrations.js'
+import * as m19 from '../convex/monthlyGoal.js'
+import * as m20 from '../convex/notifications.js'
+import * as m21 from '../convex/pdpBot.js'
+import * as m22 from '../convex/pdpSync.js'
+import * as m23 from '../convex/quiz.js'
+import * as m24 from '../convex/studentStats.js'
+import * as m25 from '../convex/students.js'
+import * as m26 from '../convex/studentsActions.js'
+import * as m27 from '../convex/teachers.js'
+import * as m28 from '../convex/teachersActions.js'
+import * as m29 from '../convex/testAssignments.js'
+import * as m30 from '../convex/testQuestions.js'
+import * as m31 from '../convex/tests.js'
+import * as m32 from '../convex/town.js'
+import * as m33 from '../convex/transactions.js'
 export const modules = {
   "attendance": m0,
   "auth": m1,
   "authActions": m2,
   "backup": m3,
   "centers": m4,
-  "coinEntries": m5,
-  "games": m6,
-  "giftOrders": m7,
-  "giftOrdersActions": m8,
-  "gifts": m9,
-  "groups": m10,
-  "homework": m11,
-  "homeworkActions": m12,
-  "homeworkBank": m13,
-  "incidents": m14,
-  "lessonQuiz": m15,
-  "lessons": m16,
-  "migrations": m17,
-  "monthlyGoal": m18,
-  "notifications": m19,
-  "pdpBot": m20,
-  "pdpSync": m21,
-  "quiz": m22,
-  "studentStats": m23,
-  "students": m24,
-  "studentsActions": m25,
-  "teachers": m26,
-  "teachersActions": m27,
-  "testAssignments": m28,
-  "testQuestions": m29,
-  "tests": m30,
-  "town": m31,
-  "transactions": m32,
+  "coinBoard": m5,
+  "coinEntries": m6,
+  "games": m7,
+  "giftOrders": m8,
+  "giftOrdersActions": m9,
+  "gifts": m10,
+  "groups": m11,
+  "homework": m12,
+  "homeworkActions": m13,
+  "homeworkBank": m14,
+  "incidents": m15,
+  "lessonQuiz": m16,
+  "lessons": m17,
+  "migrations": m18,
+  "monthlyGoal": m19,
+  "notifications": m20,
+  "pdpBot": m21,
+  "pdpSync": m22,
+  "quiz": m23,
+  "studentStats": m24,
+  "students": m25,
+  "studentsActions": m26,
+  "teachers": m27,
+  "teachersActions": m28,
+  "testAssignments": m29,
+  "testQuestions": m30,
+  "tests": m31,
+  "town": m32,
+  "transactions": m33,
 }

@@ -30,7 +30,7 @@ export function Avatar({
 }) {
   const initials = initialsOf(name);
   return (
-    <span
+    <span className="ui-avatar"
       aria-hidden="true"
       style={{ width: size, height: size }}
     >

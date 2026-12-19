@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 const Input = React.forwardRef(({ type = 'text', ...props }, ref) => (
-  <input
+  <input className="ui-input"
     type={type}
     ref={ref}
     {...props}

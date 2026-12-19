@@ -83,9 +83,9 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
   };
 
   return (
-    <div>
+    <div className={"shell" + (wide && folded ? " is-folded" : "")}>
       {/* Desktop: in the flow, sticky. Narrow: a drawer over the page. */}
-      <div>
+      <div className={"shell-side" + (drawer ? " is-open" : "")}>
         <Sidebar
           {...sidebar}
           navigate={navigate}
@@ -96,7 +96,7 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
       </div>
       {!wide && (
         // Always there under 1024 px, so it fades in and out with the drawer.
-        <div
+        <div className={"sidebar-overlay" + (drawer ? " is-open" : "")}
           aria-hidden="true"
           onClick={() => {
             setDrawer(false);
@@ -104,9 +104,9 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
         />
       )}
 
-      <div>
-        <header>
-          <button
+      <div className="main-area">
+        <header className="topbar">
+          <button className="icon-button topbar-fold"
             type="button"
             onClick={() => {
               if (wide) fold();
@@ -118,10 +118,10 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
           >
             {wide ? <PanelLeft size={16} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
           </button>
-          <div>{crumbs}</div>
+          <div className="topbar-left">{crumbs}</div>
           {bar}
         </header>
-        <main>{children}</main>
+        <main className="page-content">{children}</main>
       </div>
 
       <CommandPalette

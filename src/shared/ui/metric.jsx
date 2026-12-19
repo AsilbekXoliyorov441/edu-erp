@@ -6,8 +6,8 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 export function Bar({ value }) {
   const pct = Math.max(0, Math.min(100, value ?? 0))
   return (
-    <div  aria-hidden="true">
-      <div
+    <div className="progress-track" aria-hidden="true">
+      <span
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -20,16 +20,16 @@ export function Bar({ value }) {
 export function Kpi({ label, value, unit, note, delta, bar, barTone, to, icon: Icon }) {
   const body = (
     <>
-      <span>
+      <span className="kpi-top">
         {Icon && (
-          <span>
-            <Icon  strokeWidth={2} aria-hidden="true" />
+          <span className="kpi-icon">
+            <Icon strokeWidth={2} aria-hidden="true" />
           </span>
         )}
-        <span>{label}</span>
+        <span className="kpi-label">{label}</span>
       </span>
-      <span>
-        <span>{value}</span>
+      <span className="kpi-body">
+        <span className="kpi-value">{value}</span>
         {unit && <span>{unit}</span>}
         {delta != null && delta !== 0 && (
           <span>
@@ -39,14 +39,14 @@ export function Kpi({ label, value, unit, note, delta, bar, barTone, to, icon: I
         )}
       </span>
       {bar != null && <Bar value={bar} tone={barTone} />}
-      {note && <span>{note}</span>}
+      {note && <span className="kpi-sub">{note}</span>}
     </>
   )
     return to ? (
-    <Link to={to}>
+    <Link to={to} className="kpi-card">
       {body}
     </Link>
   ) : (
-    <div>{body}</div>
+    <div className="kpi-card">{body}</div>
   )
 }

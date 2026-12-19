@@ -2,7 +2,7 @@ import * as React from 'react'
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
 
 const Avatar = React.forwardRef(({ ...props }, ref) => (
-  <AvatarPrimitive.Root
+  <AvatarPrimitive.Root className="ui-avatar"
     ref={ref}
     {...props}
   />
@@ -10,12 +10,12 @@ const Avatar = React.forwardRef(({ ...props }, ref) => (
 Avatar.displayName = AvatarPrimitive.Root.displayName
 
 const AvatarImage = React.forwardRef(({ ...props }, ref) => (
-  <AvatarPrimitive.Image ref={ref}  {...props} />
+  <AvatarPrimitive.Image className="ui-avatar-img" ref={ref}  {...props} />
 ))
 AvatarImage.displayName = AvatarPrimitive.Image.displayName
 
 const AvatarFallback = React.forwardRef(({ ...props }, ref) => (
-  <AvatarPrimitive.Fallback
+  <AvatarPrimitive.Fallback className="ui-avatar-fallback"
     ref={ref}
     {...props}
   />

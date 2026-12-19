@@ -2,7 +2,7 @@ function ChartTooltip({ active, payload, label, formatter = (v) => v }) {
   if (!active || !payload?.length) return null
 
   return (
-    <div>
+    <div className="ui-chart-tip">
       {label != null && <p>{label}</p>}
       <div>
         {payload.map((entry) => (

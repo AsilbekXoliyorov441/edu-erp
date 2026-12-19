@@ -22,12 +22,12 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section aria-label={title}>
+    <section className="panel" aria-label={title}>
       {title !== undefined && (
-        <div>
+        <div className="panel-head">
           <div>
             <h2>{title}</h2>
-            {description !== undefined && <p>{description}</p>}
+            {description !== undefined && <p className="panel-sub">{description}</p>}
           </div>
           {actions !== undefined && <div>{actions}</div>}
         </div>
@@ -40,7 +40,7 @@ export function Card({
 /** What is known of a thing, label and value side by side; values line up. */
 export function Details({ items }: { items: readonly { label: string; value: ReactNode }[]; className?: string }) {
   return (
-    <dl>
+    <dl className="details">
       {items.map((item) => (
         <div key={item.label}>
           <dt>{item.label}</dt>
@@ -54,10 +54,10 @@ export function Details({ items }: { items: readonly { label: string; value: Rea
 /** One number with what it is: a figure on a detail page or above a list. No icon squares, no trend art. */
 export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
   return (
-    <div>
-      <span>{label}</span>
-      <span>{value}</span>
-      {note !== undefined && <span>{note}</span>}
+    <div className="stat-card">
+      <span className="stat-label">{label}</span>
+      <span className="stat-value">{value}</span>
+      {note !== undefined && <span className="stat-sub">{note}</span>}
     </div>
   );
 }

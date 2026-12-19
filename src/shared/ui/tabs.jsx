@@ -4,7 +4,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs'
 const Tabs = TabsPrimitive.Root
 
 const TabsList = React.forwardRef(({ ...props }, ref) => (
-  <TabsPrimitive.List
+  <TabsPrimitive.List className="tab-bar"
     ref={ref}
     {...props}
   />
@@ -12,7 +12,7 @@ const TabsList = React.forwardRef(({ ...props }, ref) => (
 TabsList.displayName = TabsPrimitive.List.displayName
 
 const TabsTrigger = React.forwardRef(({ ...props }, ref) => (
-  <TabsPrimitive.Trigger
+  <TabsPrimitive.Trigger className="tab-btn"
     ref={ref}
     {...props}
   />
@@ -20,7 +20,7 @@ const TabsTrigger = React.forwardRef(({ ...props }, ref) => (
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
 
 const TabsContent = React.forwardRef(({ ...props }, ref) => (
-  <TabsPrimitive.Content ref={ref}  {...props} />
+  <TabsPrimitive.Content className="tab-content" ref={ref}  {...props} />
 ))
 TabsContent.displayName = TabsPrimitive.Content.displayName
 

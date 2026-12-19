@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 const Textarea = React.forwardRef(({ ...props }, ref) => (
-  <textarea
+  <textarea className="ui-input ui-textarea"
     ref={ref}
     {...props}
   />

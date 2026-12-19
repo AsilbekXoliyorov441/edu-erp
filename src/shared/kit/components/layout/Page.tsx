@@ -15,7 +15,7 @@ export function Page({
   className?: string;
 }) {
   return (
-    <div
+    <div className="page-header"
     >
       {children}
     </div>
@@ -33,12 +33,12 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div>
-      <div>
-        <h1>{title}</h1>
-        {description !== undefined && <p>{description}</p>}
+    <div className="page-header">
+      <div className="page-heading">
+        <h1 className="page-title">{title}</h1>
+        {description !== undefined && <p className="page-subtitle">{description}</p>}
       </div>
-      {actions !== undefined && <div>{actions}</div>}
+      {actions !== undefined && <div className="page-actions">{actions}</div>}
     </div>
   );
 }
@@ -46,9 +46,9 @@ export function PageHeader({
 /** A row over a list: its filters at the left, its search and switches at the right. */
 export function Toolbar({ start, end }: { start?: ReactNode; end?: ReactNode }) {
   return (
-    <div>
-      <div>{start}</div>
-      <div>{end}</div>
+    <div className="toolbar">
+      <div className="toolbar-start">{start}</div>
+      <div className="toolbar-end">{end}</div>
     </div>
   );
 }

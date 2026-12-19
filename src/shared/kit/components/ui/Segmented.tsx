@@ -32,14 +32,14 @@ export function Segmented<T extends string>({
   size = "md",
   }: SegmentedProps<T>) {
   return (
-    <div
+    <div className={"segmented segmented-" + size}
       role="group"
       aria-label={label}
     >
       {options.map((option) => {
         const on = option.value === value;
         return (
-          <button
+          <button className="seg-btn"
             key={option.value}
             type="button"
             aria-pressed={on}
@@ -49,8 +49,7 @@ export function Segmented<T extends string>({
           >
             {option.label}
             {option.count !== undefined && (
-              <span
-              >
+              <span className="seg-count">
                 {option.count}
               </span>
             )}

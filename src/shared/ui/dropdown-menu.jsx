@@ -9,7 +9,7 @@ const DropdownMenuPortal = DropdownMenuPrimitive.Portal
 
 const DropdownMenuContent = React.forwardRef(({ sideOffset = 6, ...props }, ref) => (
   <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.Content
+    <DropdownMenuPrimitive.Content className="ui-menu"
       ref={ref}
       sideOffset={sideOffset}
       {...props}
@@ -19,7 +19,7 @@ const DropdownMenuContent = React.forwardRef(({ sideOffset = 6, ...props }, ref)
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName
 
 const DropdownMenuItem = React.forwardRef(({ ...props }, ref) => (
-  <DropdownMenuPrimitive.Item
+  <DropdownMenuPrimitive.Item className="ui-menu-item"
     ref={ref}
     {...props}
   />
@@ -27,12 +27,12 @@ const DropdownMenuItem = React.forwardRef(({ ...props }, ref) => (
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName
 
 const DropdownMenuCheckboxItem = React.forwardRef(({ children, checked, ...props }, ref) => (
-  <DropdownMenuPrimitive.CheckboxItem
+  <DropdownMenuPrimitive.CheckboxItem className="ui-menu-item ui-menu-check"
     ref={ref}
     checked={checked}
     {...props}
   >
-    <span>
+    <span className="ui-menu-indicator">
       <DropdownMenuPrimitive.ItemIndicator>
         <Check />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -43,7 +43,7 @@ const DropdownMenuCheckboxItem = React.forwardRef(({ children, checked, ...props
 DropdownMenuCheckboxItem.displayName = DropdownMenuPrimitive.CheckboxItem.displayName
 
 const DropdownMenuLabel = React.forwardRef(({ ...props }, ref) => (
-  <DropdownMenuPrimitive.Label
+  <DropdownMenuPrimitive.Label className="ui-menu-label"
     ref={ref}
     {...props}
   />
@@ -51,7 +51,7 @@ const DropdownMenuLabel = React.forwardRef(({ ...props }, ref) => (
 DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName
 
 const DropdownMenuSeparator = React.forwardRef(({ ...props }, ref) => (
-  <DropdownMenuPrimitive.Separator ref={ref}  {...props} />
+  <DropdownMenuPrimitive.Separator className="ui-menu-sep" ref={ref}  {...props} />
 ))
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName
 

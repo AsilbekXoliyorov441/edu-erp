@@ -1,7 +1,7 @@
 
 function Switch({ checked, onCheckedChange, disabled, ...props }) {
   return (
-    <button
+    <button className="ui-switch"
       type="button"
       role="switch"
       aria-checked={checked}
@@ -9,7 +9,7 @@ function Switch({ checked, onCheckedChange, disabled, ...props }) {
       onClick={() => onCheckedChange?.(!checked)}
       {...props}
     >
-      <span
+      <span className="ui-switch-thumb"
       />
     </button>
   )

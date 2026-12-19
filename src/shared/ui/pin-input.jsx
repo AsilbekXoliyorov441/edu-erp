@@ -2,7 +2,7 @@ import * as React from 'react'
 
 /** Masked numeric PIN field (4–6 digits). Strips anything that isn't a digit. */
 export const PinInput = React.forwardRef(({ value, onChange, ...props }, ref) => (
-  <input
+  <input className="ui-input ui-pin"
     ref={ref}
     type="password"
     inputMode="numeric"

@@ -25,7 +25,7 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
  */
 export function Badge({ tone = "neutral", icon, children, ...rest }: BadgeProps) {
   return (
-    <span
+    <span className={"pill pill-" + tone}
       {...rest}
     >
       {icon}
@@ -44,8 +44,7 @@ export function Count({
   children: ReactNode;
 }) {
   return (
-    <span
-    >
+    <span className={"count count-" + tone}>
       {children}
     </span>
   );

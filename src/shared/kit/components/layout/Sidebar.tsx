@@ -89,27 +89,27 @@ export function Sidebar({
       : {};
 
   return (
-    <aside
+    <aside className="sidebar"
       data-collapsed={collapsed || undefined}
     >
       {/* The product. */}
-      <div>
-        <span>
+      <div className="side-top">
+        <span className="side-mark">
           {brand.mark}
         </span>
         {!collapsed && (
-          <span>
-            <span>{brand.name}</span>
+          <span className="side-brand">
+            <span className="side-brand-name">{brand.name}</span>
             {brand.caption !== undefined && (
-              <span>{brand.caption}</span>
+              <span className="side-brand-caption">{brand.caption}</span>
             )}
           </span>
         )}
       </div>
 
       {/* The search: the command palette's door. */}
-      <div>
-        <button
+      <div className="side-search">
+        <button className="side-search-btn"
           type="button"
           onClick={onSearch}
           aria-label={collapsed ? words.search : undefined}
@@ -120,7 +120,7 @@ export function Sidebar({
           {!collapsed && (
             <>
               <span>{words.search}</span>
-              <span  aria-hidden="true">
+              <span className="side-kbd" aria-hidden="true">
                 <Kbd>Ctrl</Kbd>
                 <Kbd>K</Kbd>
               </span>
@@ -130,20 +130,20 @@ export function Sidebar({
       </div>
 
       {/* The entries: the only part that scrolls. */}
-      <nav
+      <nav className="side-nav"
         aria-label={words.sections}
         onScroll={() => {
           setTip(null);
         }}
       >
         {groups.map((group, index) => (
-          <section key={group.id} aria-label={group.label}>
+          <section className="side-group" key={group.id} aria-label={group.label}>
             {collapsed ? (
-              index > 0 && <div aria-hidden="true" />
+              index > 0 && <div className="side-sep" aria-hidden="true" />
             ) : (
-              <h2>{group.label}</h2>
+              <h2 className="side-group-label">{group.label}</h2>
             )}
-            <ul>
+            <ul className="side-list">
               {group.items.map((item) => (
                 <li key={item.id}>
                   <Entry
@@ -161,9 +161,9 @@ export function Sidebar({
       </nav>
 
       {/* Theme, language, who is signed in. */}
-      <div>
+      <div className="side-bottom">
         {!collapsed && (
-          <div>
+          <div className="side-prefs">
             <Segmented
               label={words.theme}
               size="sm"
@@ -184,7 +184,7 @@ export function Sidebar({
             />}
           </div>
         )}
-        <div>
+        <div className="side-user">
           <Avatar name={user.name} src={user.avatar ?? null} size={collapsed ? 28 : 32} />
           {!collapsed && (
             <span>
@@ -194,7 +194,7 @@ export function Sidebar({
               )}
             </span>
           )}
-          <button
+          <button className="icon-button side-signout"
             type="button"
             onClick={onSignOut}
             aria-label={words.signOut}
@@ -233,7 +233,7 @@ function Entry({
   const Icon = item.icon;
   const waiting = item.badge !== undefined && item.badge.count > 0;
   return (
-    <a
+    <a className="side-nav-item"
       href={item.href}
       aria-current={current ? "page" : undefined}
       onClick={(event) => {

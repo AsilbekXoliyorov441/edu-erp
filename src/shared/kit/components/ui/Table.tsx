@@ -29,14 +29,14 @@ export function Table({
   className?: string;
 }) {
   return (
-    <div>
+    <div className="table-frame">
       {bulk}
-      <div>
-        <table aria-label={label}>
+      <div className="table-scroll">
+        <table className="table" aria-label={label}>
           {children}
         </table>
       </div>
-      {footer !== undefined && <div>{footer}</div>}
+      {footer !== undefined && <div className="table-foot">{footer}</div>}
     </div>
   );
 }

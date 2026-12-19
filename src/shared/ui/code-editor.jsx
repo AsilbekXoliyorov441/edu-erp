@@ -100,5 +100,5 @@ export function CodeEditor({ value = '', language = 'python', readOnly = false, 
     })
   }, [readOnly])
 
-  return <div ref={host} />
+  return <div className="ui-code ui-editor" ref={host} />
 }

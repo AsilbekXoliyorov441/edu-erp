@@ -7,7 +7,7 @@ const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
 const SelectTrigger = React.forwardRef(({ children, ...props }, ref) => (
-  <SelectPrimitive.Trigger
+  <SelectPrimitive.Trigger className="ui-input ui-select"
     ref={ref}
     {...props}
   >
@@ -21,7 +21,7 @@ SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
 
 const SelectContent = React.forwardRef(({ children, position = 'popper', ...props }, ref) => (
   <SelectPrimitive.Portal>
-    <SelectPrimitive.Content
+    <SelectPrimitive.Content className="ui-menu"
       ref={ref}
       position={position}
       {...props}
@@ -33,11 +33,11 @@ const SelectContent = React.forwardRef(({ children, position = 'popper', ...prop
 SelectContent.displayName = SelectPrimitive.Content.displayName
 
 const SelectItem = React.forwardRef(({ children, ...props }, ref) => (
-  <SelectPrimitive.Item
+  <SelectPrimitive.Item className="ui-menu-item ui-menu-check"
     ref={ref}
     {...props}
   >
-    <span>
+    <span className="ui-menu-indicator">
       <SelectPrimitive.ItemIndicator>
         <Check />
       </SelectPrimitive.ItemIndicator>

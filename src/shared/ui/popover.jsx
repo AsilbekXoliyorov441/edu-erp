@@ -7,7 +7,7 @@ const PopoverAnchor = PopoverPrimitive.Anchor
 
 const PopoverContent = React.forwardRef(({ align = 'center', sideOffset = 8, ...props }, ref) => (
   <PopoverPrimitive.Portal>
-    <PopoverPrimitive.Content
+    <PopoverPrimitive.Content className="ui-popover"
       ref={ref}
       align={align}
       sideOffset={sideOffset}

@@ -6,7 +6,7 @@ const Tooltip = TooltipPrimitive.Root
 const TooltipTrigger = TooltipPrimitive.Trigger
 
 const TooltipContent = React.forwardRef(({ sideOffset = 6, ...props }, ref) => (
-  <TooltipPrimitive.Content
+  <TooltipPrimitive.Content className="ui-tooltip"
     ref={ref}
     sideOffset={sideOffset}
     {...props}

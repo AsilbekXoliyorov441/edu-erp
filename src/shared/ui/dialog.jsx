@@ -8,7 +8,7 @@ const DialogClose = DialogPrimitive.Close
 const DialogPortal = DialogPrimitive.Portal
 
 const DialogOverlay = React.forwardRef(({ ...props }, ref) => (
-  <DialogPrimitive.Overlay
+  <DialogPrimitive.Overlay className="ui-overlay"
     ref={ref}
     {...props}
   />
@@ -18,14 +18,14 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef(({ children, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
-    <DialogPrimitive.Content
+    <DialogPrimitive.Content className="ui-dialog"
       ref={ref}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close>
+      <DialogPrimitive.Close className="ui-dialog-close">
         <X />
-        <span>Yopish</span>
+        <span className="sr-only">Yopish</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
@@ -33,20 +33,20 @@ const DialogContent = React.forwardRef(({ children, ...props }, ref) => (
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({ ...props }) => (
-  <div  {...props} />
+  <div className="ui-dialog-header"  {...props} />
 )
 
 const DialogFooter = ({ ...props }) => (
-  <div  {...props} />
+  <div className="ui-dialog-footer"  {...props} />
 )
 
 const DialogTitle = React.forwardRef(({ ...props }, ref) => (
-  <DialogPrimitive.Title ref={ref}  {...props} />
+  <DialogPrimitive.Title className="ui-dialog-title" ref={ref}  {...props} />
 ))
 DialogTitle.displayName = DialogPrimitive.Title.displayName
 
 const DialogDescription = React.forwardRef(({ ...props }, ref) => (
-  <DialogPrimitive.Description ref={ref}  {...props} />
+  <DialogPrimitive.Description className="ui-dialog-desc" ref={ref}  {...props} />
 ))
 DialogDescription.displayName = DialogPrimitive.Description.displayName
 

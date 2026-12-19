@@ -10,17 +10,17 @@ export function Crumbs({
   steps: readonly { label: string; href?: string; onOpen?: () => void }[];
 }) {
   return (
-    <nav aria-label="Breadcrumb">
+    <nav className="breadcrumbs" aria-label="Breadcrumb">
       {icon !== undefined && (
         <span aria-hidden="true">
           {icon}
         </span>
       )}
-      <ol>
+      <ol className="crumb-list">
         {steps.map((step, index) => {
           const last = index === steps.length - 1;
           return (
-            <li key={step.label}>
+            <li className="crumb" key={step.label}>
               {index > 0 && <ChevronRight size={13} aria-hidden="true" />}
               {last || step.href === undefined ? (
                 <span aria-current={last ? "page" : undefined}>

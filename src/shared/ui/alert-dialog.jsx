@@ -6,7 +6,7 @@ const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 const AlertDialogPortal = AlertDialogPrimitive.Portal
 
 const AlertDialogOverlay = React.forwardRef(({ ...props }, ref) => (
-  <AlertDialogPrimitive.Overlay
+  <AlertDialogPrimitive.Overlay className="ui-overlay"
     ref={ref}
     {...props}
   />
@@ -16,7 +16,7 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 const AlertDialogContent = React.forwardRef(({ ...props }, ref) => (
   <AlertDialogPortal>
     <AlertDialogOverlay />
-    <AlertDialogPrimitive.Content
+    <AlertDialogPrimitive.Content className="ui-dialog"
       ref={ref}
       {...props}
     />
@@ -25,20 +25,20 @@ const AlertDialogContent = React.forwardRef(({ ...props }, ref) => (
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName
 
 const AlertDialogHeader = ({ ...props }) => (
-  <div  {...props} />
+  <div className="ui-dialog-header"  {...props} />
 )
 
 const AlertDialogFooter = ({ ...props }) => (
-  <div  {...props} />
+  <div className="ui-dialog-footer"  {...props} />
 )
 
 const AlertDialogTitle = React.forwardRef(({ ...props }, ref) => (
-  <AlertDialogPrimitive.Title ref={ref}  {...props} />
+  <AlertDialogPrimitive.Title className="ui-dialog-title" ref={ref}  {...props} />
 ))
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName
 
 const AlertDialogDescription = React.forwardRef(({ ...props }, ref) => (
-  <AlertDialogPrimitive.Description
+  <AlertDialogPrimitive.Description className="ui-dialog-desc"
     ref={ref}
     {...props}
   />
@@ -46,12 +46,12 @@ const AlertDialogDescription = React.forwardRef(({ ...props }, ref) => (
 AlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayName
 
 const AlertDialogAction = React.forwardRef(({ ...props }, ref) => (
-  <AlertDialogPrimitive.Action ref={ref}  {...props} />
+  <AlertDialogPrimitive.Action className="btn btn-primary" ref={ref}  {...props} />
 ))
 AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName
 
 const AlertDialogCancel = React.forwardRef(({ ...props }, ref) => (
-  <AlertDialogPrimitive.Cancel ref={ref}  {...props} />
+  <AlertDialogPrimitive.Cancel className="btn btn-soft" ref={ref}  {...props} />
 ))
 AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName
 

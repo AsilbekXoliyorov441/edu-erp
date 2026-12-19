@@ -16,8 +16,8 @@ function CodeBlock({ code, language = 'jsx' }) {
   }
 
   return (
-    <div>
-      <button
+    <div className="ui-code">
+      <button className="icon-button ui-code-copy"
         type="button"
         onClick={handleCopy}
         aria-label="Nusxalash"

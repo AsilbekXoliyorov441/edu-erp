@@ -27,6 +27,7 @@ import { CancelOrderButton } from '@/features/order-gift/ui/CancelOrderButton'
 import { PinSettingsCard } from '@/features/order-gift/ui/PinSettingsCard'
 import { getStudentBalance } from '@/shared/lib/stats'
 import { formatRelativeUz, formatUzDate } from '@/shared/lib/date'
+import { cn } from '@/shared/lib/utils'
 import { COIN_TO_SOM_RATE, ROLES, ROUTES } from '@/shared/config/constants'
 
 const FILTERS = [
@@ -49,9 +50,9 @@ function StatTile({ label, value }) {
 function OrderComment({ order }) {
   if (!order.comment) return null
   return (
-    <p>
-      <MessageSquareText  aria-hidden="true" />
-      <span>{order.comment}</span>
+    <p className="flex items-start gap-1.5 rounded-lg bg-raised px-2.5 py-1.5 text-xs text-fg">
+      <MessageSquareText className="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
+      <span className="whitespace-pre-wrap">{order.comment}</span>
     </p>
   )
 }
@@ -60,11 +61,11 @@ function OrderComment({ order }) {
 function TeacherNote({ order }) {
   if (!order.teacherNote) return null
   return (
-    <p>
-      <MessageSquareText  aria-hidden="true" />
+    <p className="flex items-start gap-1.5 rounded-lg bg-accent-soft px-2.5 py-1.5 text-xs text-fg">
+      <MessageSquareText className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
       <span>
-        <b>Ustoz: </b>
-        <span>{order.teacherNote}</span>
+        <b className="text-accent">Ustoz: </b>
+        <span className="whitespace-pre-wrap">{order.teacherNote}</span>
       </span>
     </p>
   )
@@ -92,7 +93,7 @@ function TeacherNoteEditor({ order }) {
 
   if (!editing) {
     return (
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
         <TeacherNote order={order} />
         <button
           type="button"
@@ -100,14 +101,15 @@ function TeacherNoteEditor({ order }) {
             setText(order.teacherNote ?? '')
             setEditing(true)
           }}
+          className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-accent hover:underline"
         >
-          <MessageSquareText  aria-hidden="true" /> {order.teacherNote ? 'Izohni tahrirlash' : "O'quvchiga izoh yozish"}
+          <MessageSquareText className="size-3.5" aria-hidden="true" /> {order.teacherNote ? 'Izohni tahrirlash' : "O'quvchiga izoh yozish"}
         </button>
       </div>
     )
   }
   return (
-    <div>
+    <div className="max-w-md space-y-1.5">
       <Textarea
         value={text}
         maxLength={300}
@@ -116,7 +118,7 @@ function TeacherNoteEditor({ order }) {
         onChange={(e) => setText(e.target.value)}
         placeholder="Masalan: sovg'a keyingi hafta keladi, juma kuni olib ketasan"
       />
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => save(text)} disabled={busy || !text.trim()}>
           Yuborish
         </Button>
@@ -137,15 +139,15 @@ function OrderMeta({ order }) {
   if (order.status === ORDER_STATUS.ORDERED || order.status === ORDER_STATUS.DELIVERED) {
     const at = order.status === ORDER_STATUS.DELIVERED ? order.deliveredAt : order.orderedAt
     return (
-      <p>
+      <p className="text-xs text-muted">
         {order.status === ORDER_STATUS.DELIVERED ? 'Topshirdi' : 'Buyurtma berdi'}:{' '}
-        <span>{order.handledByName ?? '—'}</span> · {formatUzDate(at, { withTime: true })}
+        <span className="text-fg">{order.handledByName ?? '—'}</span> · {formatUzDate(at, { withTime: true })}
       </p>
     )
   }
   if (order.status === ORDER_STATUS.REJECTED) {
     return (
-      <p>
+      <p className="text-xs text-danger">
         Rad etildi{order.handledByName ? ` (${order.handledByName})` : ''}
         {order.rejectReason ? `: ${order.rejectReason}` : ''}
       </p>
@@ -157,7 +159,7 @@ function OrderMeta({ order }) {
 const fmtSom = (n) => `${Math.round(n).toLocaleString('ru-RU')} so'm`
 
 /** The so'm price, blurred until clicked (so it isn't read out over a student's shoulder). */
-function SomSpoiler({ coins }) {
+function SomSpoiler({ coins, className }) {
   const [shown, setShown] = useState(false)
   return (
     <button
@@ -167,12 +169,13 @@ function SomSpoiler({ coins }) {
         setShown((v) => !v)
       }}
       title={shown ? 'Yashirish' : "So'mdagi narxini ko'rish"}
+      className={cn('inline-flex cursor-pointer items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-fg', className)}
     >
-      {!shown && <Eye  aria-hidden="true" />}
-      <span  aria-hidden={!shown}>
+      {!shown && <Eye className="size-3.5 text-muted" aria-hidden="true" />}
+      <span className={cn('num transition-[filter]', !shown && 'blur-[5px] select-none')} aria-hidden={!shown}>
         {fmtSom(coins * COIN_TO_SOM_RATE)}
       </span>
-      {!shown && <span>So'mdagi narxini ko'rish</span>}
+      {!shown && <span className="sr-only">So'mdagi narxini ko'rish</span>}
     </button>
   )
 }
@@ -182,29 +185,29 @@ function GiftPreview({ order }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button type="button"  aria-label={`${order.giftName}: kattalashtirish`}>
+        <button type="button" className="shrink-0 cursor-zoom-in rounded-xl transition-opacity hover:opacity-85" aria-label={`${order.giftName}: kattalashtirish`}>
           <GiftThumb image={order.giftImage} icon={order.giftIcon} name={order.giftName} />
         </button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{order.giftName}</DialogTitle>
           <DialogDescription>
             {order.studentName} · {order.groupName}
           </DialogDescription>
         </DialogHeader>
-        <div>
+        <div className="flex max-h-[60vh] items-center justify-center overflow-hidden rounded-xl border border-line bg-raised">
           {order.giftImage ? (
-            <img src={order.giftImage} alt={order.giftName} />
+            <img src={order.giftImage} alt={order.giftName} className="max-h-[60vh] w-full object-contain" />
           ) : (
-            <div>
-              <GiftIcon icon={order.giftIcon} />
+            <div className="flex size-48 items-center justify-center text-coin">
+              <GiftIcon icon={order.giftIcon} className="size-24" />
             </div>
           )}
         </div>
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="coin">{order.giftPrice} coin</Badge>
-          <SomSpoiler coins={order.giftPrice} />
+          <SomSpoiler coins={order.giftPrice} className="text-sm" />
         </div>
         {order.comment && <OrderComment order={order} />}
       </DialogContent>
@@ -217,32 +220,32 @@ function TeacherOrderCard({ order, index }) {
   const short = isPending && order.studentBalance != null && order.studentBalance < order.giftPrice
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.03, 0.3) }}>
-      <Card>
-        <CardContent>
-          <div>
+      <Card className={cn('overflow-hidden', isPending && 'border-l-4 border-l-warning')}>
+        <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
             <GiftPreview order={order} />
-            <div>
-              <div>
-                <p>{order.giftName}</p>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="line-clamp-1 font-semibold text-fg">{order.giftName}</p>
                 <Badge variant="coin">{order.giftPrice} coin</Badge>
                 <SomSpoiler coins={order.giftPrice} />
               </div>
-              <div>
-                <Link to={ROUTES.studentProfile(order.studentId)}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <Link to={ROUTES.studentProfile(order.studentId)} className="font-medium text-accent hover:underline">
                   {order.studentName}
                 </Link>
-                <span>
-                  <GroupIcon direction={order.groupDirection} />
+                <span className="flex items-center gap-1.5 text-muted">
+                  <GroupIcon direction={order.groupDirection} className="size-5 rounded-md" iconClassName="size-3" />
                   {order.groupName}
                 </span>
-                <span  title={formatUzDate(order.createdAt, { withTime: true })}>
+                <span className="text-xs text-muted" title={formatUzDate(order.createdAt, { withTime: true })}>
                   {formatRelativeUz(order.createdAt)}
                 </span>
               </div>
               {isPending && order.studentBalance != null && (
-                <p>
-                  {short ? <AlertTriangle /> : <Coins />}
-                  Balansi: <b>{order.studentBalance} coin</b>
+                <p className={cn('flex items-center gap-1 text-xs', short ? 'text-danger' : 'text-muted')}>
+                  {short ? <AlertTriangle className="size-3.5" /> : <Coins className="size-3.5" />}
+                  Balansi: <b className="num">{order.studentBalance} coin</b>
                   {short && " — yetarli emas, rad eting"}
                 </p>
               )}
@@ -250,11 +253,11 @@ function TeacherOrderCard({ order, index }) {
               <TeacherNoteEditor order={order} />
               <OrderMeta order={order} />
               {(order.status === ORDER_STATUS.ORDERED || order.status === ORDER_STATUS.DELIVERED) && (
-                <OrderProgress status={order.status} />
+                <OrderProgress status={order.status} className="max-w-md pt-1" />
               )}
             </div>
           </div>
-          <div>
+          <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
             <OrderStatusBadge status={order.status} />
             <OrderActions order={order} />
           </div>
@@ -290,24 +293,26 @@ function TeacherOrders({ orders }) {
     .reduce((sum, o) => sum + o.giftPrice, 0)
 
   return (
-    <div>
-      <div>
-        <StatTile icon={Clock3} label="Yangi so'rovlar" value={pendingCount} />
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile icon={Clock3} label="Yangi so'rovlar" value={pendingCount} tone="bg-warn-soft text-warn" />
         <StatTile
           icon={CheckCircle2}
           label="Topshirilishi kerak"
           value={orders.filter((o) => o.status === ORDER_STATUS.ORDERED).length}
+          tone="bg-accent-soft text-accent"
         />
         <StatTile
           icon={PackageCheck}
           label="Topshirilgan"
           value={orders.filter((o) => o.status === ORDER_STATUS.DELIVERED).length}
+          tone="bg-ok-soft text-ok"
         />
-        <StatTile icon={Coins} label="Sovg'alarga sarflangan" value={`${spent} coin`} />
+        <StatTile icon={Coins} label="Sovg'alarga sarflangan" value={`${spent} coin`} tone="bg-coin-soft text-coin" />
       </div>
 
-      <div>
-        <div  role="tablist">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex gap-1 overflow-x-auto rounded-xl bg-raised p-1" role="tablist">
           {FILTERS.map((f) => {
             const count = scoped.filter(f.match).length
             const selected = f.key === filter
@@ -318,9 +323,17 @@ function TeacherOrders({ orders }) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setFilter(f.key)}
+                className={cn(
+                  'flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                  selected ? 'bg-surface text-fg ' : 'text-muted hover:text-fg',
+                )}
               >
                 {f.label}
                 <span
+                  className={cn(
+                    'rounded-full px-1.5 text-xs num',
+                    f.key === 'pending' && count > 0 ? 'bg-warn text-on-accent' : 'bg-raised text-muted',
+                  )}
                 >
                   {count}
                 </span>
@@ -328,14 +341,14 @@ function TeacherOrders({ orders }) {
             )
           })}
         </div>
-        <div>
-          <div>
-            <Search />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="O'quvchi yoki sovg'a" />
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative sm:w-56">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="O'quvchi yoki sovg'a" className="pl-9" />
           </div>
           {groups.length > 1 && (
             <Select value={groupId} onValueChange={setGroupId}>
-              <SelectTrigger>
+              <SelectTrigger className="sm:w-48">
                 <SelectValue placeholder="Guruh" />
               </SelectTrigger>
               <SelectContent>
@@ -362,7 +375,7 @@ function TeacherOrders({ orders }) {
           }
         />
       ) : (
-        <div>
+        <div className="space-y-3">
           {visible.map((order, index) => (
             <TeacherOrderCard key={order.id} order={order} index={index} />
           ))}
@@ -379,11 +392,11 @@ function StudentOrders({ orders }) {
   const reserved = getReservedCoins(orders, userId)
 
   return (
-    <div>
-      <div>
-        <StatTile icon={Coins} label="Balans" value={`${balance} coin`} />
-        <StatTile icon={Clock3} label="Band qilingan" value={`${reserved} coin`} />
-        <StatTile icon={ShoppingBag} label="Ishlatish mumkin" value={`${balance - reserved} coin`} />
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <StatTile icon={Coins} label="Balans" value={`${balance} coin`} tone="bg-coin-soft text-coin" />
+        <StatTile icon={Clock3} label="Band qilingan" value={`${reserved} coin`} tone="bg-warn-soft text-warn" />
+        <StatTile icon={ShoppingBag} label="Ishlatish mumkin" value={`${balance - reserved} coin`} tone="bg-ok-soft text-ok" />
       </div>
 
       <PinSettingsCard />
@@ -394,15 +407,15 @@ function StudentOrders({ orders }) {
           title="Hali buyurtma bermagansiz"
           description="Coin Market'dan yoqqan sovg'ani tanlang va coinlaringizga buyurtma qiling."
           action={
-            <Button asChild >
+            <Button asChild className="gap-1.5">
               <Link to={ROUTES.COIN_MARKET}>
-                <Store /> Coin Market
+                <Store className="size-4" /> Coin Market
               </Link>
             </Button>
           }
         />
       ) : (
-        <div>
+        <div className="space-y-3">
           {orders.map((order, index) => (
             <motion.div
               key={order.id}
@@ -411,37 +424,37 @@ function StudentOrders({ orders }) {
               transition={{ delay: Math.min(index * 0.03, 0.3) }}
             >
               <Card>
-                <CardContent>
-                  <div>
+                <CardContent className="space-y-3 p-4">
+                  <div className="flex items-start gap-3">
                     <GiftThumb image={order.giftImage} icon={order.giftIcon} name={order.giftName} />
-                    <div>
-                      <p>{order.giftName}</p>
-                      <div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="line-clamp-2 font-semibold text-fg">{order.giftName}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                         <Badge variant="coin">{order.giftPrice} coin</Badge>
                         <span>{formatUzDate(order.createdAt, { withTime: true })}</span>
                       </div>
                     </div>
-                    <OrderStatusBadge status={order.status} />
+                    <OrderStatusBadge status={order.status} className="shrink-0" />
                   </div>
                   <OrderProgress status={order.status} />
                   <OrderComment order={order} />
                   <TeacherNote order={order} />
                   {order.status === ORDER_STATUS.PENDING && (
-                    <div>
-                      <p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warn-soft px-3 py-2">
+                      <p className="text-xs text-fg">
                         Ustoz tasdiqlashini kutmoqda. {order.giftPrice} coin band qilingan, hali yechilmagan.
                       </p>
                       <CancelOrderButton order={order} />
                     </div>
                   )}
                   {order.status === ORDER_STATUS.ORDERED && (
-                    <p>
+                    <p className="rounded-xl bg-accent-soft px-3 py-2 text-xs text-fg">
                       Ustozingiz buyurtma berdi — balansingizdan {order.giftPrice} coin yechildi. Sovg'a tez orada qo'lingizga
                       beriladi.
                     </p>
                   )}
                   {order.status === ORDER_STATUS.REJECTED && (
-                    <p>
+                    <p className="rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">
                       Rad etildi{order.rejectReason ? `: ${order.rejectReason}` : ''}. Coinlaringiz yechilmadi.
                     </p>
                   )}
@@ -461,10 +474,10 @@ export function OrdersPage() {
 
   if (loading) {
     return (
-      <div>
-        <Skeleton />
-        <Skeleton />
-        <Skeleton />
+      <div className="space-y-3">
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
       </div>
     )
   }

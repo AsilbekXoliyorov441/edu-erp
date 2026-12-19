@@ -8,6 +8,7 @@ import { MonthlyGoalOverview } from '@/widgets/MonthlyGoal/MonthlyGoalOverview'
 import { Segmented } from '@/shared/kit/components/ui/Segmented'
 import { useCurrentMonthGoal } from '@/entities/monthly-goal/model/store'
 import { Table, THead, Th, TBody, Tr, Td } from '@/shared/ui/table'
+import { cn } from '@/shared/lib/utils'
 import { Bar, Kpi } from '@/shared/ui/metric'
 import { attendanceTone } from '@/shared/ui/metric-tone'
 import { useGroupStore } from '@/entities/group/model/store'
@@ -41,12 +42,12 @@ function greeting(time) {
 }
 
 const LESSON_STATE = {
-  done: { label: "O'tildi" },
-  now: { label: 'Hozir' },
-  next: { label: 'Keyin' },
-  missed: { label: 'Boshlanmadi' },
-  open: { label: 'Ochiq' },
-  coins: { label: 'Coin kutilmoqda' },
+  done: { label: "O'tildi", cls: 'bg-ok-soft text-ok' },
+  now: { label: 'Hozir', cls: 'bg-brand text-on-brand' },
+  next: { label: 'Keyin', cls: 'bg-control text-muted' },
+  missed: { label: 'Boshlanmadi', cls: 'bg-danger-soft text-danger' },
+  open: { label: 'Ochiq', cls: 'bg-warn-soft text-warn' },
+  coins: { label: 'Coin kutilmoqda', cls: 'bg-warn-soft text-warn' },
 }
 
 /** The one button each row offers, and where it leads (the group page acts on `?…`). */
@@ -59,13 +60,13 @@ const ROW_ACTION = {
 }
 
 /** A card with a title row: the one frame every block on this page shares. */
-function Panel({ title, hint, action, children, label }) {
+function Panel({ title, hint, action, children, className, label }) {
   return (
-    <section aria-label={label ?? title}>
-      <header>
-        <div>
-          <h2>{title}</h2>
-          {hint && <p>{hint}</p>}
+    <section aria-label={label ?? title} className={cn('flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft', className)}>
+      <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-fg">{title}</h2>
+          {hint && <p className="mt-0.5 text-xs text-faint">{hint}</p>}
         </div>
         {action}
       </header>
@@ -76,8 +77,8 @@ function Panel({ title, hint, action, children, label }) {
 
 function MoreLink({ to, children }) {
   return (
-    <Link to={to}>
-      {children} <ChevronRight  aria-hidden="true" />
+    <Link to={to} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-accent hover:underline">
+      {children} <ChevronRight className="size-3.5" aria-hidden="true" />
     </Link>
   )
 }
@@ -110,34 +111,36 @@ function TodayPanel({ rows }) {
       action={<MoreLink to={ROUTES.GROUPS}>Guruhlar</MoreLink>}
     >
       {rows.length === 0 ? (
-        <div>
-          <span><CalendarClock  aria-hidden="true" /></span>
-          <p>Bugun bo'sh kun. Keyingi darslar jadval bo'yicha shu yerda chiqadi.</p>
+        <div className="flex grow flex-col items-center justify-center gap-2 px-5 pb-8 pt-4 text-center">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><CalendarClock className="size-5" aria-hidden="true" /></span>
+          <p className="text-sm text-muted">Bugun bo'sh kun. Keyingi darslar jadval bo'yicha shu yerda chiqadi.</p>
         </div>
       ) : (
-        <ul>
+        <ul className="divide-y divide-line border-t border-line">
           {rows.map(({ group, state, count }) => (
-            <li key={group.id}>
+            <li key={group.id} className={cn('flex items-center gap-2 pr-3', group.id === focusId && 'bg-accent-soft/60')}>
               <button
                 type="button"
                 onClick={() => navigate(ROUTES.groupDetail(group.id))}
+                className="group flex min-w-0 grow items-center gap-4 py-3 pl-5 text-left transition-colors hover:bg-raised"
               >
-                <span>
-                  <span>{group.startTime ?? '—'}</span>
-                  <span>{group.endTime ? ` – ${group.endTime}` : ''}</span>
+                <span className="num w-[104px] shrink-0 text-sm">
+                  <span className={cn('font-semibold', state === 'done' ? 'text-faint' : 'text-fg')}>{group.startTime ?? '—'}</span>
+                  <span className="text-faint">{group.endTime ? ` – ${group.endTime}` : ''}</span>
                 </span>
-                <span>{group.name}</span>
-                <span><Users  aria-hidden="true" /> {count}</span>
-                <span>{LESSON_STATE[state].label}</span>
-                {!ROW_ACTION[state] && <ChevronRight  aria-hidden="true" />}
+                <span className={cn('min-w-0 grow truncate text-sm font-semibold', state === 'done' ? 'text-muted' : 'text-fg')}>{group.name}</span>
+                <span className="num hidden shrink-0 items-center gap-1 text-xs text-faint sm:flex"><Users className="size-3.5" aria-hidden="true" /> {count}</span>
+                <span className={cn('w-[92px] shrink-0 rounded-full py-1 text-center text-xs font-semibold', LESSON_STATE[state].cls)}>{LESSON_STATE[state].label}</span>
+                {!ROW_ACTION[state] && <ChevronRight className="size-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />}
               </button>
               {ROW_ACTION[state] && (
                 <Button
                   size="sm"
                   variant={group.id === focusId ? 'default' : 'secondary'}
                   onClick={() => navigate(ROUTES.groupDetail(group.id) + ROW_ACTION[state].query)}
+                  className="w-[118px] shrink-0"
                 >
-                  {state === 'open' || state === 'coins' ? null : <Play  aria-hidden="true" />}
+                  {state === 'open' || state === 'coins' ? null : <Play className="size-3.5" aria-hidden="true" />}
                   {ROW_ACTION[state].label}
                 </Button>
               )}
@@ -162,10 +165,10 @@ function AttentionPanel({ atRisk, goalRisk, pending }) {
 
   const row = (key, to, title, sub, right) => (
     <li key={key}>
-      <Link to={to}>
-        <span>
-          <span>{title}</span>
-          <span>{sub}</span>
+      <Link to={to} className="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-raised">
+        <span className="min-w-0 grow">
+          <span className="block truncate text-sm font-medium text-fg">{title}</span>
+          <span className="block truncate text-xs text-faint">{sub}</span>
         </span>
         {right}
       </Link>
@@ -176,19 +179,19 @@ function AttentionPanel({ atRisk, goalRisk, pending }) {
     attendance: atRisk.map((s) =>
       row(s.studentId, ROUTES.studentProfile(s.studentId), s.fullName, s.groupName, (
         <>
-          <Bar value={s.attendanceRate} tone="danger" />
-          <span>{Math.round(s.attendanceRate)}%</span>
+          <Bar value={s.attendanceRate} tone="danger" className="w-14 shrink-0" />
+          <span className="num w-10 shrink-0 text-right text-sm font-semibold text-danger">{Math.round(s.attendanceRate)}%</span>
         </>
       )),
     ),
     goal: goalRisk.map(({ student, group, progress: p }) =>
       row(student.id, ROUTES.studentProfile(student.id), student.fullName, `${group?.name ?? '—'} · yana ${p.coinsToHalf ?? p.coinsToGoal} coin`, (
-        <span>{Math.round(p.percent)}%</span>
+        <span className="num shrink-0 rounded-md bg-warn-soft px-1.5 py-0.5 text-xs font-semibold text-warn">{Math.round(p.percent)}%</span>
       )),
     ),
     orders: pending.map((o) =>
       row(o.id, ROUTES.ORDERS, o.giftName, `${o.studentName} · ${formatRelativeUz(o.createdAt)}`, (
-        <span>{fmt(o.giftPrice)}</span>
+        <span className="num shrink-0 text-sm font-semibold text-coin">{fmt(o.giftPrice)}</span>
       )),
     ),
   }
@@ -200,18 +203,18 @@ function AttentionPanel({ atRisk, goalRisk, pending }) {
 
   return (
     <Panel title="E'tibor kerak" hint={total ? `${total} ta narsa sizni kutyapti` : 'Hammasi joyida'} label="E'tibor talab qiladi">
-      <div>
-        <Segmented label="Turi" size="sm" value={tab} onChange={setTab} options={tabs} />
+      <div className="px-5 pb-3">
+        <Segmented label="Turi" size="sm" value={tab} onChange={setTab} options={tabs} className="w-full [&>button]:grow" />
       </div>
       {list[tab].length === 0 ? (
-        <p>
-          <PartyPopper  aria-hidden="true" /> {empty[tab]}
+        <p className="mx-5 mb-5 flex items-center gap-2 rounded-xl bg-ok-soft px-3 py-2.5 text-sm font-medium text-ok">
+          <PartyPopper className="size-4 shrink-0" aria-hidden="true" /> {empty[tab]}
         </p>
       ) : (
-        <ul>{list[tab]}</ul>
+        <ul className="scrollbar-thin max-h-[300px] divide-y divide-line overflow-y-auto border-t border-line">{list[tab]}</ul>
       )}
       {tab === 'orders' && pending.length > 0 && (
-        <div><MoreLink to={ROUTES.ORDERS}>Barcha buyurtmalar</MoreLink></div>
+        <div className="border-t border-line px-5 py-2.5"><MoreLink to={ROUTES.ORDERS}>Barcha buyurtmalar</MoreLink></div>
       )}
     </Panel>
   )
@@ -285,29 +288,29 @@ export function DashboardPage() {
   const left = rows.filter((r) => r.state === 'next' || r.state === 'now').length
 
   return (
-    <div>
-      <header>
-        <div>
-          <p>
-            <span>{today.words} · {today.time}</span>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-faint">
+            <span className="num">{today.words} · {today.time}</span>
             {centerName ? ` · ${centerName}` : ''}
           </p>
-          <h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-fg">
             {greeting(today.time)}{first ? `, ${first}` : ''}
           </h1>
         </div>
-        <p>
-          {rows.length === 0 ? 'Bugun dars yo‘q' : left ? <>Bugun yana <b>{left} ta dars</b> bor</> : 'Bugungi darslar tugadi'}
-          {pending.length > 0 && <> · <Link to={ROUTES.ORDERS}>{pending.length} ta yangi buyurtma</Link></>}
+        <p className="text-sm text-muted">
+          {rows.length === 0 ? 'Bugun dars yo‘q' : left ? <>Bugun yana <b className="text-fg">{left} ta dars</b> bor</> : 'Bugungi darslar tugadi'}
+          {pending.length > 0 && <> · <Link to={ROUTES.ORDERS} className="font-semibold text-accent hover:underline">{pending.length} ta yangi buyurtma</Link></>}
         </p>
       </header>
 
-      <div>
+      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <TodayPanel rows={rows} />
         <AttentionPanel atRisk={atRisk} goalRisk={goalRisk} pending={pending} />
       </div>
 
-      <div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Kpi icon={Users} tone="brand" label="Faol o'quvchilar" value={fmt(m.active)} note={`${groups.length} guruh · o'rtacha ${m.perGroup} tadan`} />
         <Kpi
           icon={UserCheck}
@@ -331,47 +334,47 @@ export function DashboardPage() {
         />
       </div>
 
-      <div>
-        <div>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h2>Guruhlar holati</h2>
-            <p>Butun davr bo'yicha. Davomati past guruhlar tepada.</p>
+            <h2 className="text-lg font-bold tracking-[-0.01em] text-fg">Guruhlar holati</h2>
+            <p className="text-sm text-faint">Butun davr bo'yicha. Davomati past guruhlar tepada.</p>
           </div>
-          <Link to={ROUTES.GROUPS}>
-            Guruhlar sahifasi <ChevronRight  aria-hidden="true" />
+          <Link to={ROUTES.GROUPS} className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent">
+            Guruhlar sahifasi <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
         <Table label="Guruhlar holati">
           <THead>
             <Th>Guruh</Th>
-            <Th align="end">O'quvchi</Th>
-            <Th >Davomat</Th>
-            <Th align="end">O'rtacha coin</Th>
-            <Th >Oxirgi dars</Th>
-            <Th><span>Ochish</span></Th>
+            <Th align="end" width="w-24">O'quvchi</Th>
+            <Th width="w-56" className="max-md:hidden">Davomat</Th>
+            <Th align="end" width="w-28">O'rtacha coin</Th>
+            <Th width="w-32" className="max-sm:hidden">Oxirgi dars</Th>
+            <Th width="w-10"><span className="sr-only">Ochish</span></Th>
           </THead>
           <TBody>
             {groupRows.map(({ g, st, rate }) => {
               return (
                 <Tr key={g.id} onOpen={() => navigate(ROUTES.groupDetail(g.id))}>
                   <Td>
-                    <Link to={ROUTES.groupDetail(g.id)}>{g.name}</Link>
-                    <span>{st.lessonCount} dars o'tilgan</span>
+                    <Link to={ROUTES.groupDetail(g.id)} className="font-medium text-fg hover:underline">{g.name}</Link>
+                    <span className="block text-xs text-faint">{st.lessonCount} dars o'tilgan</span>
                   </Td>
                   <Td align="end">{st.studentCount}</Td>
-                  <Td>
+                  <Td className="max-md:hidden">
                     {rate == null ? (
-                      <span>—</span>
+                      <span className="text-faint">—</span>
                     ) : (
-                      <span>
+                      <span className="flex items-center gap-2.5">
                         <Bar value={rate} tone={attendanceTone(rate)} />
-                        <span>{Math.round(rate)}%</span>
+                        <span className="num w-10 shrink-0 text-right text-sm">{Math.round(rate)}%</span>
                       </span>
                     )}
                   </Td>
                   <Td align="end">{st.avgCoins}</Td>
-                  <Td>{st.lastLessonDate ? formatUzDate(st.lastLessonDate) : '—'}</Td>
-                  <Td><ChevronRight  aria-hidden="true" /></Td>
+                  <Td className="num text-muted max-sm:hidden">{st.lastLessonDate ? formatUzDate(st.lastLessonDate) : '—'}</Td>
+                  <Td><ChevronRight className="size-4 text-faint" aria-hidden="true" /></Td>
                 </Tr>
               )
             })}
@@ -382,10 +385,10 @@ export function DashboardPage() {
 
       <MonthlyGoalOverview />
 
-      <section aria-label="Tahlil">
+      <section aria-label="Tahlil" className="flex flex-col gap-3">
         <div>
-          <h2>Tahlil</h2>
-          <p>Coinlar dinamikasi, top o'quvchilar va guruhlar taqqoslanishi — filtr faqat shu bo'limga ta'sir qiladi.</p>
+          <h2 className="text-lg font-bold tracking-[-0.01em] text-fg">Tahlil</h2>
+          <p className="text-sm text-faint">Coinlar dinamikasi, top o'quvchilar va guruhlar taqqoslanishi — filtr faqat shu bo'limga ta'sir qiladi.</p>
         </div>
         <AnalyticsCharts />
       </section>

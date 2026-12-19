@@ -17,12 +17,12 @@ function SplashScreen() {
   const logout = useAuthStore((s) => s.logout)
 
   return (
-    <div>
+    <div className="flex min-h-dvh items-center justify-center bg-canvas px-6">
       {hydrateError ? (
-        <div role="alert">
-          <p>Serverga ulanib bo'lmadi</p>
-          <p>Internet aloqasini tekshiring va qayta urinib ko'ring.</p>
-          <div>
+        <div role="alert" className="flex w-full max-w-[380px] flex-col gap-1 rounded-xl border border-line bg-surface p-6">
+          <p className="text-base font-semibold text-fg">Serverga ulanib bo'lmadi</p>
+          <p className="text-sm text-muted">Internet aloqasini tekshiring va qayta urinib ko'ring.</p>
+          <div className="mt-4 flex gap-2">
             <Button onClick={retry}>Qayta urinish</Button>
             <Button
               variant="secondary"
@@ -36,8 +36,8 @@ function SplashScreen() {
           </div>
         </div>
       ) : (
-        <p  role="status">
-          <span  aria-hidden="true" />
+        <p className="flex items-center gap-2 text-sm text-faint" role="status">
+          <span className="size-3.5 animate-spin rounded-full border-2 border-line-strong border-t-fg" aria-hidden="true" />
           Yuklanmoqda…
         </p>
       )}

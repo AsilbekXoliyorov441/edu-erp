@@ -51,19 +51,20 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit}  noValidate={false}>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate={false}>
       <Segmented
         label="Kim sifatida"
         value={role}
         onChange={handleRoleChange}
+        className="w-full [&>button]:flex-1"
         options={[
           { value: ROLES.TEACHER, label: "O'qituvchi" },
           { value: ROLES.STUDENT, label: "O'quvchi" },
         ]}
       />
 
-      <div>
-        <Label htmlFor="identifier">Login</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="identifier" className="text-xs font-medium text-muted">Login</Label>
         <Input
           id="identifier"
           autoComplete="username"
@@ -76,8 +77,8 @@ export function LoginForm() {
         />
       </div>
 
-      <div>
-        <Label htmlFor="password">Parol</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="password" className="text-xs font-medium text-muted">Parol</Label>
         <Input
           id="password"
           type="password"
@@ -90,12 +91,12 @@ export function LoginForm() {
       </div>
 
       {error && (
-        <p role="alert">
+        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
 
-      <Button type="submit" size="lg" aria-disabled={submitting || undefined} disabled={submitting}>
+      <Button type="submit" size="lg" aria-disabled={submitting || undefined} disabled={submitting} className="mt-1 w-full">
         {submitting ? 'Tekshirilmoqda…' : 'Kirish'}
       </Button>
     </form>

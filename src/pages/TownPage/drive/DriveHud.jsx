@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowUp, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Megaphone, Square } from 'lucide-react'
 import { playSound } from '@/shared/lib/sound/gameSounds'
 import { ARCS, NX_ROADS, NZ_ROADS, OVERPASS, ROUNDABOUTS, SIDEWALK, STOP_BY_ID, X_ROADS, Z_ROADS, formatMoney } from '@/shared/config/town'
+import { cn } from '@/shared/lib/utils'
 import { driveInput, useDriveHud } from '@/pages/TownPage/drive/driveState'
 
 function useNowTick(ms = 250) {
@@ -21,8 +22,8 @@ export function Speedometer() {
   const r = 44
   const arc = Math.PI * r * 1.5
   return (
-    <div>
-      <svg viewBox="0 0 120 120">
+    <div className="relative flex size-32 items-center justify-center rounded-full bg-gray-950/75 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-md">
+      <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-[225deg]">
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="8" strokeDasharray={`${arc} 999`} strokeLinecap="round" />
         <circle
           cx="60"
@@ -33,12 +34,12 @@ export function Speedometer() {
           strokeWidth="8"
           strokeDasharray={`${arc * frac} 999`}
           strokeLinecap="round"
-          style={{  }}
+          style={{ transition: 'stroke-dasharray 0.1s linear' }}
         />
       </svg>
-      <div>
-        <p>{Math.round(speed)}</p>
-        <p>KM/SOAT</p>
+      <div className="text-center">
+        <p className="text-4xl leading-none font-black tabular-nums">{Math.round(speed)}</p>
+        <p className="text-[10px] font-bold tracking-widest text-white/60">KM/SOAT</p>
       </div>
     </div>
   )
@@ -50,7 +51,7 @@ export function TripCard({ trip, rideStartedAt, stats }) {
   const now = useNowTick()
   if (!trip) {
     return (
-      <div>
+      <div className="rounded-2xl bg-gray-950/75 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-md">
         Yangi buyurtma qidirilmoqda…
       </div>
     )
@@ -68,27 +69,28 @@ export function TripCard({ trip, rideStartedAt, stats }) {
       key={`${trip.id}-${trip.status}`}
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
+      className="flex items-center gap-3 rounded-2xl bg-gray-950/80 py-2.5 pr-4 pl-2.5 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-md"
     >
-      <div>
-        <ArrowUp  strokeWidth={3} style={{ transform: `rotate(${rel}rad)` }} />
+      <div className={cn('flex size-14 shrink-0 items-center justify-center rounded-xl', picking ? 'bg-yellow-400 text-yellow-950' : 'bg-emerald-500 text-white')}>
+        <ArrowUp className="size-9 transition-transform duration-150" strokeWidth={3} style={{ transform: `rotate(${rel}rad)` }} />
       </div>
-      <div>
-        <p>
+      <div className="min-w-0">
+        <p className="text-[11px] font-bold tracking-wider text-white/60 uppercase">
           {picking ? "🙋 Yo'lovchini oling" : '📍 Manzilga eltib qo\'ying'}
         </p>
-        <p>{stop.name}</p>
-        <p>
+        <p className="truncate text-lg leading-tight font-black">{stop.name}</p>
+        <p className="text-xs font-semibold text-white/75">
           {dist !== null ? `${Math.round(dist)} m` : '—'} • {formatMoney(trip.fare)}
           {!picking && (
-            <span>
+            <span className={cn('ml-1.5 rounded px-1.5 py-0.5 font-black', parLeft > 0 ? 'bg-amber-400 text-amber-950' : 'bg-white/15 text-white/70')}>
               {parLeft > 0 ? `⚡ +30% bonus: ${parLeft}s` : 'bonus vaqti tugadi'}
             </span>
           )}
         </p>
       </div>
-      <div>
-        <p>Safarlar</p>
-        <p>{stats.trips}</p>
+      <div className="ml-2 hidden border-l border-white/15 pl-3 text-right sm:block">
+        <p className="text-[10px] font-bold text-white/60 uppercase">Safarlar</p>
+        <p className="text-lg font-black tabular-nums">{stats.trips}</p>
       </div>
     </motion.div>
   )
@@ -150,7 +152,7 @@ export function MiniMap({ trip }) {
     target = { x: MAP_W / 2 + dx * k, y: MAP_H / 2 + dz * k, edge: k < 1 }
   }
   return (
-    <div>
+    <div className="overflow-hidden rounded-2xl bg-emerald-900/80 p-1.5 shadow-2xl ring-1 ring-white/10 backdrop-blur-md">
       <svg width={MAP_W} height={MAP_H} viewBox={`0 0 ${MAP_W} ${MAP_H}`}>
         <rect width={MAP_W} height={MAP_H} fill="#3f6b33" rx="8" />
         <g transform={`translate(${MAP_W / 2 - x * S} ${MAP_H / 2 - z * S})`}>
@@ -172,7 +174,7 @@ export function MiniMap({ trip }) {
   )
 }
 
-function HoldButton({ control, children, label }) {
+function HoldButton({ control, children, className, label }) {
   const set = (v) => () => {
     driveInput[control] = v
   }
@@ -187,6 +189,10 @@ function HoldButton({ control, children, label }) {
       onPointerUp={set(false)}
       onPointerCancel={set(false)}
       onContextMenu={(e) => e.preventDefault()}
+      className={cn(
+        'flex touch-none items-center justify-center rounded-2xl bg-white/20 text-white shadow-xl ring-1 ring-white/25 backdrop-blur-md select-none active:bg-white/40',
+        className,
+      )}
     >
       {children}
     </button>
@@ -197,25 +203,25 @@ function HoldButton({ control, children, label }) {
 export function TouchControls() {
   return (
     <>
-      <div>
-        <HoldButton control="left" label="Chapga">
-          <ChevronLeft />
+      <div className="pointer-events-auto absolute bottom-4 left-4 z-30 flex gap-3">
+        <HoldButton control="left" label="Chapga" className="size-20">
+          <ChevronLeft className="size-10" />
         </HoldButton>
-        <HoldButton control="right" label="O'ngga">
-          <ChevronRight />
+        <HoldButton control="right" label="O'ngga" className="size-20">
+          <ChevronRight className="size-10" />
         </HoldButton>
       </div>
-      <div>
-        <div>
-          <HoldButton control="brake" label="Qo'l tormozi">
-            <Square />
+      <div className="pointer-events-auto absolute right-4 bottom-4 z-30 flex items-end gap-3">
+        <div className="flex flex-col gap-3">
+          <HoldButton control="brake" label="Qo'l tormozi" className="h-14 w-20 bg-rose-500/40">
+            <Square className="size-6 fill-current" />
           </HoldButton>
-          <HoldButton control="down" label="Tormoz / orqaga">
-            <ChevronDown />
+          <HoldButton control="down" label="Tormoz / orqaga" className="h-16 w-20">
+            <ChevronDown className="size-10" />
           </HoldButton>
         </div>
-        <HoldButton control="up" label="Gaz">
-          <ChevronUp />
+        <HoldButton control="up" label="Gaz" className="h-36 w-20 bg-emerald-500/40">
+          <ChevronUp className="size-12" />
         </HoldButton>
       </div>
     </>
@@ -226,25 +232,25 @@ export function TouchControls() {
 export function WalkTouchControls() {
   return (
     <>
-      <div>
-        <HoldButton control="left" label="Chapga burilish">
-          <ChevronLeft />
+      <div className="pointer-events-auto absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 flex gap-3">
+        <HoldButton control="left" label="Chapga burilish" className="size-20">
+          <ChevronLeft className="size-10" />
         </HoldButton>
-        <HoldButton control="right" label="O'ngga burilish">
-          <ChevronRight />
+        <HoldButton control="right" label="O'ngga burilish" className="size-20">
+          <ChevronRight className="size-10" />
         </HoldButton>
       </div>
-      <div>
-        <div>
-          <HoldButton control="run" label="Yugurish">
+      <div className="pointer-events-auto absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-end gap-3">
+        <div className="flex flex-col gap-3">
+          <HoldButton control="run" label="Yugurish" className="h-14 w-20 bg-sky-500/40 text-xs font-black">
             🏃
           </HoldButton>
-          <HoldButton control="down" label="Orqaga">
-            <ChevronDown />
+          <HoldButton control="down" label="Orqaga" className="h-16 w-20">
+            <ChevronDown className="size-10" />
           </HoldButton>
         </div>
-        <HoldButton control="up" label="Yurish">
-          <ChevronUp />
+        <HoldButton control="up" label="Yurish" className="h-36 w-20 bg-emerald-500/40">
+          <ChevronUp className="size-12" />
         </HoldButton>
       </div>
     </>
@@ -258,8 +264,9 @@ export function HornButton() {
       onClick={() => playSound('horn')}
       title="Signal (H)"
       aria-label="Signal"
+      className="flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-white/85 px-3 text-sm font-bold text-gray-900 shadow-lg backdrop-blur-md hover:bg-white"
     >
-      <Megaphone /> <span>Signal</span>
+      <Megaphone className="size-4" /> <span className="hidden sm:inline">Signal</span>
     </button>
   )
 }

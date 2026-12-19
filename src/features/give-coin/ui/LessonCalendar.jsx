@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { LESSON_WEEKDAYS, getDayKey, getMonthKey, getGroupSchedule } from '@/shared/lib/stats/monthlyGoal'
 import { formatDayKey, formatUzMonthYear } from '@/shared/lib/date'
+import { cn } from '@/shared/lib/utils'
 
 const WEEKDAY_LABELS = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
 
@@ -61,29 +62,31 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
   const canGoNext = month < getMonthKey()
 
   return (
-    <div>
-      <div>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
           aria-label="Oldingi oy"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-lg hover:bg-raised"
         >
-          <ChevronLeft />
+          <ChevronLeft className="size-4" />
         </button>
-        <p>{formatUzMonthYear(year, mon - 1)}</p>
+        <p className="text-sm font-semibold text-fg">{formatUzMonthYear(year, mon - 1)}</p>
         <button
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, 1))}
           disabled={!canGoNext}
           aria-label="Keyingi oy"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-lg hover:bg-raised disabled:cursor-not-allowed disabled:opacity-30"
         >
-          <ChevronRight />
+          <ChevronRight className="size-4" />
         </button>
       </div>
 
-      <div>
+      <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAY_LABELS.map((w) => (
-          <span key={w}>
+          <span key={w} className="pb-1 text-2xs font-semibold text-muted">
             {w}
           </span>
         ))}
@@ -91,7 +94,8 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
           <span key={`pad-${i}`} />
         ))}
         {days.map((d) => {
-                    const disabled = d.status === 'graded' || d.status === 'future' || d.status === 'upcoming'
+          const isSelected = d.key === selected
+          const disabled = d.status === 'graded' || d.status === 'future' || d.status === 'upcoming'
           return (
             <button
               key={d.key}
@@ -107,11 +111,22 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
                     ? "Dars kuni — baholanmagan"
                     : undefined
               }
+              className={cn(
+                'relative flex aspect-square flex-col items-center justify-center rounded-lg text-sm font-semibold transition-colors',
+                d.status === 'graded' && 'cursor-not-allowed bg-accent-soft text-accent',
+                d.status === 'missed' && 'cursor-pointer bg-danger-soft text-danger ring-1 ring-danger/40 hover:bg-danger-soft',
+                d.status === 'lesson' && 'cursor-pointer bg-raised text-fg hover:bg-raised',
+                d.status === 'off' && 'cursor-pointer text-muted hover:bg-raised',
+                d.status === 'upcoming' && 'cursor-not-allowed border border-dashed border-line-strong text-muted',
+                d.status === 'future' && 'cursor-not-allowed text-muted/40',
+                d.isToday && 'outline-2 outline-offset-1 outline-accent',
+                isSelected && 'bg-accent text-on-accent ring-2 ring-accent/40 hover:bg-accent',
+              )}
             >
               {d.day}
-              {d.status === 'graded' && <Check  strokeWidth={3} />}
+              {d.status === 'graded' && <Check className="absolute right-0.5 bottom-0.5 size-3" strokeWidth={3} />}
               {d.count > 1 && (
-                <span>
+                <span className="absolute -top-1.5 -right-1.5 rounded-full bg-danger px-1 text-2xs leading-4 font-semibold text-on-accent">
                   {d.count}×
                 </span>
               )}
@@ -120,38 +135,44 @@ export function LessonCalendar({ group, lessons, selected, onSelect }) {
         })}
       </div>
 
-      <div>
-        <span>
-          <span /> Baholangan
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-2xs text-muted">
+        <span className="flex items-center gap-1.5">
+          <span className="size-3 rounded bg-accent-soft" /> Baholangan
         </span>
-        <span>
-          <span /> Qoldirilgan dars kuni
+        <span className="flex items-center gap-1.5">
+          <span className="size-3 rounded bg-danger-soft ring-1 ring-danger/40" /> Qoldirilgan dars kuni
         </span>
-        <span>
-          <span /> Dars kuni
+        <span className="flex items-center gap-1.5">
+          <span className="size-3 rounded bg-raised" /> Dars kuni
         </span>
-        <span>
-          <span /> Tanlangan
+        <span className="flex items-center gap-1.5">
+          <span className="size-3 rounded bg-accent" /> Tanlangan
         </span>
       </div>
 
-      <div>
-        <p>
-          Bu oy: <span>{graded} ta dars baholangan</span>
+      <div className="rounded-xl bg-raised px-3 py-2.5 text-sm">
+        <p className="font-medium text-fg">
+          Bu oy: <span className="text-accent">{graded} ta dars baholangan</span>
           {missed.length > 0 && (
             <>
               {' • '}
-              <span>{missed.length} ta dars kuni qoldirilgan</span>
+              <span className="text-danger">{missed.length} ta dars kuni qoldirilgan</span>
             </>
           )}
         </p>
         {missed.length > 0 && (
-          <div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {missed.map((d) => (
               <button
                 key={d.key}
                 type="button"
                 onClick={() => onSelect(d.key)}
+                className={cn(
+                  'cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold',
+                  d.key === selected
+                    ? 'bg-accent text-on-accent'
+                    : 'bg-surface text-danger ring-1 ring-danger/40 hover:bg-danger-soft',
+                )}
               >
                 {formatDayKey(d.key)}
               </button>

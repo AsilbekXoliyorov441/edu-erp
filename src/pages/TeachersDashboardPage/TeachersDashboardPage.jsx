@@ -123,9 +123,9 @@ export function TeachersDashboardPage() {
   const hasSplitData = finance.moneyGiven.total > 0
 
   return (
-    <div>
-      <div>
-        <p>Coinlarning pul qiymati va sovg'alarga sarflangan xarajatlar.</p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">Coinlarning pul qiymati va sovg'alarga sarflangan xarajatlar.</p>
         <Badge variant="coin">1 coin = {finance.rate} so'm</Badge>
       </div>
 
@@ -136,57 +136,57 @@ export function TeachersDashboardPage() {
             </CardTitle>
             <CardDescription>Barcha ustozlar va guruhlar bo'yicha o'rtacha ko'rsatkichlar</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div>
+          <CardContent className="space-y-5 pt-0">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <AdminStatTile icon={Users} label="Ustozlar" value={adminOverview.teacherCount} />
               <AdminStatTile icon={Users2} label="Guruhlar" value={adminOverview.groupCount} />
               <AdminStatTile icon={GraduationCap} label="Faol o'quvchilar" value={adminOverview.studentCount} />
               <AdminStatTile icon={Coins} label="O'rtacha coin/o'quvchi" value={`${Math.round(adminOverview.avgCoinsPerStudent)} coin`} />
             </div>
 
-            <div>
-              <div>
-                <p>O'rtacha pul / o'quvchi</p>
-                <p>{somFormatter(adminOverview.avgMoneyPerStudent)}</p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="rounded-xl bg-raised p-4">
+                <p className="text-xs text-muted">O'rtacha pul / o'quvchi</p>
+                <p className="mt-1 text-xl font-semibold text-fg">{somFormatter(adminOverview.avgMoneyPerStudent)}</p>
               </div>
-              <div>
+              <div className="rounded-xl bg-raised p-4">
                 <Meter
                   percent={adminOverview.capUsagePercent}
                   label={`Limitdan foydalanish (maks. ${somFormatter(MAX_STUDENT_VALUE_SOM)}/o'quvchi)`}
                 />
               </div>
-              <div>
+              <div className="rounded-xl bg-raised p-4">
                 <AttendanceMeter percent={attendanceOverview.attendanceRate} label="Umumiy davomat darajasi" />
               </div>
             </div>
 
             {teacherComparison.length > 0 && (
-              <div>
-                <table>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-160 text-sm">
                   <thead>
-                    <tr>
-                      <th>Ustoz</th>
-                      <th>Guruhlar</th>
-                      <th>O'quvchilar</th>
-                      <th>O'rtacha coin</th>
-                      <th>O'rtacha pul</th>
-                      <th>Limitdan</th>
-                      <th>Davomat</th>
+                    <tr className="border-b border-line/60 text-left text-xs text-muted">
+                      <th className="py-2.5 font-medium">Ustoz</th>
+                      <th className="py-2.5 font-medium">Guruhlar</th>
+                      <th className="py-2.5 font-medium">O'quvchilar</th>
+                      <th className="py-2.5 font-medium">O'rtacha coin</th>
+                      <th className="py-2.5 font-medium">O'rtacha pul</th>
+                      <th className="py-2.5 font-medium">Limitdan</th>
+                      <th className="py-2.5 font-medium">Davomat</th>
                     </tr>
                   </thead>
                   <tbody>
                     {teacherComparison.map((t) => (
-                      <tr key={t.teacherId}>
-                        <td>{t.fullName}</td>
-                        <td>{t.groupCount}</td>
-                        <td>{t.studentCount}</td>
-                        <td>{Math.round(t.avgCoinsPerStudent)} coin</td>
-                        <td>{somFormatter(t.avgMoneyPerStudent)}</td>
-                        <td>
-                          <Meter percent={t.capUsagePercent} />
+                      <tr key={t.teacherId} className="border-b border-line/40 last:border-0">
+                        <td className="py-3 font-medium text-fg">{t.fullName}</td>
+                        <td className="py-3 text-muted">{t.groupCount}</td>
+                        <td className="py-3 text-muted">{t.studentCount}</td>
+                        <td className="py-3 text-muted">{Math.round(t.avgCoinsPerStudent)} coin</td>
+                        <td className="py-3 text-fg">{somFormatter(t.avgMoneyPerStudent)}</td>
+                        <td className="py-3">
+                          <Meter percent={t.capUsagePercent} className="w-32" />
                         </td>
-                        <td>
-                          <AttendanceMeter percent={teacherAttendanceById.get(t.teacherId)?.attendanceRate ?? null} />
+                        <td className="py-3">
+                          <AttendanceMeter percent={teacherAttendanceById.get(t.teacherId)?.attendanceRate ?? null} className="w-32" />
                         </td>
                       </tr>
                     ))}
@@ -196,18 +196,19 @@ export function TeachersDashboardPage() {
             )}
 
             {atRiskStudents.length > 0 && (
-              <div>
-                <p>
-                  <AlertTriangle /> E'tibor talab qiladi (davomat 70% dan past)
+              <div className="rounded-xl border border-line/60 p-4">
+                <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-fg">
+                  <AlertTriangle className="size-4 text-danger" /> E'tibor talab qiladi (davomat 70% dan past)
                 </p>
-                <div>
+                <div className="divide-y divide-line/50">
                   {atRiskStudents.map((s) => (
                     <Link
                       key={s.studentId}
                       to={ROUTES.studentProfile(s.studentId)}
+                      className="flex items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-accent"
                     >
-                      <span>{s.fullName}</span>
-                      <span>
+                      <span className="font-medium text-fg">{s.fullName}</span>
+                      <span className="flex items-center gap-2 text-muted">
                         {s.groupName}
                         <Badge variant="destructive">{Math.round(s.attendanceRate)}%</Badge>
                       </span>
@@ -220,13 +221,14 @@ export function TeachersDashboardPage() {
         </Card>
       )}
 
-      <div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MoneyCard
           index={0}
           icon={TrendingUp}
           label="Jami tarqatilgan qiymat"
           value={finance.moneyGiven.total}
           hint={formatCoin(finance.coinsGiven.total)}
+          accent="bg-ok-soft text-ok"
         />
         <MoneyCard
           index={1}
@@ -234,6 +236,7 @@ export function TeachersDashboardPage() {
           label="Jami sarflangan pul"
           value={finance.moneySpent.total}
           hint={`${formatCoin(finance.coinsRedeemed.total)} sovg'aga almashtirildi`}
+          accent="bg-danger-soft text-danger"
         />
         <MoneyCard
           index={2}
@@ -241,18 +244,19 @@ export function TeachersDashboardPage() {
           label="Joriy majburiyat (hali sarflanmagan)"
           value={finance.outstandingMoney}
           hint="O'quvchilarda qolgan coinlar qiymati"
+          accent="bg-coin-soft text-coin"
         />
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle>Coinlar dinamikasi
             </CardTitle>
             <CardDescription>Tarqatilgan qiymat va sarflangan pul vaqt bo'yicha</CardDescription>
           </div>
           <Select value={granularity} onValueChange={setGranularity}>
-            <SelectTrigger>
+            <SelectTrigger className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -264,11 +268,11 @@ export function TeachersDashboardPage() {
             </SelectContent>
           </Select>
         </CardHeader>
-        <CardContent>
+        <CardContent className="h-72 pt-0">
           {!hasTrendData ? (
             <EmptyState icon={LineChartIcon} title="Ma'lumot yo'q" description="Hali coin berilmagan yoki sovg'a almashtirilmagan." />
           ) : (
-            <div>
+            <div className="flex h-full flex-col gap-2">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trendData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--line)" />
@@ -318,18 +322,18 @@ export function TeachersDashboardPage() {
         </CardContent>
       </Card>
 
-      <div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Davrlar bo'yicha taqqoslash
             </CardTitle>
             <CardDescription>Tarqatilgan qiymat va sarflangan pul, davrlar kesimida</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="h-72 pt-0">
             {!hasPeriodData ? (
               <EmptyState icon={BarChart3} title="Ma'lumot yo'q" description="Hali coin berilmagan yoki sovg'a almashtirilmagan." />
             ) : (
-              <div>
+              <div className="flex h-full flex-col gap-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={periodChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="var(--line)" />
@@ -368,11 +372,11 @@ export function TeachersDashboardPage() {
             </CardTitle>
             <CardDescription>Tarqatilgan qiymatning qancha qismi sovg'aga ketgani</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="h-72 pt-0">
             {!hasSplitData ? (
               <EmptyState icon={PieChartIcon} title="Ma'lumot yo'q" description="Hali o'quvchilarga coin berilmagan." />
             ) : (
-              <div>
+              <div className="flex h-full flex-col items-center justify-center gap-3">
                 <ResponsiveContainer width="100%" height="80%">
                   <PieChart>
                     <Pie
@@ -410,27 +414,27 @@ export function TeachersDashboardPage() {
           <CardTitle>Batafsil jadval</CardTitle>
           <CardDescription>Yuqoridagi grafiklarning aniq raqamlari</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div>
-            <table>
+        <CardContent className="pt-0">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-lg text-sm">
               <thead>
-                <tr>
-                  <th>Davr</th>
-                  <th>Tarqatilgan coinlar qiymati</th>
-                  <th>Sovg'aga sarflangan pul</th>
+                <tr className="border-b border-line/60 text-left text-xs text-muted">
+                  <th className="py-2.5 font-medium">Davr</th>
+                  <th className="py-2.5 font-medium">Tarqatilgan coinlar qiymati</th>
+                  <th className="py-2.5 font-medium">Sovg'aga sarflangan pul</th>
                 </tr>
               </thead>
               <tbody>
                 {PERIOD_ROWS.map((row) => (
-                  <tr key={row.key}>
-                    <td>{row.label}</td>
-                    <td>
-                      <p>{somFormatter(finance.moneyGiven[row.key])}</p>
-                      <p>{formatCoin(finance.coinsGiven[row.key])}</p>
+                  <tr key={row.key} className="border-b border-line/40 last:border-0">
+                    <td className="py-3 font-medium text-fg">{row.label}</td>
+                    <td className="py-3">
+                      <p className="text-fg">{somFormatter(finance.moneyGiven[row.key])}</p>
+                      <p className="text-xs text-muted">{formatCoin(finance.coinsGiven[row.key])}</p>
                     </td>
-                    <td>
-                      <p>{somFormatter(finance.moneySpent[row.key])}</p>
-                      <p>{formatCoin(finance.coinsRedeemed[row.key])}</p>
+                    <td className="py-3">
+                      <p className="text-fg">{somFormatter(finance.moneySpent[row.key])}</p>
+                      <p className="text-xs text-muted">{formatCoin(finance.coinsRedeemed[row.key])}</p>
                     </td>
                   </tr>
                 ))}

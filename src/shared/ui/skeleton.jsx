@@ -1,6 +1,7 @@
+import { cn } from '@/shared/lib/utils'
 
-function Skeleton({ ...props }) {
-  return <div className="ui-skeleton"  {...props} />
+function Skeleton({ className, ...props }) {
+  return <div className={cn('animate-pulse rounded-lg bg-raised', className)} {...props} />
 }
 
 export { Skeleton }

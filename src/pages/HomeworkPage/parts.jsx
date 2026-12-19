@@ -7,15 +7,15 @@ import { timeLeft } from '@/pages/HomeworkPage/time'
 export function Verdict({ sub, maxCoins }) {
   if (sub.status === 'checking') {
     return (
-      <div>
-        <Loader2 /> AI tekshirmoqda… odatda bir daqiqa ichida tayyor bo'ladi
+      <div className="flex items-center gap-3 rounded-xl bg-accent-soft px-4 py-3 text-sm font-medium text-accent">
+        <Loader2 className="size-4 animate-spin" /> AI tekshirmoqda… odatda bir daqiqa ichida tayyor bo'ladi
       </div>
     )
   }
   if (sub.status === 'failed') {
     return (
-      <div>
-        <XCircle />
+      <div className="flex items-start gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+        <XCircle className="mt-0.5 size-4 shrink-0" />
         <span>
           {sub.error?.includes('ulanmagan')
             ? "AI tekshiruvchi hali sozlanmagan. Ustozingizga ayting — sozlangach «Yakunlash» ni yana bosing yoki ustoz qayta tekshiradi."
@@ -25,19 +25,19 @@ export function Verdict({ sub, maxCoins }) {
     )
   }
   return (
-    <div>
-      <div>
-        <Badge variant="success">
-          <CheckCircle2 /> {sub.score}/10
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="success" className="text-sm">
+          <CheckCircle2 className="size-3.5" /> {sub.score}/10
         </Badge>
-        <Badge variant="coin">
-          <Coins /> +{sub.coins} / {maxCoins} coin
+        <Badge variant="coin" className="text-sm">
+          <Coins className="size-3.5" /> +{sub.coins} / {maxCoins} coin
         </Badge>
         {sub.teacherEdited && <Badge variant="secondary">Ustoz tekshirdi</Badge>}
       </div>
       {sub.penalized && (
-        <div>
-          <AlertTriangle />
+        <div className="flex items-start gap-3 rounded-xl border border-warn/40 bg-warn-soft px-4 py-3 text-sm text-fg">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" />
           <span>
             <b>Ogohlantirish:</b> ish AI yordamida bajarilganga o'xshaydi, shuning uchun coin kamaytirildi.
             {sub.aiReason ? ` ${sub.aiReason}` : ''} Keyingi vazifalarni o'zingiz bajaring.
@@ -45,12 +45,12 @@ export function Verdict({ sub, maxCoins }) {
         </div>
       )}
       {sub.capped && !sub.penalized && (
-        <p>Bu dars uchun uy vazifasi coinining bir qismini ustoz avval bergan.</p>
+        <p className="text-xs text-muted">Bu dars uchun uy vazifasi coinining bir qismini ustoz avval bergan.</p>
       )}
       {sub.feedback && (
-        <div>
-          <Bot />
-          <p>{sub.feedback}</p>
+        <div className="flex items-start gap-3 rounded-xl bg-raised px-4 py-3 text-sm leading-relaxed text-fg">
+          <Bot className="mt-0.5 size-4 shrink-0 text-accent" />
+          <p className="whitespace-pre-line">{sub.feedback}</p>
         </div>
       )}
     </div>
@@ -62,20 +62,20 @@ export function HomeworkHeader({ homework, now }) {
   const left = timeLeft(homework.dueAt, now)
   return (
     <>
-      <div>
-        <div>
-          <h3>{homework.title}</h3>
-          <p>
-            <Clock /> Muddat: {formatUzDayTime(homework.dueAt)}
-            {left && <span>· {left}</span>}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-base font-semibold text-fg">{homework.title}</h3>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+            <Clock className="size-3.5" /> Muddat: {formatUzDayTime(homework.dueAt)}
+            {left && <span className="font-semibold text-accent">· {left}</span>}
           </p>
         </div>
         <Badge variant="coin">
-          <Coins />
+          <Coins className="size-3" />
           {homework.mode === 'code' && homework.exercises?.length ? `${homework.exercises.length} ta masala · ${homework.maxCoins} coin` : `${homework.maxCoins} coingacha`}
         </Badge>
       </div>
-      {homework.task && <p>{homework.task}</p>}
+      {homework.task && <p className="text-sm leading-relaxed whitespace-pre-line text-fg/90">{homework.task}</p>}
     </>
   )
 }

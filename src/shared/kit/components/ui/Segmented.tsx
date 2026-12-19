@@ -30,26 +30,38 @@ export function Segmented<T extends string>({
   options,
   onChange,
   size = "md",
-  }: SegmentedProps<T>) {
+  className,
+}: SegmentedProps<T>) {
   return (
-    <div className={"segmented segmented-" + size}
+    <div
       role="group"
       aria-label={label}
+      className={cn("inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-raised p-0.5 [scrollbar-width:none]", className)}
     >
       {options.map((option) => {
         const on = option.value === value;
         return (
-          <button className="seg-btn"
+          <button
             key={option.value}
             type="button"
             aria-pressed={on}
             onClick={() => {
               onChange(option.value);
             }}
+            className={cn(
+              "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors duration-150 [&_svg]:size-[15px]",
+              size === "sm" ? "h-6 min-w-6 px-1.5 text-xs" : "h-7 px-3 text-sm",
+              on ? "bg-surface text-brand-deep shadow-[0_1px_2px_rgb(15_27_51/0.12)]" : "text-faint hover:text-fg",
+            )}
           >
             {option.label}
             {option.count !== undefined && (
-              <span className="seg-count">
+              <span
+                className={cn(
+                  "num rounded-sm px-1 text-2xs font-semibold",
+                  on ? "bg-raised text-muted" : "bg-control text-faint",
+                )}
+              >
                 {option.count}
               </span>
             )}

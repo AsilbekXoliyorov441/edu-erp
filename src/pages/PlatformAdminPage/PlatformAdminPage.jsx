@@ -6,6 +6,7 @@ import { Badge } from '@/shared/ui/badge'
 import { Switch } from '@/shared/ui/switch'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Meter } from '@/shared/ui/meter'
+import { cn } from '@/shared/lib/utils'
 import { useCenterStore } from '@/entities/center/model/store'
 import { CreateCenterDialog } from '@/features/manage-centers/ui/CreateCenterDialog'
 import { CreateDirectorDialog } from '@/features/manage-centers/ui/CreateDirectorDialog'
@@ -21,21 +22,21 @@ function StatTile({ label, value, formatter }) {
 function TrendBadge({ percent }) {
   if (percent > 0.5) {
     return (
-      <span>
-        <TrendingUp /> +{Math.round(percent)}%
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-ok">
+        <TrendingUp className="size-3.5" /> +{Math.round(percent)}%
       </span>
     )
   }
   if (percent < -0.5) {
     return (
-      <span>
-        <TrendingDown /> {Math.round(percent)}%
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-danger">
+        <TrendingDown className="size-3.5" /> {Math.round(percent)}%
       </span>
     )
   }
   return (
-    <span>
-      <Minus /> 0%
+    <span className="inline-flex items-center gap-1 text-xs text-muted">
+      <Minus className="size-3.5" /> 0%
     </span>
   )
 }
@@ -49,16 +50,16 @@ export function PlatformAdminPage() {
   const totalMonthlyRevenue = centers.reduce((sum, c) => sum + (c.status === 'active' ? c.subscriptionPrice : 0), 0)
 
   return (
-    <div>
-      <div>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2>Platforma SuperAdmin</h2>
-          <p>O'quv markazlar, obuna va foydalanish statistikasi</p>
+          <h2 className="text-lg font-semibold text-fg">Platforma SuperAdmin</h2>
+          <p className="text-sm text-muted">O'quv markazlar, obuna va foydalanish statistikasi</p>
         </div>
         <CreateCenterDialog />
       </div>
 
-      <div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile index={0} icon={Building2} label="Jami markazlar" value={centers.length} />
         <StatTile index={1} icon={GraduationCap} label="Jami faol o'quvchilar" value={totalStudents} />
         <StatTile index={2} icon={Users2} label="Oxirgi 30 kunda faol" value={totalActiveLast30} />
@@ -74,18 +75,18 @@ export function PlatformAdminPage() {
         />
       ) : (
         <Card>
-          <CardContent>
-            <table>
+          <CardContent className="overflow-x-auto pt-5">
+            <table className="w-full min-w-[900px] text-sm">
               <thead>
-                <tr>
-                  <th>Markaz</th>
-                  <th>Direktor</th>
-                  <th>O'quvchilar</th>
-                  <th>Foydalanish</th>
-                  <th>Coin narxi</th>
-                  <th>Obuna</th>
-                  <th>Faol</th>
-                  <th />
+                <tr className="border-b border-line/60 text-left text-xs text-muted">
+                  <th className="py-2.5 font-medium">Markaz</th>
+                  <th className="py-2.5 font-medium">Direktor</th>
+                  <th className="py-2.5 font-medium">O'quvchilar</th>
+                  <th className="py-2.5 font-medium">Foydalanish</th>
+                  <th className="py-2.5 font-medium">Coin narxi</th>
+                  <th className="py-2.5 font-medium">Obuna</th>
+                  <th className="py-2.5 font-medium">Faol</th>
+                  <th className="py-2.5" />
                 </tr>
               </thead>
               <tbody>
@@ -95,51 +96,52 @@ export function PlatformAdminPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: index * 0.03 }}
+                    className="border-b border-line/40 last:border-0 align-top"
                   >
-                    <td>
-                      <p>{center.name}</p>
-                      <p>
+                    <td className="py-3">
+                      <p className="font-medium text-fg">{center.name}</p>
+                      <p className="text-xs text-muted">
                         {center.groupCount} guruh · {center.teacherCount} xodim
                       </p>
                     </td>
-                    <td>
+                    <td className="py-3">
                       {center.directorFullName ? (
                         <div>
-                          <p>{center.directorFullName}</p>
-                          <p>{center.directorUsername}</p>
+                          <p className="text-fg">{center.directorFullName}</p>
+                          <p className="font-mono text-xs text-muted">{center.directorUsername}</p>
                         </div>
                       ) : (
                         <CreateDirectorDialog centerId={center.id} centerName={center.name} />
                       )}
                     </td>
-                    <td>{center.studentCount}</td>
-                    <td>
-                      <Meter percent={center.usagePercent} />
-                      <div>
-                        <span>{center.activeLast30} faol / 30 kun</span>
+                    <td className="py-3 text-muted">{center.studentCount}</td>
+                    <td className="py-3">
+                      <Meter percent={center.usagePercent} className="w-28" />
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-xs text-muted">{center.activeLast30} faol / 30 kun</span>
                         <TrendBadge percent={center.trendPercent} />
                       </div>
                     </td>
-                    <td>{center.coinPriceSom ? `${center.coinPriceSom} so'm` : '—'}</td>
-                    <td>
-                      <p>
+                    <td className="py-3 text-muted">{center.coinPriceSom ? `${center.coinPriceSom} so'm` : '—'}</td>
+                    <td className="py-3">
+                      <p className={cn('text-fg', center.isExpired && 'text-danger')}>
                         {somFormatter(center.subscriptionPrice)}
                       </p>
-                      <p>
+                      <p className={cn('text-xs text-muted', center.isExpired && 'text-danger')}>
                         {center.isExpired ? "muddati tugagan: " : 'tugash sanasi: '}
                         {dateFormatter(center.subscriptionEndsAt)}
                       </p>
-                      <div>
+                      <div className="mt-1">
                         <RenewSubscriptionDialog centerId={center.id} centerName={center.name} currentPrice={center.subscriptionPrice} />
                       </div>
                     </td>
-                    <td>
+                    <td className="py-3">
                       <Switch
                         checked={center.status === 'active'}
                         onCheckedChange={(next) => updateStatus(center.id, next ? 'active' : 'suspended')}
                       />
                     </td>
-                    <td>
+                    <td className="py-3">
                       {center.isExpired && <Badge variant="destructive">Muddati tugagan</Badge>}
                     </td>
                   </motion.tr>

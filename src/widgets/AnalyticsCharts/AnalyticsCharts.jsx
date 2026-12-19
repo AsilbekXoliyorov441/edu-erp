@@ -32,9 +32,9 @@ const CATEGORY_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)']
 
 function FilterBar({ groups, groupId, setGroupId, monthOptions, month, setMonth }) {
   return (
-    <div>
+    <div className="flex flex-wrap items-center gap-3">
       <Select value={groupId} onValueChange={setGroupId}>
-        <SelectTrigger>
+        <SelectTrigger className="w-44">
           <SelectValue placeholder="Guruh" />
         </SelectTrigger>
         <SelectContent>
@@ -48,7 +48,7 @@ function FilterBar({ groups, groupId, setGroupId, monthOptions, month, setMonth 
       </Select>
 
       <Select value={month} onValueChange={setMonth}>
-        <SelectTrigger>
+        <SelectTrigger className="w-44">
           <SelectValue placeholder="Oy" />
         </SelectTrigger>
         <SelectContent>
@@ -123,7 +123,7 @@ export function AnalyticsCharts() {
   const periodLabel = scopedMonth ? formatMonthKey(scopedMonth) : 'Barcha oylar'
 
   return (
-    <div>
+    <div className="space-y-4">
       <FilterBar
         groups={groups}
         groupId={groupId}
@@ -133,7 +133,7 @@ export function AnalyticsCharts() {
         setMonth={setMonth}
       />
 
-      <div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Coinlar dinamikasi
@@ -142,7 +142,7 @@ export function AnalyticsCharts() {
               {periodLabel} · {scopedGroupId ? "har bir dars bo'yicha" : "kunlar bo'yicha (barcha guruhlar)"}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="h-72 pt-0">
             {trend.length === 0 ? (
               <EmptyState icon={LineChartIcon} title="Ma'lumot yo'q" description="Bu filtr bo'yicha darslar topilmadi." />
             ) : (
@@ -189,7 +189,7 @@ export function AnalyticsCharts() {
             </CardTitle>
             <CardDescription>{periodLabel} · eng ko'p coin yig'ganlar</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="h-72 pt-0">
             {leaderboard.length === 0 ? (
               <EmptyState icon={Trophy} title="Ma'lumot yo'q" description="Bu filtr bo'yicha o'quvchilar topilmadi." />
             ) : (
@@ -232,7 +232,7 @@ export function AnalyticsCharts() {
             </CardTitle>
             <CardDescription>{periodLabel} · {categoryDistribution.map((c) => c.label).join(' / ')}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="h-72 pt-0">
             {categoryDistribution.every((c) => c.total === 0) ? (
               <EmptyState
                 icon={PieChartIcon}
@@ -240,7 +240,7 @@ export function AnalyticsCharts() {
                 description="Bu filtr bo'yicha coin yozuvlari topilmadi."
               />
             ) : (
-              <div>
+              <div className="flex h-full flex-col items-center justify-center gap-3">
                 <ResponsiveContainer width="100%" height="80%">
                   <PieChart>
                     <Pie
@@ -278,7 +278,7 @@ export function AnalyticsCharts() {
             </CardTitle>
             <CardDescription>{periodLabel} · har bir guruhda berilgan coinlar</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="h-72 pt-0">
             {groupComparison.every((g) => g.total === 0) ? (
               <EmptyState icon={BarChart3} title="Ma'lumot yo'q" description="Bu davrda guruhlarga coin berilmagan." />
             ) : (

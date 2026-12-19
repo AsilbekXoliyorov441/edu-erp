@@ -33,6 +33,9 @@
     "@radix-ui/react-tooltip": "^1.2.12",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/vite": "^4.3.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "codemirror": "6.0.2",
     "convex": "^1.42.1",
     "framer-motion": "^12.42.2",
@@ -44,6 +47,8 @@
     "react-router-dom": "^7.18.1",
     "recharts": "^3.9.2",
     "sonner": "^2.0.7",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.3.1",
     "three": "^0.187.0",
     "zustand": "^5.0.14"
   },

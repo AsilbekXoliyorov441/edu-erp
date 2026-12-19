@@ -32,16 +32,17 @@ export function RemoveStudentDialog({ student }) {
         <Button
           variant="ghost"
           size="icon"
+          className="size-8 text-muted hover:text-danger"
           aria-label="O'quvchini o'chirish"
         >
-          <UserMinus />
+          <UserMinus className="size-4" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>O'quvchini guruhdan chiqarish</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong>{student.fullName}</strong> endi faol o'quvchi sifatida ko'rinmaydi.
+            <strong className="text-fg">{student.fullName}</strong> endi faol o'quvchi sifatida ko'rinmaydi.
             Uning coinlar tarixi va arxivi saqlanib qoladi. Davom etasizmi?
           </AlertDialogDescription>
         </AlertDialogHeader>

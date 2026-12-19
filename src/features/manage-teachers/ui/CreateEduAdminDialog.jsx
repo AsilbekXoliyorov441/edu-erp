@@ -61,8 +61,8 @@ export function CreateEduAdminDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <ShieldPlus /> EduSuperAdmin qo'shish
+        <Button variant="outline" className="gap-1.5">
+          <ShieldPlus className="size-4" /> EduSuperAdmin qo'shish
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -73,8 +73,8 @@ export function CreateEduAdminDialog() {
               EduSuperAdmin sizning markazingizda guruh, o'qituvchi va o'quvchi yarata oladi hamda statistikani ko'ra oladi.
             </DialogDescription>
           </DialogHeader>
-          <div>
-            <div>
+          <div className="space-y-3 py-4">
+            <div className="space-y-1.5">
               <Label htmlFor="eduadmin-fullname">To'liq ism</Label>
               <Input
                 id="eduadmin-fullname"
@@ -85,7 +85,7 @@ export function CreateEduAdminDialog() {
                 required
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="eduadmin-username">Username</Label>
               <Input
                 id="eduadmin-username"
@@ -95,12 +95,12 @@ export function CreateEduAdminDialog() {
                 required
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="eduadmin-password">Parol</Label>
-              <div>
+              <div className="flex gap-2">
                 <Input id="eduadmin-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <Button type="button" variant="outline" size="icon" onClick={() => setPassword(generateStudentPassword())}>
-                  <RefreshCw />
+                  <RefreshCw className="size-4" />
                 </Button>
               </div>
             </div>

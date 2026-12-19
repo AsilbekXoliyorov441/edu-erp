@@ -86,54 +86,54 @@ export function StudentProfilePage() {
   const backTo = canManage && student.groupId ? ROUTES.groupDetail(student.groupId) : ROUTES.LEADERBOARD
 
   return (
-    <div>
-      <Link to={backTo}>
-        <ArrowLeft  aria-hidden="true" /> {canManage ? (group?.name ?? 'Guruh') : 'Reyting'}
+    <div className="space-y-6">
+      <Link to={backTo} className="inline-flex w-fit items-center gap-1.5 text-sm text-faint transition-colors hover:text-fg">
+        <ArrowLeft className="size-[15px]" aria-hidden="true" /> {canManage ? (group?.name ?? 'Guruh') : 'Reyting'}
       </Link>
 
-      <section aria-label="O'quvchi">
-        <div>
-          <div>
-            <div>
-              <div>
-                <StudentAvatar student={student} size="lg" />
-                {isSelf && <AvatarUploadButton />}
+      <section aria-label="O'quvchi" className="overflow-hidden rounded-2xl bg-brand text-on-brand">
+        <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="relative">
+                <StudentAvatar student={student} size="lg" className="size-20 text-xl ring-4 ring-white/25" />
+                {isSelf && <AvatarUploadButton className="absolute -right-1 -bottom-1" />}
               </div>
               {isSelf && student.avatar && <AvatarRemoveButton />}
             </div>
-            <div>
-              <h1>{student.fullName}</h1>
-              <p>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold tracking-[-0.02em]">{student.fullName}</h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/80">
                 {group && <span>{group.name}</span>}
-                <span>
-                  <Calendar  aria-hidden="true" /> {formatUzDate(student.joinedAt)} dan beri
+                <span className="flex items-center gap-1">
+                  <Calendar className="size-3.5" aria-hidden="true" /> {formatUzDate(student.joinedAt)} dan beri
                 </span>
                 {canManage && <span>{student.hasPurchasePin ? "Xarid PIN o'rnatilgan" : "Xarid PIN yo'q"}</span>}
               </p>
-              {isSelf && !student.avatar && <p>Profil rasmini qo'shing.</p>}
+              {isSelf && !student.avatar && <p className="mt-1 text-xs text-white/70">Profil rasmini qo'shing.</p>}
             </div>
           </div>
-          <div>
-            <div>
-              <p>Balans</p>
-              <p>
-                <AnimatedNumber value={balance} /> <span>coin</span>
+          <div className="flex items-stretch gap-px overflow-hidden rounded-xl bg-white/20">
+            <div className="bg-brand-hover/60 px-4 py-3">
+              <p className="text-xs text-white/75">Balans</p>
+              <p className="num text-2xl font-semibold">
+                <AnimatedNumber value={balance} /> <span className="text-sm font-medium text-white/75">coin</span>
               </p>
             </div>
-            <div>
-              <p>Ishlatsa bo'ladi</p>
-              <p>{available}</p>
+            <div className="bg-brand-hover/60 px-4 py-3">
+              <p className="text-xs text-white/75">Ishlatsa bo'ladi</p>
+              <p className="num text-2xl font-semibold">{available}</p>
             </div>
             {rankEntry && (
-              <div>
-                <p>Guruhda</p>
-                <p>#{rankEntry.rank}</p>
+              <div className="bg-brand-hover/60 px-4 py-3">
+                <p className="text-xs text-white/75">Guruhda</p>
+                <p className="num text-2xl font-semibold">#{rankEntry.rank}</p>
               </div>
             )}
           </div>
         </div>
         {(canManage || isSelf) && (
-          <div>
+          <div className="flex flex-wrap items-center gap-2 border-t border-white/15 bg-surface px-6 py-2.5 text-fg">
             {canManage && student.hasPurchasePin && <ResetPinButton student={student} />}
             {isSelf && <ChangePasswordDialog />}
             {canManage && isAdmin && <RevealPasswordButton student={student} />}
@@ -143,8 +143,8 @@ export function StudentProfilePage() {
 
       <MonthlyGoalCard studentId={student.id} isSelf={role === ROLES.STUDENT} />
 
-      <div>
-        <div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
           <StudentLessonProgress studentId={student.id} group={group} lessons={lessons} coinEntries={coinEntries} />
         </div>
         <StudentAttendanceSummary studentId={student.id} attendance={attendance} />
@@ -152,18 +152,18 @@ export function StudentProfilePage() {
 
       <StudentCharts studentId={student.id} coinEntries={coinEntries} lessons={lessons} attendance={attendance} />
 
-      <div>
-        <Card>
-          <CardContent>
-            <h3>Tarix</h3>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
+          <CardContent className="p-5">
+            <h3 className="mb-4 text-base font-semibold text-fg">Tarix</h3>
             <StudentTimeline studentId={student.id} transactions={transactions} coinEntries={coinEntries} gifts={gifts} />
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent>
-            <h3>
-              <GiftIconLucide /> Coin Market
+        <Card className="lg:col-span-2">
+          <CardContent className="p-5">
+            <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg">
+              <GiftIconLucide className="size-4 text-coin" /> Coin Market
             </h3>
             <GiftGrid
               gifts={gifts}
@@ -176,13 +176,13 @@ export function StudentProfilePage() {
                       gift={gift}
                       available={available}
                       trigger={
-                        <Button size="sm">
+                        <Button size="sm" className="w-full">
                           Buyurtma berish
                         </Button>
                       }
                     />
                   ) : (
-                    <Button size="sm" variant="outline"  disabled>
+                    <Button size="sm" variant="outline" className="w-full" disabled>
                       Yetarli emas
                     </Button>
                   )
@@ -190,7 +190,7 @@ export function StudentProfilePage() {
                 if (!canManage) return null
                 if (!affordable) {
                   return (
-                    <Button size="sm" variant="outline"  disabled>
+                    <Button size="sm" variant="outline" className="w-full" disabled>
                       Yetarli emas
                     </Button>
                   )
@@ -200,7 +200,7 @@ export function StudentProfilePage() {
                     student={student}
                     gift={gift}
                     trigger={
-                      <Button size="sm">
+                      <Button size="sm" className="w-full">
                         Sovg'a berish
                       </Button>
                     }

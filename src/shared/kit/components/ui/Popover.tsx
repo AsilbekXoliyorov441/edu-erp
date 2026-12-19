@@ -14,7 +14,8 @@ export function Popover({
   children,
   label,
   align = "start",
-  }: {
+  className,
+}: {
   trigger: (props: {
     ref: React.Ref<HTMLButtonElement>;
     "aria-expanded": boolean;
@@ -66,6 +67,7 @@ export function Popover({
             role="dialog"
             aria-label={label}
             style={{ top: place?.top ?? -9999, left: place?.left ?? -9999 }}
+            className={cn("ui-float fixed z-50 w-72 rounded-lg border border-line-strong bg-raised p-3 shadow-pop", className)}
           >
             {typeof children === "function" ? children(close) : children}
           </div>,

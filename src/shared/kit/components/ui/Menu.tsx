@@ -111,9 +111,10 @@ export function Menu({ trigger, items, label, align = "end" }: MenuProps) {
                 shut();
               }
             }}
+            className="ui-float fixed z-50 min-w-48 origin-top rounded-lg border border-line-strong bg-raised p-1 shadow-pop outline-none"
           >
             {items.map((group, groupIndex) => (
-              <div key={group[0]?.id ?? groupIndex} role="group">
+              <div key={group[0]?.id ?? groupIndex} role="group" className={cn(groupIndex > 0 && "mt-1 border-t border-line pt-1")}>
                 {group.map((item) => {
                   const at = flat.indexOf(item);
                   return (
@@ -130,9 +131,15 @@ export function Menu({ trigger, items, label, align = "end" }: MenuProps) {
                         shut();
                         item.onSelect();
                       }}
+                      className={cn(
+                        "flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm [&_svg]:size-[15px]",
+                        item.danger === true ? "text-danger" : "text-fg",
+                        at === active && at >= 0 && (item.danger === true ? "bg-danger-soft" : "bg-control"),
+                        item.disabled === true && "cursor-not-allowed opacity-50",
+                      )}
                     >
-                      {item.icon !== undefined && <span aria-hidden="true">{item.icon}</span>}
-                      <span>{item.label}</span>
+                      {item.icon !== undefined && <span aria-hidden="true" className={item.danger === true ? "" : "text-faint"}>{item.icon}</span>}
+                      <span className="grow">{item.label}</span>
                       {item.hint}
                     </div>
                   );

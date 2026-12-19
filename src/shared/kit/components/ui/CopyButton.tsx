@@ -7,7 +7,7 @@ import { cn } from "../../lib/cn";
  * Copies a value (an order number, a phone) in one press and says so for a
  * moment, in the icon and to a screen reader. Sits beside the value it copies.
  */
-export function CopyButton({ value, label, copied }: { value: string; label: string; copied: string; className?: string }) {
+export function CopyButton({ value, label, copied, className }: { value: string; label: string; copied: string; className?: string }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
@@ -29,9 +29,10 @@ export function CopyButton({ value, label, copied }: { value: string; label: str
           setDone(true);
         });
       }}
+      className={cn("inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors", done ? "text-ok" : "text-faint hover:bg-raised hover:text-fg", className)}
     >
       {done ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-      <span aria-live="polite">
+      <span aria-live="polite" className="sr-only">
         {done ? copied : ""}
       </span>
     </button>

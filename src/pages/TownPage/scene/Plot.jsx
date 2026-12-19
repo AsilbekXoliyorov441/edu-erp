@@ -194,11 +194,12 @@ function OwnerTag({ owned, isMine, x, z, show }) {
   return (
     <Html position={[x, Math.max(5, box.h) + 2.5, z]} center zIndexRange={[20, 0]}>
       <div
+        className="pointer-events-none flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white shadow-lg select-none"
         style={{ background: isMine ? '#2563eb' : 'rgba(17,24,39,0.82)' }}
       >
-        <span  style={{ background: owned.ownerColor }} />
+        <span className="size-2.5 rounded-full ring-2 ring-white/70" style={{ background: owned.ownerColor }} />
         {owned.ownerName}
-        {isMine && <span>SIZ</span>}
+        {isMine && <span className="rounded bg-white/25 px-1 text-[10px]">SIZ</span>}
       </div>
     </Html>
   )

@@ -1,14 +1,20 @@
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import { cn } from '@/shared/lib/utils'
 import { GROUP_DIRECTIONS, GROUP_SCHEDULES } from '@/entities/group/model/options'
 import { GroupIcon } from '@/entities/group/ui/GroupIcon'
 
-function OptionButton({ active, onClick, children }) {
+function OptionButton({ active, onClick, className, children }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      className={cn(
+        'rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+        active ? 'border-accent bg-accent-soft ring-1 ring-accent' : 'border-line hover:bg-raised',
+        className,
+      )}
     >
       {children}
     </button>
@@ -20,8 +26,8 @@ export function GroupFormFields({ form, onChange, idPrefix = 'group' }) {
   const set = (key) => (value) => onChange({ ...form, [key]: value })
 
   return (
-    <div>
-      <div>
+    <div className="space-y-5 py-4">
+      <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-name`}>Guruh nomi</Label>
         <Input
           id={`${idPrefix}-name`}
@@ -33,37 +39,38 @@ export function GroupFormFields({ form, onChange, idPrefix = 'group' }) {
         />
       </div>
 
-      <div>
+      <div className="space-y-1.5">
         <Label>Yo'nalish</Label>
-        <div>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {GROUP_DIRECTIONS.map((d) => (
             <OptionButton
               key={d.key}
               active={form.direction === d.key}
               onClick={() => set('direction')(d.key)}
+              className="flex flex-col items-center gap-1.5 text-center"
             >
-              <GroupIcon direction={d.key} />
-              <span>{d.label}</span>
+              <GroupIcon direction={d.key} className="size-9 rounded-xl" iconClassName="size-4" />
+              <span className="text-xs font-medium leading-tight text-fg">{d.label}</span>
             </OptionButton>
           ))}
         </div>
       </div>
 
-      <div>
+      <div className="space-y-1.5">
         <Label>Dars kunlari</Label>
-        <div>
+        <div className="grid grid-cols-2 gap-2">
           {GROUP_SCHEDULES.map((s) => (
             <OptionButton key={s.key} active={form.schedule === s.key} onClick={() => set('schedule')(s.key)}>
-              <p>{s.label}</p>
-              <p>{s.days}</p>
+              <p className="text-sm font-semibold text-fg">{s.label}</p>
+              <p className="text-xs text-muted">{s.days}</p>
             </OptionButton>
           ))}
         </div>
       </div>
 
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-start`}>Dars vaqti</Label>
-        <div>
+        <div className="flex items-center gap-2">
           <Input
             id={`${idPrefix}-start`}
             type="time"
@@ -72,7 +79,7 @@ export function GroupFormFields({ form, onChange, idPrefix = 'group' }) {
             aria-label="Boshlanish vaqti"
             required
           />
-          <span>—</span>
+          <span className="text-muted">—</span>
           <Input
             type="time"
             value={form.endTime}

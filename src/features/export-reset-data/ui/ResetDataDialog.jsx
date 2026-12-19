@@ -29,8 +29,8 @@ export function ResetDataDialog() {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">
-          <RefreshCcw /> Ma'lumotlarni tozalash
+        <Button variant="destructive" className="gap-1.5">
+          <RefreshCcw className="size-4" /> Ma'lumotlarni tozalash
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

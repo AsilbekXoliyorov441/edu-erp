@@ -26,15 +26,15 @@ export function DeleteAllLessonsDialog({ lessons }) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="sm"  disabled={lessons.length === 0}>
-          <Trash2 /> Hammasini o'chirish
+        <Button variant="destructive" size="sm" className="gap-1.5" disabled={lessons.length === 0}>
+          <Trash2 className="size-4" /> Hammasini o'chirish
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Barcha darslarni o'chirish</AlertDialogTitle>
           <AlertDialogDescription>
-            Bu guruhning barcha <strong>{lessons.length} ta darsi</strong> va ularda
+            Bu guruhning barcha <strong className="text-fg">{lessons.length} ta darsi</strong> va ularda
             berilgan barcha coinlar butunlay o'chiriladi. Keyingi dars 1-darsdan qayta boshlanadi. Bu amalni ortga
             qaytarib bo'lmaydi.
           </AlertDialogDescription>

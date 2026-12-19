@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, CalendarClock, Coins, Search, UserCheck, Users, Users2 } from 'lucide-react'
 import { Segmented } from '@/shared/kit/components/ui/Segmented'
 import { LESSON_WEEKDAYS, getDayKey, getGroupSchedule, getMonthKey, getPreviousMonthKey } from '@/shared/lib/stats/monthlyGoal'
+import { cn } from '@/shared/lib/utils'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Badge } from '@/shared/ui/badge'
 import { PageHeader, Toolbar } from '@/shared/ui/page'
@@ -42,27 +43,27 @@ function todayWeekday() {
 }
 
 /** A ranked list of bars, one per group: the analytics block. Clicking a row opens that group. */
-function RankPanel({ title, hint, items, unit, empty }) {
+function RankPanel({ title, hint, items, unit, tone, empty }) {
   const navigate = useNavigate()
   const max = Math.max(1, ...items.map((i) => i.value))
   return (
-    <section aria-label={title}>
-      <header>
-        <h2>{title}</h2>
-        <p>{hint}</p>
+    <section aria-label={title} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+      <header className="px-5 pt-4 pb-3">
+        <h2 className="text-base font-semibold text-fg">{title}</h2>
+        <p className="mt-0.5 text-xs text-faint">{hint}</p>
       </header>
       {items.length === 0 ? (
-        <p>{empty}</p>
+        <p className="px-5 pb-5 text-sm text-muted">{empty}</p>
       ) : (
-        <ul>
+        <ul className="scrollbar-thin max-h-[264px] overflow-y-auto px-2 pb-3">
           {items.map((i) => (
             <li key={i.id}>
-              <button type="button" onClick={() => navigate(ROUTES.groupDetail(i.id))}>
-                <span>{i.label}</span>
-                <span  aria-hidden="true">
-                  <span  style={{ width: `${unit === '%' ? i.value : (i.value / max) * 100}%` }} />
+              <button type="button" onClick={() => navigate(ROUTES.groupDetail(i.id))} className="grid w-full grid-cols-[minmax(0,140px)_1fr_auto] items-center gap-3 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-raised">
+                <span className="truncate text-sm font-medium text-fg">{i.label}</span>
+                <span className="h-2.5 overflow-hidden rounded-full bg-control" aria-hidden="true">
+                  <span className={cn('block h-full rounded-full', typeof tone === 'function' ? tone(i.value) : tone)} style={{ width: `${unit === '%' ? i.value : (i.value / max) * 100}%` }} />
                 </span>
-                <span>{fmt(i.value)}{unit === '%' ? '%' : ''}</span>
+                <span className="num w-14 text-right text-sm font-semibold text-fg">{fmt(i.value)}{unit === '%' ? '%' : ''}</span>
               </button>
             </li>
           ))}
@@ -152,7 +153,7 @@ export function GroupsPage() {
   const coinItems = allRows.filter((r) => r.monthCoins > 0).map((r) => ({ id: r.group.id, label: r.group.name, value: r.monthCoins })).sort((a, b) => b.value - a.value)
 
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Guruhlar"
         description="Guruhni oching: dars boshlash, davomat va coin berish shu yerda."
@@ -171,7 +172,7 @@ export function GroupsPage() {
           </TBody>
         </Table>
       ) : allGroups.length === 0 ? (
-        <div>
+        <div className="rounded-xl border border-line bg-surface">
           <EmptyState
             icon={Users2}
             title="Hali guruh yo'q"
@@ -180,7 +181,7 @@ export function GroupsPage() {
         </div>
       ) : (
         <>
-          <div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
             <Kpi icon={Users2} tone="brand" label="Guruhlar" value={groups.length} note={unscheduled ? `${unscheduled} tasi jadvalsiz` : 'Hammasida jadval bor'} />
             <Kpi icon={Users} tone="info" label="O'quvchilar" value={fmt(totalStudents)} note={biggest ? `Eng kattasi: ${biggest.group.name} (${biggest.stats.studentCount})` : undefined} />
             <Kpi icon={UserCheck} tone="ok" label="Davomat · shu oy" value={avgRate ?? '—'} unit={avgRate != null ? '%' : undefined} bar={avgRate} barTone={attendanceTone(avgRate)} note={lowCount ? `${lowCount} ta guruh ${LOW}% dan past` : 'Hamma guruh yaxshi'} />
@@ -188,9 +189,9 @@ export function GroupsPage() {
             <Kpi icon={BookOpen} tone="pink" label="Darslar · shu oy" value={monthLessons} note={`Bugun ${todayCount} ta guruhda dars`} />
           </div>
 
-          <div>
+          <div className="grid gap-4 lg:grid-cols-2">
             <RankPanel title="Davomat reytingi" hint="Shu oy, eng pastidan boshlab. Guruhni bosing — ochiladi." items={attItems} unit="%" tone={(v) => (v < LOW ? 'bg-danger' : v < 85 ? 'bg-warn' : 'bg-ok')} empty="Shu oy hali davomat belgilanmagan." />
-            <RankPanel title="Berilgan coinlar" hint="Shu oy, eng ko‘pidan boshlab." items={coinItems} empty="Shu oy hali coin berilmagan." />
+            <RankPanel title="Berilgan coinlar" hint="Shu oy, eng ko‘pidan boshlab." items={coinItems} tone="bg-chart-2" empty="Shu oy hali coin berilmagan." />
           </div>
 
           <Toolbar
@@ -211,7 +212,7 @@ export function GroupsPage() {
               <>
                 {showTeacher && (
                   <Select value={teacherFilter} onValueChange={setTeacherFilter}>
-                    <SelectTrigger  aria-label="Ustoz">
+                    <SelectTrigger className="w-48" aria-label="Ustoz">
                       <SelectValue placeholder="Barcha ustozlar" />
                     </SelectTrigger>
                     <SelectContent>
@@ -225,7 +226,7 @@ export function GroupsPage() {
                   </Select>
                 )}
                 <Select value={sort} onValueChange={setSort}>
-                  <SelectTrigger  aria-label="Saralash">
+                  <SelectTrigger className="w-44" aria-label="Saralash">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -234,10 +235,10 @@ export function GroupsPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                <label>
-                  <span>Guruhni qidirish</span>
-                  <Search  aria-hidden="true" />
-                  <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Guruh nomi" />
+                <label className="relative block w-56 max-sm:w-full">
+                  <span className="sr-only">Guruhni qidirish</span>
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-[15px] -translate-y-1/2 text-faint" aria-hidden="true" />
+                  <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Guruh nomi" className="pl-8" />
                 </label>
               </>
             }
@@ -246,18 +247,18 @@ export function GroupsPage() {
           <Table label="Guruhlar">
             <THead>
               <Th>Guruh</Th>
-              <Th>Dars vaqti</Th>
-              {showTeacher && <Th>Ustoz</Th>}
-              <Th align="end">O'quvchilar</Th>
-              <Th >Davomat · shu oy</Th>
-              <Th align="end">Coin · shu oy</Th>
-              <Th >Oxirgi dars</Th>
-              <Th><span>Amallar</span></Th>
+              <Th className="max-md:hidden">Dars vaqti</Th>
+              {showTeacher && <Th className="max-lg:hidden">Ustoz</Th>}
+              <Th align="end" width="w-28">O'quvchilar</Th>
+              <Th width="w-48" className="max-lg:hidden">Davomat · shu oy</Th>
+              <Th align="end" width="w-32" className="max-sm:hidden">Coin · shu oy</Th>
+              <Th width="w-36" className="max-sm:hidden">Oxirgi dars</Th>
+              <Th width="w-24"><span className="sr-only">Amallar</span></Th>
             </THead>
             <TBody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={8} className="px-3 py-10 text-center text-sm text-muted">
                     Bu filtr bo'yicha guruh topilmadi.
                   </td>
                 </tr>
@@ -269,37 +270,37 @@ export function GroupsPage() {
                 return (
                   <Tr key={group.id} onOpen={() => navigate(ROUTES.groupDetail(group.id))}>
                     <Td>
-                      <Link to={ROUTES.groupDetail(group.id)}>
+                      <Link to={ROUTES.groupDetail(group.id)} className="font-medium text-fg hover:underline">
                         {group.name}
                       </Link>
-                      <span>
+                      <span className="mt-0.5 flex items-center gap-2 text-xs text-faint">
                         {stats.lessonCount} dars o'tilgan
                         {today && (
-                          <span>
-                            <CalendarClock  aria-hidden="true" /> {heldToday ? "Bugun o'tildi" : `Bugun ${group.startTime ?? ''}`}
+                          <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-px font-semibold', heldToday ? 'bg-ok-soft text-ok' : 'bg-accent-soft text-accent')}>
+                            <CalendarClock className="size-3" aria-hidden="true" /> {heldToday ? "Bugun o'tildi" : `Bugun ${group.startTime ?? ''}`}
                           </span>
                         )}
                       </span>
                     </Td>
-                    <Td>
-                      {schedule ? <span>{schedule}</span> : <Badge variant="warning">Kunlar belgilanmagan</Badge>}
+                    <Td className="max-md:hidden">
+                      {schedule ? <span className="text-muted">{schedule}</span> : <Badge variant="warning">Kunlar belgilanmagan</Badge>}
                     </Td>
-                    {showTeacher && <Td>{teacher?.fullName ?? '—'}</Td>}
+                    {showTeacher && <Td className="text-muted max-lg:hidden">{teacher?.fullName ?? '—'}</Td>}
                     <Td align="end">{stats.studentCount}</Td>
-                    <Td>
+                    <Td className="max-lg:hidden">
                       {shown == null ? (
-                        <span>—</span>
+                        <span className="text-faint">—</span>
                       ) : (
-                        <span  title={monthRate == null ? 'Shu oy davomat yo‘q, butun davr ko‘rsatilgan' : undefined}>
+                        <span className="flex items-center gap-2.5" title={monthRate == null ? 'Shu oy davomat yo‘q, butun davr ko‘rsatilgan' : undefined}>
                           <Bar value={shown} tone={attendanceTone(shown)} />
-                          <span>{Math.round(shown)}%</span>
+                          <span className={cn('num w-10 shrink-0 text-right', monthRate == null && 'text-faint')}>{Math.round(shown)}%</span>
                         </span>
                       )}
                     </Td>
-                    <Td align="end">{fmt(monthCoins)}</Td>
-                    <Td>{stats.lastLessonDate ? formatUzDate(stats.lastLessonDate) : '—'}</Td>
+                    <Td align="end" className="num max-sm:hidden">{fmt(monthCoins)}</Td>
+                    <Td className="num text-muted max-sm:hidden">{stats.lastLessonDate ? formatUzDate(stats.lastLessonDate) : '—'}</Td>
                     <Td>
-                      <div>
+                      <div className="flex items-center justify-end gap-0.5">
                         <EditGroupDialog group={group} />
                         <DeleteGroupDialog group={group} />
                       </div>

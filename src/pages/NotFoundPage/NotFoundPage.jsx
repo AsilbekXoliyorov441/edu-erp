@@ -6,7 +6,7 @@ import { ROUTES } from '@/shared/config/constants'
 
 export function NotFoundPage() {
   return (
-    <div>
+    <div className="flex min-h-[70vh] items-center justify-center px-4">
       <EmptyState
         icon={Compass}
         title="Sahifa topilmadi"

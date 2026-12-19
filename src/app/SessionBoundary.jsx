@@ -22,11 +22,12 @@ export class SessionBoundary extends Component {
     if (!this.state.error) return this.props.children
     if (this.state.error?.data === SESSION_GONE) return null
     return (
-      <div>
-        <p>Xatolik yuz berdi</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas px-6 text-center text-fg">
+        <p className="font-semibold">Xatolik yuz berdi</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
+          className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
         >
           Sahifani yangilash
         </button>

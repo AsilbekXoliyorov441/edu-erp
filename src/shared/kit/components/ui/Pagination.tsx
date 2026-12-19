@@ -38,10 +38,11 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, sizes = 
   const last = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
+  const button = "flex size-8 items-center justify-center rounded-lg text-sm transition-colors disabled:pointer-events-none disabled:opacity-40";
   return (
-    <nav aria-label={words.page(page)}>
-      <span>{words.range(from, to, total)}</span>
-      <div>
+    <nav aria-label={words.page(page)} className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <span className="num text-faint">{words.range(from, to, total)}</span>
+      <div className="flex flex-wrap items-center gap-3">
         {onPageSize !== undefined && (
           <Select
             inlineLabel={words.perPage}
@@ -51,15 +52,16 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, sizes = 
               onPageSize(Number(event.target.value));
             }}
             options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
+            className="w-auto"
           />
         )}
-        <div>
-          <button type="button" aria-label={words.previous} disabled={page <= 1} onClick={() => { onPage(page - 1); }}>
+        <div className="flex items-center gap-1">
+          <button type="button" aria-label={words.previous} disabled={page <= 1} onClick={() => { onPage(page - 1); }} className={cn(button, "text-faint hover:bg-raised hover:text-fg")}>
             <ChevronLeft size={16} aria-hidden="true" />
           </button>
           {pagesAround(page, last).map((at, index) =>
             at === null ? (
-              <span key={`gap-${String(index)}`} aria-hidden="true">
+              <span key={`gap-${String(index)}`} aria-hidden="true" className="w-6 text-center text-faint">
                 …
               </span>
             ) : (
@@ -71,12 +73,13 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, sizes = 
                 onClick={() => {
                   onPage(at);
                 }}
+                className={cn(button, "num min-w-8 px-1", at === page ? "bg-control font-semibold text-fg" : "text-muted hover:bg-raised hover:text-fg")}
               >
                 {at}
               </button>
             ),
           )}
-          <button type="button" aria-label={words.next} disabled={page >= last} onClick={() => { onPage(page + 1); }}>
+          <button type="button" aria-label={words.next} disabled={page >= last} onClick={() => { onPage(page + 1); }} className={cn(button, "text-faint hover:bg-raised hover:text-fg")}>
             <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>

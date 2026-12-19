@@ -60,10 +60,10 @@ function AssignDialog({ item, source, taken }) {
 
   let hint = null
   if (group && n >= 1) {
-    if (busyLesson) hint = { text: `${group.name} guruhining ${n}-darsiga vazifa allaqachon berilgan yoki rejalashtirilgan.` }
-    else if (held) hint = { text: `${n}-dars o'tilgan — vazifa hozir beriladi va o'quvchilarga xabar boradi.` }
-    else if (n > latest) hint = { text: `${n}-dars hali o'tilmagan (oxirgisi ${latest || '—'}). Rejalashtiriladi: shu dars saqlanganda avtomatik beriladi, muddat — keyingi dars boshlanishi.` }
-    else hint = { text: `${n}-dars bu guruhda yo'q (o'chirilgan).` }
+    if (busyLesson) hint = { tone: 'text-danger', text: `${group.name} guruhining ${n}-darsiga vazifa allaqachon berilgan yoki rejalashtirilgan.` }
+    else if (held) hint = { tone: 'text-ok', text: `${n}-dars o'tilgan — vazifa hozir beriladi va o'quvchilarga xabar boradi.` }
+    else if (n > latest) hint = { tone: 'text-accent', text: `${n}-dars hali o'tilmagan (oxirgisi ${latest || '—'}). Rejalashtiriladi: shu dars saqlanganda avtomatik beriladi, muddat — keyingi dars boshlanishi.` }
+    else hint = { tone: 'text-danger', text: `${n}-dars bu guruhda yo'q (o'chirilgan).` }
   }
   const canSave = group && n >= 1 && !busyLesson && (held || n > latest)
 
@@ -102,16 +102,16 @@ function AssignDialog({ item, source, taken }) {
     >
       <DialogTrigger asChild>
         <Button size="sm" variant="secondary">
-          <Send /> Guruhga berish
+          <Send className="size-4" /> Guruhga berish
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Guruhga berish</DialogTitle>
           <DialogDescription>«{item.title}» — qaysi guruhning qaysi darsiga?</DialogDescription>
         </DialogHeader>
-        <div>
-          <div>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
             <Label>Guruh</Label>
             <Select value={groupId} onValueChange={pickGroup}>
               <SelectTrigger aria-label="Guruh">
@@ -127,20 +127,20 @@ function AssignDialog({ item, source, taken }) {
             </Select>
           </div>
           {group && (
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="assign-lesson">Dars raqami</Label>
               <Input id="assign-lesson" type="number" min={1} value={number} onChange={(e) => setNumber(e.target.value)} />
-              <p>Oxirgi o'tilgan dars: {latest ? `${latest}-dars` : "hali yo'q"}</p>
+              <p className="text-xs text-muted">Oxirgi o'tilgan dars: {latest ? `${latest}-dars` : "hali yo'q"}</p>
             </div>
           )}
           {group && held && !busyLesson && (
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="assign-due">Topshirish muddati</Label>
               <Input id="assign-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
-              <p>Odatda: keyingi dars boshlanishigacha</p>
+              <p className="text-xs text-muted">Odatda: keyingi dars boshlanishigacha</p>
             </div>
           )}
-          {hint && <p>{hint.text}</p>}
+          {hint && <p className={`text-sm font-medium ${hint.tone}`}>{hint.text}</p>}
         </div>
         <DialogFooter>
           <Button onClick={save} disabled={busy || !canSave}>
@@ -155,9 +155,9 @@ function AssignDialog({ item, source, taken }) {
 function Meta({ item }) {
   const code = item.mode === 'code'
   return (
-    <span>
-      <span>
-        {code ? <Code2  aria-hidden="true" /> : <Image  aria-hidden="true" />}
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+      <span className="inline-flex items-center gap-1">
+        {code ? <Code2 className="size-3.5" aria-hidden="true" /> : <Image className="size-3.5" aria-hidden="true" />}
         {code ? `${item.exercises.length} ta masala` : 'Rasm / PDF'}
       </span>
       <span>{item.maxCoins} coingacha</span>
@@ -169,20 +169,20 @@ function Meta({ item }) {
 function Details({ item }) {
   const code = item.mode === 'code'
   return (
-    <div>
-      {item.task && <p>{item.task}</p>}
+    <div className="space-y-3 border-t border-line bg-raised/50 px-4 py-3">
+      {item.task && <p className="text-sm whitespace-pre-wrap text-fg">{item.task}</p>}
       {code && (
-        <ol>
+        <ol className="space-y-2">
           {item.exercises.map((e, i) => (
-            <li key={i}>
-              <p>
-                <span>{i + 1}.</span>
+            <li key={i} className="rounded-lg border border-line bg-surface p-3">
+              <p className="text-sm whitespace-pre-wrap text-fg">
+                <span className="mr-1 font-semibold text-accent">{i + 1}.</span>
                 {e.text}
               </p>
               {e.solution && (
-                <details>
-                  <summary>Javobni ko'rish</summary>
-                  <pre>{e.solution}</pre>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-xs font-semibold text-muted">Javobni ko'rish</summary>
+                  <pre className="mt-1 overflow-x-auto rounded-md bg-raised p-2 text-xs">{e.solution}</pre>
                 </details>
               )}
             </li>
@@ -190,8 +190,8 @@ function Details({ item }) {
         </ol>
       )}
       {item.criteria && (
-        <p>
-          <span>Tekshirish mezoni: </span>
+        <p className="text-xs whitespace-pre-wrap text-muted">
+          <span className="font-semibold">Tekshirish mezoni: </span>
           {item.criteria}
         </p>
       )}
@@ -203,22 +203,23 @@ function Row({ item, children, badge }) {
   const [open, setOpen] = useState(false)
   return (
     <div>
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
+          className="flex min-w-0 grow cursor-pointer items-start gap-2 text-left"
         >
-          <ChevronDown  aria-hidden="true" />
-          <span>
-            <span>
+          <ChevronDown className={`mt-0.5 size-4 shrink-0 text-faint transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="flex flex-wrap items-center gap-2">
               {badge}
-              <span>{item.title}</span>
+              <span className="truncate text-sm font-semibold text-fg hover:text-accent">{item.title}</span>
             </span>
             <Meta item={item} />
           </span>
         </button>
-        <div>{children}</div>
+        <div className="flex flex-wrap items-center gap-2">{children}</div>
       </div>
       {open && <Details item={item} />}
     </div>
@@ -251,7 +252,7 @@ export function HomeworkBankPage() {
       submitLabel="Bankka saqlash"
       trigger={
         <Button>
-          <Plus /> Yangi vazifa
+          <Plus className="size-4" /> Yangi vazifa
         </Button>
       }
       onSubmit={async (content) => {
@@ -278,7 +279,7 @@ export function HomeworkBankPage() {
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Uy vazifalari"
         description="Vazifalar banki: yozing yoki AI bilan tuzing, istalgan guruhning istalgan darsiga bering. Hali o'tilmagan darsga ham — dars saqlanganda o'zi beriladi."
@@ -299,29 +300,29 @@ export function HomeworkBankPage() {
           />
         }
         end={
-          <div>
-            <Search  aria-hidden="true" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Qidirish: nom yoki guruh"  aria-label="Qidirish" />
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" aria-hidden="true" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Qidirish: nom yoki guruh" className="w-64 pl-9" aria-label="Qidirish" />
           </div>
         }
       />
 
       {bank === undefined ? (
-        <p>Yuklanmoqda…</p>
+        <p className="text-sm text-muted">Yuklanmoqda…</p>
       ) : lists[tab].length === 0 ? (
-        <div>
+        <div className="rounded-xl border border-line bg-surface">
           {tab === 'given' && <EmptyState icon={BookOpenCheck} title="Hali vazifa berilmagan" description="Guruh sahifasidagi «Uy vazifalari» bo'limidan yoki shu yerdan bering." />}
           {tab === 'bank' && <EmptyState icon={BookOpenCheck} title="Bank bo'sh" description="«Yangi vazifa» bilan yozing yoki «Berilganlar»dan nusxa oling." action={newButton} />}
           {tab === 'plans' && <EmptyState icon={CalendarClock} title="Rejalashtirilgan vazifa yo'q" description="Vazifani hali o'tilmagan darsga bersangiz, shu yerda turadi." />}
         </div>
       ) : (
-        <div>
+        <div className="divide-y divide-line rounded-xl border border-line bg-surface">
           {tab === 'given' &&
             lists.given.map((h) => (
               <Row key={h.id} item={h} badge={<Badge variant="secondary">{h.groupName} · {h.lessonNumber}-dars</Badge>}>
-                <span>Muddat: {formatUzDayTime(h.dueAt)}</span>
+                <span className="text-xs text-muted">Muddat: {formatUzDayTime(h.dueAt)}</span>
                 <Button size="sm" variant="ghost" onClick={() => saveCopy(h)} title="Bankka nusxa">
-                  <Copy /> Bankka
+                  <Copy className="size-4" /> Bankka
                 </Button>
                 <AssignDialog item={h} source="homework" taken={taken} />
               </Row>
@@ -337,7 +338,7 @@ export function HomeworkBankPage() {
                   submitLabel="Saqlash"
                   trigger={
                     <Button size="sm" variant="ghost" aria-label="Tahrirlash">
-                      <Pencil />
+                      <Pencil className="size-4" />
                     </Button>
                   }
                   onSubmit={async (content) => {
@@ -351,7 +352,7 @@ export function HomeworkBankPage() {
                   aria-label="O'chirish"
                   onClick={() => removeTemplate(t.id).then(() => toast.success("Bankdan o'chirildi"), (err) => toast.error(err?.data ?? "O'chirib bo'lmadi"))}
                 >
-                  <Trash2 />
+                  <Trash2 className="size-4" />
                 </Button>
                 <AssignDialog item={t} source="template" taken={taken} />
               </Row>
@@ -364,7 +365,7 @@ export function HomeworkBankPage() {
                   variant="ghost"
                   onClick={() => removePlan(p.id).then(() => toast.success('Reja bekor qilindi'), (err) => toast.error(err?.data ?? "Bekor qilib bo'lmadi"))}
                 >
-                  <Trash2 /> Bekor qilish
+                  <Trash2 className="size-4" /> Bekor qilish
                 </Button>
               </Row>
             ))}

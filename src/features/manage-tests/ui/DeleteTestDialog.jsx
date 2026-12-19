@@ -30,8 +30,8 @@ export function DeleteTestDialog({ test, onDeleted, trigger }) {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         {trigger ?? (
-          <Button variant="ghost" size="icon"  aria-label="Mavzuni o'chirish">
-            <Trash2 />
+          <Button variant="ghost" size="icon" className="size-8 text-muted hover:text-danger" aria-label="Mavzuni o'chirish">
+            <Trash2 className="size-4" />
           </Button>
         )}
       </AlertDialogTrigger>
@@ -39,7 +39,7 @@ export function DeleteTestDialog({ test, onDeleted, trigger }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Mavzuni o'chirish</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong>{test.title}</strong> va undagi barcha savollar, guruhlarga ulanishlar hamda
+            <strong className="text-fg">{test.title}</strong> va undagi barcha savollar, guruhlarga ulanishlar hamda
             o'quvchilar natijalari butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi.
           </AlertDialogDescription>
         </AlertDialogHeader>

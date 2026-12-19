@@ -51,38 +51,38 @@ export function CoinMarketPage() {
   }, [gifts, search, category, sort])
 
   return (
-    <div>
-      <div>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         {isTeacher ? (
-          <p>{visibleGifts.length} ta mahsulot</p>
+          <p className="text-sm text-muted">{visibleGifts.length} ta mahsulot</p>
         ) : (
-          <div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             {available != null && (
-              <span>
-                Ishlatish mumkin: <b>{available} coin</b>
+              <span className="text-muted">
+                Ishlatish mumkin: <b className="text-coin num">{available} coin</b>
               </span>
             )}
             {reserved > 0 && (
-              <span>
-                Band qilingan: <b>{reserved} coin</b>
+              <span className="text-muted">
+                Band qilingan: <b className="num text-fg">{reserved} coin</b>
               </span>
             )}
           </div>
         )}
         {!isTeacher && (
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="gap-1.5">
             <Link to={ROUTES.ORDERS}>
-              <ShoppingBag /> Buyurtmalarim
+              <ShoppingBag className="size-4" /> Buyurtmalarim
             </Link>
           </Button>
         )}
         {isTeacher && (
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <AdjustPricesDialog gifts={gifts} categories={categories} />
             <GiftFormDialog
               trigger={
-                <Button>
-                  <Plus /> Sovg'a qo'shish
+                <Button className="gap-1.5">
+                  <Plus className="size-4" /> Sovg'a qo'shish
                 </Button>
               }
             />
@@ -90,13 +90,13 @@ export function CoinMarketPage() {
         )}
       </div>
 
-      <div>
-        <div>
-          <Search />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Sovg'a qidirish..." />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-48 flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Sovg'a qidirish..." className="pl-10" />
         </div>
         <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger>
+          <SelectTrigger className="w-48">
             <SelectValue placeholder="Kategoriya" />
           </SelectTrigger>
           <SelectContent>
@@ -109,7 +109,7 @@ export function CoinMarketPage() {
           </SelectContent>
         </Select>
         <Select value={sort} onValueChange={setSort}>
-          <SelectTrigger>
+          <SelectTrigger className="w-56">
             <SelectValue placeholder="Saralash" />
           </SelectTrigger>
           <SelectContent>
@@ -128,12 +128,12 @@ export function CoinMarketPage() {
             actions={
               isTeacher
                 ? (gift) => (
-                    <div>
+                    <div className="flex items-center justify-end gap-0.5">
                       <GiftFormDialog
                         gift={gift}
                         trigger={
-                          <Button size="icon" variant="ghost"  aria-label="Tahrirlash">
-                            <PenLine />
+                          <Button size="icon" variant="ghost" className="size-8" aria-label="Tahrirlash">
+                            <PenLine className="size-4" />
                           </Button>
                         }
                       />

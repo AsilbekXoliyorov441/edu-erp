@@ -1,7 +1,8 @@
 import { BrainCircuit, CodeXml, Shapes, ShieldCheck, Users2 } from 'lucide-react'
+import { cn } from '@/shared/lib/utils'
 
 /** Two-snake Python mark, drawn in the same stroke style as the lucide icons. */
-function PythonIcon() {
+function PythonIcon({ className }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -10,6 +11,7 @@ function PythonIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
+      className={className}
       aria-hidden="true"
     >
       <path d="M12 2c-3 0-4 1.2-4 3v2h4.5v1H6c-2 0-3.5 1.5-3.5 4s1.5 4 3.5 4h2v-2.5c0-1.7 1.3-3 3-3h4c1.4 0 2.5-1.1 2.5-2.5V5c0-1.8-1.5-3-5.5-3Z" />
@@ -21,22 +23,27 @@ function PythonIcon() {
 }
 
 const DIRECTION_STYLES = {
-  frontend: { Icon: CodeXml },
-  python: { Icon: PythonIcon },
-  ai: { Icon: BrainCircuit },
-  cyber: { Icon: ShieldCheck },
-  other: { Icon: Shapes },
+  frontend: { Icon: CodeXml, tone: 'bg-accent-soft text-accent' },
+  python: { Icon: PythonIcon, tone: 'bg-warn-soft text-warn' },
+  ai: { Icon: BrainCircuit, tone: 'bg-accent-soft text-accent' },
+  cyber: { Icon: ShieldCheck, tone: 'bg-ok-soft text-ok' },
+  other: { Icon: Shapes, tone: 'bg-danger-soft text-danger' },
 }
 
 /** Rounded tile with the group's direction icon; groups without a direction get the old
  * generic look. */
-export function GroupIcon({ direction }) {
+export function GroupIcon({ direction, className, iconClassName }) {
   const style = DIRECTION_STYLES[direction]
   const Icon = style?.Icon ?? Users2
   return (
     <div
+      className={cn(
+        'flex size-11 shrink-0 items-center justify-center rounded-xl',
+        style?.tone ?? 'bg-raised text-accent',
+        className,
+      )}
     >
-      <Icon />
+      <Icon className={cn('size-5', iconClassName)} />
     </div>
   )
 }

@@ -25,8 +25,8 @@ export function ExportDataButton() {
   }
 
   return (
-    <Button variant="outline" onClick={handleExport}>
-      <Download /> Zaxira nusxa (JSON)
+    <Button variant="outline" onClick={handleExport} className="gap-1.5">
+      <Download className="size-4" /> Zaxira nusxa (JSON)
     </Button>
   )
 }

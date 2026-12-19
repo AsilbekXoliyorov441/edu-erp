@@ -9,11 +9,18 @@ import { formatGroupSchedule } from '@/entities/group/model/options'
 import { formatUzLongDate, getMonthLabel } from '@/shared/lib/date'
 import { useLessonSession } from '@/features/give-coin/model/useLessonSession'
 import { GradingTable } from '@/widgets/LessonSessionPanel/GradingTable'
+import { cn } from '@/shared/lib/utils'
 
+const NAV_BUTTON =
+  'flex h-[52px] w-[44px] items-center justify-center rounded-xl border border-line bg-surface transition-colors'
 
-function Chip({ children }) {
+function Chip({ className, children }) {
   return (
     <span
+      className={cn(
+        'inline-flex h-[28px] items-center gap-[6px] rounded-full bg-raised px-[10px] text-sm font-semibold text-fg',
+        className,
+      )}
     >
       {children}
     </span>
@@ -22,31 +29,33 @@ function Chip({ children }) {
 
 function LessonCard({ group, stats, lessonNumber, monthIndex, date, onBack }) {
   return (
-    <section>
-      <div>
+    <section className="flex flex-wrap items-center justify-between gap-[16px] rounded-xl border border-line bg-surface px-[20px] py-[18px]">
+      <div className="flex items-center gap-[14px]">
         <button
           type="button"
           onClick={onBack}
           aria-label="Orqaga"
+          className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-raised"
         >
           <ArrowLeft size={18} />
         </button>
-        <div>
-          <div>
-            <h2>{group.name}</h2>
+        <div className="flex flex-col gap-[8px]">
+          <div className="flex items-center gap-[4px]">
+            <h2 className="text-[24px] leading-tight font-semibold tracking-[-0.01em] text-fg">{group.name}</h2>
             <EditGroupDialog
               group={group}
               trigger={
                 <button
                   type="button"
                   aria-label="Guruhni tahrirlash"
+                  className="flex size-[36px] cursor-pointer items-center justify-center rounded-lg bg-transparent text-muted transition-colors hover:bg-raised"
                 >
                   <Pencil size={16} />
                 </button>
               }
             />
           </div>
-          <div>
+          <div className="flex flex-wrap gap-[6px]">
             {formatGroupSchedule(group) && (
               <Chip>
                 <Clock size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -55,7 +64,7 @@ function LessonCard({ group, stats, lessonNumber, monthIndex, date, onBack }) {
             )}
             <Chip>{stats.studentCount} o'quvchi</Chip>
             <Chip>{stats.lessonCount} dars o'tildi</Chip>
-            <Chip>
+            <Chip className="bg-warn-soft text-warn">
               <Coins size={14} strokeWidth={2.2} aria-hidden="true" />
               {stats.avgCoins} o'rtacha coin
             </Chip>
@@ -65,22 +74,22 @@ function LessonCard({ group, stats, lessonNumber, monthIndex, date, onBack }) {
 
       {/* Only a new lesson can be graded here (the save API creates lessons, it can't edit
           past ones), so there is no previous/next lesson to jump to. */}
-      <div>
-        <button type="button" disabled aria-label="Oldingi dars">
+      <div className="flex items-center gap-[8px]">
+        <button type="button" disabled aria-label="Oldingi dars" className={cn(NAV_BUTTON, 'text-faint')}>
           <ChevronLeft size={18} />
         </button>
-        <div>
-          <span>
+        <div className="flex h-[52px] items-center gap-[12px] rounded-xl border border-line bg-canvas pr-[18px] pl-[14px]">
+          <span className="flex size-[34px] items-center justify-center rounded-lg bg-accent-soft text-accent">
             <Calendar size={18} aria-hidden="true" />
           </span>
-          <div>
-            <span>
+          <div className="flex flex-col gap-[1px]">
+            <span className="text-base leading-tight font-semibold text-fg">
               {lessonNumber}-dars · {getMonthLabel(monthIndex)}
             </span>
-            <span>{formatUzLongDate(date)}</span>
+            <span className="text-xs leading-tight text-muted">{formatUzLongDate(date)}</span>
           </div>
         </div>
-        <button type="button" disabled aria-label="Keyingi dars">
+        <button type="button" disabled aria-label="Keyingi dars" className={cn(NAV_BUTTON, 'text-faint')}>
           <ChevronRight size={18} />
         </button>
       </div>
@@ -90,9 +99,9 @@ function LessonCard({ group, stats, lessonNumber, monthIndex, date, onBack }) {
 
 function StatCard({ dot, icon, label, children }) {
   return (
-    <div>
-      <span>
-        {icon ?? <span  style={{ backgroundColor: dot }} aria-hidden="true" />}
+    <div className="flex flex-col gap-[6px] rounded-xl border border-line bg-surface px-[16px] py-[14px]">
+      <span className="flex items-center gap-[8px] text-sm font-semibold text-muted">
+        {icon ?? <span className="size-[8px] shrink-0 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" />}
         {label}
       </span>
       {children}
@@ -100,6 +109,7 @@ function StatCard({ dot, icon, label, children }) {
   )
 }
 
+const STAT_VALUE = 'text-[26px] leading-[1.2] font-semibold text-fg'
 
 function formatAverage(value) {
   return value.toFixed(1).replace('.', ',')
@@ -113,22 +123,22 @@ function QuizLivePanel({ quiz, students, onClose }) {
   const open = quiz.status === 'active'
 
   return (
-    <section>
-      <div>
-        <div>
-          <span>
+    <section className="flex flex-col gap-[12px] rounded-xl border border-line bg-surface px-[18px] py-[14px]">
+      <div className="flex flex-wrap items-center justify-between gap-[10px]">
+        <div className="flex min-w-0 items-center gap-[10px]">
+          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
             <ListChecks size={18} aria-hidden="true" />
           </span>
-          <div>
-            <p>
+          <div className="min-w-0">
+            <p className="flex items-center gap-[8px] text-base font-semibold text-fg">
               Savol-javob testi
               {open ? (
-                <span>LIVE</span>
+                <span className="rounded-md bg-danger px-[6px] py-[1px] text-2xs font-semibold tracking-wider text-on-accent">LIVE</span>
               ) : (
-                <span>Yopilgan</span>
+                <span className="rounded-md bg-raised px-[6px] py-[1px] text-2xs font-semibold text-muted">Yopilgan</span>
               )}
             </p>
-            <p>
+            <p className="truncate text-xs text-muted">
               {quiz.title} · {doneCount}/{students.length} tugatdi · coinlar Savol-javob ustuniga o'zi tushadi · ⚠ = ekrandan chiqqan (ustiga olib boring: vaqtlari)
             </p>
           </div>
@@ -137,26 +147,31 @@ function QuizLivePanel({ quiz, students, onClose }) {
           <button
             type="button"
             onClick={onClose}
+            className="flex h-[36px] cursor-pointer items-center gap-[6px] rounded-xl border border-line-strong bg-surface px-[12px] text-sm font-semibold text-fg hover:bg-raised"
           >
             <Square size={13} aria-hidden="true" /> Testni yopish
           </button>
         )}
       </div>
-      <div>
+      <div className="flex flex-wrap gap-[6px]">
         {students.map((s) => {
           const r = byStudent.get(s.id)
           let label = 'kutilmoqda'
+          let tone = 'bg-raised text-muted'
           if (r?.status === 'done') {
             label = `${r.correctCount} coin`
+            tone = 'bg-accent-soft text-accent'
           } else if (r) {
             label = `${r.answered}/${r.total}…`
+            tone = 'bg-warn-soft text-warn'
           }
           return (
-            <span key={s.id}>
-              <span>{s.fullName}</span>
-              <span>{label}</span>
+            <span key={s.id} className={cn('inline-flex items-center gap-[6px] rounded-full px-[10px] py-[4px] text-xs font-semibold', tone)}>
+              <span className="max-w-[140px] truncate">{s.fullName}</span>
+              <span className="font-semibold">{label}</span>
               {r?.exits?.length > 0 && (
                 <span
+                  className="rounded-full bg-danger px-[6px] text-on-accent"
                   title={r.exits
                     .map((e) => `${e.question}-savol · ${clock(e.at)}${e.backAt ? ` → ${clock(e.backAt)} (${Math.round((e.backAt - e.at) / 1000)} s)` : ''}${e.penalized ? ' · 0 ball' : ''}`)
                     .join('\n')}
@@ -262,7 +277,7 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
   const status = session.dirty ? 'dirty' : session.savedOnce || coinStep ? 'saved' : null
 
   return (
-    <div>
+    <div className="flex flex-col gap-[16px] text-fg num">
       <LessonCard
         group={group}
         stats={stats}
@@ -274,22 +289,23 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
 
       {quiz && <QuizLivePanel quiz={quiz} students={students} onClose={() => closeQuiz()} />}
 
-      <div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-[12px]">
         <StatCard dot="var(--ok)" label="Keldi">
-          <span>{presentCount}</span>
+          <span className={STAT_VALUE}>{presentCount}</span>
         </StatCard>
         <StatCard dot="var(--warn)" label="Kechikdi">
-          <span>{lateCount}</span>
+          <span className={STAT_VALUE}>{lateCount}</span>
         </StatCard>
         <StatCard dot="var(--danger)" label="Kelmadi">
-          <span>{absentCount}</span>
+          <span className={STAT_VALUE}>{absentCount}</span>
         </StatCard>
         <StatCard dot="var(--accent)" label="Baholandi">
-          <span>
+          <span className={STAT_VALUE}>
             {gradedCount}
-            <span> / {total}</span>
+            <span className="text-base font-semibold text-muted"> / {total}</span>
           </span>
           <span
+            className="h-[6px] overflow-hidden rounded-xl bg-control"
             role="progressbar"
             aria-label="Baholandi"
             aria-valuemin={0}
@@ -297,16 +313,17 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
             aria-valuenow={gradedCount}
           >
             <span
+              className="block h-full rounded-xl bg-accent transition-[width]"
               style={{ width: `${total ? (gradedCount / total) * 100 : 0}%` }}
             />
           </span>
         </StatCard>
         <StatCard
-          icon={<Coins size={14} strokeWidth={2.4} color="var(--warn)" aria-hidden="true" />}
+          icon={<Coins size={14} strokeWidth={2.4} color="var(--warn)" aria-hidden="true" className="shrink-0" />}
           label="Bu dars uchun coin"
         >
-          <span>{sessionTotal}</span>
-          <span>o'rtacha {formatAverage(average)} / 10</span>
+          <span className={STAT_VALUE}>{sessionTotal}</span>
+          <span className="text-xs text-muted">o'rtacha {formatAverage(average)} / 10</span>
         </StatCard>
       </div>
 
@@ -321,21 +338,23 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
         goalProgress={monthlyGoal.active ? monthlyGoal.progress : null}
       />
 
-      <div>
-        <div>
-          <span>
+      <div className="sticky bottom-20 z-[5] flex flex-wrap items-center justify-between gap-[12px] rounded-xl border border-line bg-surface py-[12px] pr-[12px] pl-[18px] shadow-[0_10px_30px_rgba(15,23,42,.10)] lg:bottom-[16px]">
+        <div className="flex flex-wrap items-center gap-[14px] text-base text-muted">
+          <span className="flex items-center gap-[8px]">
             <Coins size={18} strokeWidth={2.2} color="var(--warn)" aria-hidden="true" />
             Jami:
-            <span>{sessionTotal} coin</span>
+            <span className="text-lg font-semibold text-fg">{sessionTotal} coin</span>
           </span>
           {status && (
             <>
-              <span  aria-hidden="true" />
+              <span className="h-[24px] w-px bg-line" aria-hidden="true" />
               <span
+                className="flex items-center gap-[8px] font-semibold"
                 style={{ color: status === 'dirty' ? 'var(--warn)' : 'var(--ok)' }}
                 role="status"
               >
                 <span
+                  className="size-[8px] rounded-full"
                   style={{ backgroundColor: status === 'dirty' ? 'var(--warn)' : 'var(--ok)' }}
                   aria-hidden="true"
                 />
@@ -347,15 +366,17 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
             <button
               type="button"
               onClick={showUngraded}
+              className="h-[36px] cursor-pointer rounded-lg bg-transparent font-semibold text-accent underline underline-offset-[3px]"
             >
               {ungradedCount} o'quvchi baholanmagan — ko'rsatish
             </button>
           )}
         </div>
-        <div>
+        <div className="flex items-center gap-[8px]">
           <button
             type="button"
             onClick={session.reset}
+            className="h-[44px] cursor-pointer rounded-xl border border-line-strong bg-surface px-[18px] text-base font-semibold text-fg transition-colors hover:bg-raised"
           >
             Bekor qilish
           </button>
@@ -363,6 +384,7 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
             type="button"
             onClick={handleSave}
             disabled={session.saving || students.length === 0}
+            className="flex h-[44px] cursor-pointer items-center gap-[8px] rounded-xl bg-accent px-[22px] text-base font-semibold text-on-accent shadow-[0_1px_2px_rgba(15,23,42,.2)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Check size={17} strokeWidth={2.6} aria-hidden="true" />
             {coinStep ? (confirmZero ? "Coinsiz saqlash" : 'Coinlarni saqlash') : 'Davomatni saqlash'}

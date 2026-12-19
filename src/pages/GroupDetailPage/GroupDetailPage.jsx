@@ -54,13 +54,14 @@ function GroupTestsTab({ groupId }) {
   }
 
   return (
-    <div>
+    <div className="divide-y divide-line rounded-xl border border-line bg-surface">
       {tests.map((test) => (
         <Link
           key={test.id}
           to={ROUTES.testDetail(test.id)}
+          className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-raised"
         >
-          <span>{test.title}</span>
+          <span className="text-sm font-medium text-fg">{test.title}</span>
           <Badge variant="secondary">{test.questionCount} savol</Badge>
         </Link>
       ))}
@@ -187,25 +188,25 @@ export function GroupDetailPage() {
   }
 
   return (
-    <div>
-      <div>
-        <Link to={ROUTES.GROUPS}>
-          <ArrowLeft  aria-hidden="true" /> Guruhlar
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <Link to={ROUTES.GROUPS} className="inline-flex w-fit items-center gap-1.5 text-sm text-faint transition-colors hover:text-fg">
+          <ArrowLeft className="size-[15px]" aria-hidden="true" /> Guruhlar
         </Link>
-        <div>
-          <div>
-            <div>
-              <h1>{group.name}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-[-0.02em] text-fg">{group.name}</h1>
               <EditGroupDialog group={group} />
             </div>
-            <p>
+            <p className="flex flex-wrap items-center gap-x-2 text-base text-muted">
               {formatGroupSchedule(group) ? (
                 <span>{formatGroupSchedule(group)}</span>
               ) : (
                 <EditGroupDialog
                   group={group}
                   trigger={
-                    <button type="button">
+                    <button type="button" className="cursor-pointer">
                       <Badge variant="warning">
                         <AlertTriangle /> Dars kunlarini belgilang
                       </Badge>
@@ -215,7 +216,7 @@ export function GroupDetailPage() {
               )}
             </p>
           </div>
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <AddStudentDialog group={group} />
           <StartLessonDialog
             group={group}
@@ -245,9 +246,9 @@ export function GroupDetailPage() {
       </div>
 
       {coinsPending && (
-        <div>
-          <span>
-            <AlertTriangle  aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-warn-soft px-4 py-3">
+          <span className="flex items-center gap-2 text-sm font-semibold text-warn">
+            <AlertTriangle className="size-4" aria-hidden="true" />
             {lastLesson.lessonNumber}-dars davomati saqlangan, lekin coin qo'yilmagan
           </span>
           <Button
@@ -259,7 +260,7 @@ export function GroupDetailPage() {
         </div>
       )}
 
-      <div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi label="O'quvchilar" value={stats.studentCount} note={removedCount ? `${removedCount} nafari chiqarilgan` : 'Hammasi faol'} />
         <Kpi label="Davomat" value={att.attendanceRate != null ? Math.round(att.attendanceRate) : '—'} unit={att.attendanceRate != null ? '%' : undefined} bar={att.attendanceRate} barTone={attendanceTone(att.attendanceRate)} note={`${att.absentCount} qoldirilgan · ${att.lateCount} kechikkan`} />
         <Kpi label="O'rtacha coin" value={stats.avgCoins} note="bir o'quvchiga, butun davr" />

@@ -46,8 +46,8 @@ export function RenewSubscriptionDialog({ centerId, centerName, currentPrice }) 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
-          <CreditCard /> Obunani yangilash
+        <Button size="sm" variant="outline" className="gap-1.5">
+          <CreditCard className="size-3.5" /> Obunani yangilash
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -56,13 +56,13 @@ export function RenewSubscriptionDialog({ centerId, centerName, currentPrice }) 
             <DialogTitle>{centerName} — obunani yangilash</DialogTitle>
             <DialogDescription>To'lov qabul qilingach, amal qilish muddatini uzaytiring.</DialogDescription>
           </DialogHeader>
-          <div>
-            <div>
-              <div>
+          <div className="space-y-3 py-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
                 <Label htmlFor="renew-amount">To'lov summasi (so'm)</Label>
                 <Input id="renew-amount" type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} required />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="renew-period">Muddat (kun)</Label>
                 <Input
                   id="renew-period"
@@ -74,7 +74,7 @@ export function RenewSubscriptionDialog({ centerId, centerName, currentPrice }) 
                 />
               </div>
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="renew-note">Izoh (ixtiyoriy)</Label>
               <Textarea id="renew-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Masalan: 2026-yil avgust to'lovi" />
             </div>

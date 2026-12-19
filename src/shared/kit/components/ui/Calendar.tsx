@@ -77,20 +77,21 @@ export function Calendar({ value, onPick, min, max, words, month }: CalendarProp
   const { from, to } = value;
 
   return (
-    <div>
-      <div>
-        <button type="button" aria-label={words.previous} onClick={() => { turn(-1); }}>
+    <div className="flex w-[252px] flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <button type="button" aria-label={words.previous} onClick={() => { turn(-1); }} className="flex size-7 items-center justify-center rounded-md text-faint hover:bg-control hover:text-fg">
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
-        <span aria-live="polite">
+        <span aria-live="polite" className="text-sm font-semibold">
           {words.months[monthIndex]} {year}
         </span>
-        <button type="button" aria-label={words.next} onClick={() => { turn(1); }}>
+        <button type="button" aria-label={words.next} onClick={() => { turn(1); }} className="flex size-7 items-center justify-center rounded-md text-faint hover:bg-control hover:text-fg">
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
       <div
         ref={grid}
+        role="grid"
         aria-label={`${words.months[monthIndex] ?? ""} ${String(year)}`}
         onKeyDown={(event) => {
           const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
@@ -108,9 +109,10 @@ export function Calendar({ value, onPick, min, max, words, month }: CalendarProp
             requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus());
           }
         }}
+        className="grid grid-cols-7 gap-y-0.5"
       >
         {words.weekdays.map((name) => (
-          <span key={name} role="columnheader">
+          <span key={name} role="columnheader" className="flex h-7 items-center justify-center text-2xs font-medium text-faint">
             {name}
           </span>
         ))}
@@ -120,7 +122,7 @@ export function Calendar({ value, onPick, min, max, words, month }: CalendarProp
           const between = from !== null && to !== null && day > from && day < to;
           const ok = allowed(day);
           return (
-            <span key={day} role="gridcell">
+            <span key={day} role="gridcell" className={cn("flex justify-center", between && "bg-accent-soft", day === from && to !== null && from !== to && "rounded-l-md bg-accent-soft", day === to && from !== null && from !== to && "rounded-r-md bg-accent-soft")}>
               <button
                 type="button"
                 data-day={day}
@@ -132,6 +134,11 @@ export function Calendar({ value, onPick, min, max, words, month }: CalendarProp
                   setFocus(day);
                   onPick(day);
                 }}
+                className={cn(
+                  "num flex size-8 items-center justify-center rounded-md text-sm transition-colors disabled:pointer-events-none disabled:opacity-30",
+                  chosen ? "bg-accent font-semibold text-on-accent" : "text-fg hover:bg-control",
+                  day === now && !chosen && "ring-1 ring-line-strong",
+                )}
               >
                 {parts(day)[2]}
               </button>

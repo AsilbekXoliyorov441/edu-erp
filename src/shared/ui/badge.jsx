@@ -1,7 +1,8 @@
-const TONE = { default: 'pill-blue', secondary: 'pill-neutral', success: 'pill-green', warning: 'pill-amber', destructive: 'pill-red', coin: 'pill-amber', outline: 'pill-outline' }
+import { cn } from '@/shared/lib/utils'
+import { badgeVariants } from '@/shared/ui/badge-variants'
 
-function Badge({ variant = 'default', className, ...props }) {
-  return <span className={['pill', TONE[variant] ?? 'pill-blue', className].filter(Boolean).join(' ')} {...props} />
+function Badge({ className, variant, ...props }) {
+  return <div className={cn(badgeVariants({ variant }), className)} {...props} />
 }
 
 export { Badge }

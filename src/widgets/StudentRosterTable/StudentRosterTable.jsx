@@ -17,6 +17,8 @@ import { useAuthStore } from '@/entities/session/model/store'
 import { InlinePasswordReveal } from '@/features/change-password/ui/RevealPasswordButton'
 import { SetStudentPasswordDialog } from '@/features/change-password/ui/SetStudentPasswordDialog'
 
+const checkboxClass =
+  'size-4 shrink-0 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed'
 
 export function StudentRosterTable({ students, transactions }) {
   const [selectedIds, setSelectedIds] = useState([])
@@ -37,11 +39,11 @@ export function StudentRosterTable({ students, transactions }) {
   const toggleAll = () => setSelectedIds(allSelected ? [] : students.map((s) => s.id))
 
   return (
-    <div>
+    <div className="space-y-3">
       {selectedStudents.length > 0 && (
-        <div>
-          <span>{selectedStudents.length} o'quvchi tanlandi</span>
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/60 bg-raised px-3 py-2">
+          <span className="text-sm text-muted">{selectedStudents.length} o'quvchi tanlandi</span>
+          <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={() => setSelectedIds([])}>
               Bekor qilish
             </Button>
@@ -49,8 +51,8 @@ export function StudentRosterTable({ students, transactions }) {
               students={selectedStudents}
               onDone={() => setSelectedIds([])}
               trigger={
-                <Button size="sm">
-                  <ArrowRightLeft /> Boshqa guruhga ko'chirish
+                <Button size="sm" className="gap-1.5">
+                  <ArrowRightLeft className="size-4" /> Boshqa guruhga ko'chirish
                 </Button>
               }
             />
@@ -58,24 +60,25 @@ export function StudentRosterTable({ students, transactions }) {
         </div>
       )}
 
-      <div>
-        <table>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr>
-              <th>
+            <tr className="border-b border-line/60 text-left text-xs text-muted">
+              <th className="w-8 py-2.5">
                 <input
                   type="checkbox"
+                  className={checkboxClass}
                   checked={allSelected}
                   onChange={toggleAll}
                   aria-label="Barchasini tanlash"
                 />
               </th>
-              <th>O'quvchi</th>
-              <th>Qo'shilgan sana</th>
-              <th>Login</th>
-              {monthlyGoal.active && <th>Oylik maqsad</th>}
-              <th>Coinlar</th>
-              <th />
+              <th className="py-2.5 font-medium">O'quvchi</th>
+              <th className="py-2.5 font-medium">Qo'shilgan sana</th>
+              <th className="py-2.5 font-medium">Login</th>
+              {monthlyGoal.active && <th className="py-2.5 pl-4 font-medium">Oylik maqsad</th>}
+              <th className="py-2.5 text-right font-medium">Coinlar</th>
+              <th className="py-2.5" />
             </tr>
           </thead>
           <tbody>
@@ -85,43 +88,45 @@ export function StudentRosterTable({ students, transactions }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: index * 0.02 }}
+                className="border-b border-line/40 last:border-0"
               >
-                <td>
+                <td className="py-3">
                   <input
                     type="checkbox"
+                    className={checkboxClass}
                     checked={selectedIds.includes(student.id)}
                     onChange={() => toggleOne(student.id)}
                     aria-label={`${student.fullName} — tanlash`}
                   />
                 </td>
-                <td>
-                  <Link to={ROUTES.studentProfile(student.id)}>
+                <td className="py-3">
+                  <Link to={ROUTES.studentProfile(student.id)} className="flex items-center gap-2.5 hover:underline">
                     <StudentAvatar student={student} size="sm" />
-                    <span>{student.fullName}</span>
+                    <span className="font-medium text-fg">{student.fullName}</span>
                   </Link>
                 </td>
-                <td>{formatUzDate(student.joinedAt)}</td>
-                <td>
-                  <span>
-                    <KeyRound />
+                <td className="py-3 text-muted">{formatUzDate(student.joinedAt)}</td>
+                <td className="py-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-raised px-2 py-1 font-mono text-xs text-muted">
+                    <KeyRound className="size-3" />
                     {student.login}
                   </span>
                   {isAdmin && <InlinePasswordReveal student={student} />}
                   <SetStudentPasswordDialog student={student} />
                 </td>
                 {monthlyGoal.active && (
-                  <td>
-                    <GoalProgressInline progress={monthlyGoal.progress.get(student.id)} />
+                  <td className="py-3 pl-4">
+                    <GoalProgressInline progress={monthlyGoal.progress.get(student.id)} className="w-36" />
                   </td>
                 )}
-                <td>
+                <td className="py-3 text-right">
                   <Badge variant="coin">{getStudentBalance(student.id, transactions)} coin</Badge>
                 </td>
-                <td>
-                  <div>
-                    <Button asChild variant="ghost" size="icon">
+                <td className="py-3">
+                  <div className="flex items-center justify-end gap-1">
+                    <Button asChild variant="ghost" size="icon" className="size-8">
                       <Link to={ROUTES.studentProfile(student.id)} aria-label="Profilni ko'rish">
-                        <Eye />
+                        <Eye className="size-4" />
                       </Link>
                     </Button>
                     <TransferStudentsDialog students={[student]} />

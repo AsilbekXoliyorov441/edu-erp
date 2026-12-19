@@ -41,7 +41,7 @@ export function AddStudentDialog({ group }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary">
-          <UserPlus /> O'quvchi qo'shish
+          <UserPlus className="size-4" /> O'quvchi qo'shish
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -52,7 +52,7 @@ export function AddStudentDialog({ group }) {
               {group.name} guruhiga o'quvchi qo'shiladi, login va parol avtomatik yaratiladi.
             </DialogDescription>
           </DialogHeader>
-          <div>
+          <div className="space-y-1.5 py-4">
             <Label htmlFor="student-name">To'liq ism</Label>
             <Input
               id="student-name"

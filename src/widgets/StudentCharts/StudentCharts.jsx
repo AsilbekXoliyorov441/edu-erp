@@ -21,30 +21,39 @@ import { COIN_CATEGORY_LIST, MONTHLY_GOAL } from '@/shared/config/constants'
 import { getWeeklyBreakdown, getCategoryBreakdown } from '@/shared/lib/stats'
 import { LESSON_MAX_COINS, getStudentMonthlyHistory } from '@/shared/lib/stats/monthlyGoal'
 import { formatMonthKey } from '@/shared/lib/date'
+import { cn } from '@/shared/lib/utils'
 import { useGroupStore } from '@/entities/group/model/store'
 
 function MonthTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
   const m = payload[0].payload
   return (
-    <div>
-      <p>{m.label}</p>
-      <div>
-        <p>
-          <span>Yig'ildi</span>
-          <span>
+    <div className="border border-line bg-surface min-w-[12rem] rounded-xl px-3.5 py-2.5 text-sm">
+      <p className="mb-1.5 text-xs font-medium text-muted">{m.label}</p>
+      <div className="space-y-1 num">
+        <p className="flex justify-between gap-4">
+          <span className="text-muted">Yig'ildi</span>
+          <span className="font-semibold text-fg">
             {m.earned} / {m.possible} coin
           </span>
         </p>
-        <p>
-          <span>Darslar</span>
-          <span>
+        <p className="flex justify-between gap-4">
+          <span className="text-muted">Darslar</span>
+          <span className="font-semibold text-fg">
             {m.totalLessons} ta × {LESSON_MAX_COINS}
           </span>
         </p>
-        <p>
-          <span>Natija</span>
+        <p className="flex justify-between gap-4">
+          <span className="text-muted">Natija</span>
           <span
+            className={cn(
+              'font-semibold',
+              m.reached
+                ? 'text-accent'
+                : m.halfReached
+                  ? 'text-warn'
+                  : 'text-danger',
+            )}
           >
             {Math.round(m.percent)}% — {m.reached ? 'hammasi saqlanadi' : m.halfReached ? 'yarmi saqlanadi' : 'kuyadi'}
           </span>
@@ -65,15 +74,15 @@ export function StudentCharts({ studentId, coinEntries, lessons, attendance }) {
   const categoryData = COIN_CATEGORY_LIST.map((c) => ({ label: c.label, value: category[c.key] }))
 
   return (
-    <div>
-      <Card>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle>Oylik progress</CardTitle>
+          <CardTitle className="text-base">Oylik progress</CardTitle>
           <CardDescription>
             Kalendar oylari bo'yicha: yig'ilgan coin, oylik jami (haftasiga 3 dars × {LESSON_MAX_COINS}) va {MONTHLY_GOAL.PERCENT}% maqsad
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="h-64 pt-0">
           {monthly.length === 0 ? (
             <EmptyState icon={BarChart3} title="Ma'lumot yo'q" description="Hali dars yozuvlari mavjud emas." />
           ) : (
@@ -111,10 +120,10 @@ export function StudentCharts({ studentId, coinEntries, lessons, attendance }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Kategoriya profili</CardTitle>
+          <CardTitle className="text-base">Kategoriya profili</CardTitle>
           <CardDescription>Yo'nalishlar bo'yicha kuchli tomonlar</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="h-64 pt-0">
           {categoryData.every((c) => c.value === 0) ? (
             <EmptyState icon={RadarIcon} title="Ma'lumot yo'q" description="Hali baholanmagan." />
           ) : (
@@ -137,12 +146,12 @@ export function StudentCharts({ studentId, coinEntries, lessons, attendance }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="lg:col-span-3">
         <CardHeader>
-          <CardTitle>Haftalik progress</CardTitle>
+          <CardTitle className="text-base">Haftalik progress</CardTitle>
           <CardDescription>So'nggi haftalar bo'yicha faollik</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="h-56 pt-0">
           {weekly.length === 0 ? (
             <EmptyState icon={BarChart3} title="Ma'lumot yo'q" description="Hali haftalik ma'lumot mavjud emas." />
           ) : (

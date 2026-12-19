@@ -31,46 +31,47 @@ export function GiftGrid({ gifts, balance = null, actions, showLink = false }) {
 
   return (
     <>
-      <div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-3">
         {gifts.map((gift) => {
           const affordable = balance == null ? true : balance >= gift.price
           const missing = balance == null ? 0 : Math.max(0, gift.price - balance)
           return (
-            <article key={gift.id}>
+            <article key={gift.id} className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-brand/50">
               <button
                 type="button"
                 onClick={() => setSelectedGift(gift)}
                 aria-label={`${gift.name} haqida`}
+                className="relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden border-b border-line bg-white"
               >
                 {gift.image ? (
-                  <img src={gift.image} alt="" />
+                  <img src={gift.image} alt="" className="size-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]" />
                 ) : (
-                  <GiftIcon icon={gift.icon} />
+                  <GiftIcon icon={gift.icon} className="size-10 text-brand" />
                 )}
                 {gift.category && (
-                  <span>
+                  <span className="absolute top-2 left-2 rounded-md bg-surface/95 px-1.5 py-0.5 text-2xs font-medium text-muted shadow-[0_0_0_1px_var(--line)]">
                     {gift.category}
                   </span>
                 )}
               </button>
-              <div>
-                <p>{gift.name}</p>
-                <div>
-                  <p>
+              <div className="flex grow flex-col gap-2 p-3">
+                <p className="line-clamp-2 min-h-10 text-sm font-medium text-fg">{gift.name}</p>
+                <div className="mt-auto flex items-end justify-between gap-2">
+                  <p className="num text-lg leading-none font-semibold text-brand-deep">
                     {gift.price}
-                    <span>coin</span>
+                    <span className="ml-1 text-xs font-medium text-muted">coin</span>
                   </p>
                   {actions ? actions(gift, affordable) : null}
                 </div>
                 {balance != null &&
                   (affordable ? (
-                    <p>Yetadi</p>
+                    <p className="text-xs font-medium text-ok">Yetadi</p>
                   ) : (
-                    <div>
-                      <div  aria-hidden="true">
-                        <div  style={{ width: `${Math.min(100, (balance / gift.price) * 100)}%` }} />
+                    <div className="flex flex-col gap-1">
+                      <div className="h-1 overflow-hidden rounded-full bg-control" aria-hidden="true">
+                        <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (balance / gift.price) * 100)}%` }} />
                       </div>
-                      <p>Yana {missing} coin kerak</p>
+                      <p className="num text-xs text-muted">Yana {missing} coin kerak</p>
                     </div>
                   ))}
               </div>
@@ -80,7 +81,7 @@ export function GiftGrid({ gifts, balance = null, actions, showLink = false }) {
       </div>
 
       <Dialog open={Boolean(selectedGift)} onOpenChange={(open) => !open && setSelectedGift(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           {selectedGift && (
             <>
               <DialogHeader>
@@ -91,26 +92,28 @@ export function GiftGrid({ gifts, balance = null, actions, showLink = false }) {
                 <img
                   src={selectedGift.image}
                   alt={selectedGift.name}
+                  className="max-h-80 w-full rounded-xl border border-line/60 object-contain"
                 />
               ) : (
-                <div>
-                  <GiftIcon icon={selectedGift.icon} />
+                <div className="flex h-48 items-center justify-center rounded-xl bg-coin-soft text-coin">
+                  <GiftIcon icon={selectedGift.icon} className="size-16" />
                 </div>
               )}
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="coin">{selectedGift.price} coin</Badge>
                 {selectedGift.category && <Badge variant="secondary">{selectedGift.category}</Badge>}
               </div>
               {selectedGift.description && (
-                <p>{selectedGift.description}</p>
+                <p className="text-sm text-muted">{selectedGift.description}</p>
               )}
               {showLink && selectedGift.link && (
                 <a
                   href={selectedGift.link}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="flex w-fit items-center gap-1.5 text-sm font-medium text-accent hover:underline"
                 >
-                  <ExternalLink /> Link
+                  <ExternalLink className="size-4" /> Link
                 </a>
               )}
             </>

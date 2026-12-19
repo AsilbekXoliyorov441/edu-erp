@@ -7,6 +7,7 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { useGiftStore } from '@/entities/gift/model/store'
+import { cn } from '@/shared/lib/utils'
 
 const QUICK = [5, 9, 10, 15, 20]
 const nextPrice = (price, percent, step) => Math.max(1, Math.round((price * (1 + percent / 100)) / step) * step)
@@ -44,36 +45,37 @@ export function AdjustPricesDialog({ gifts, categories }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <TrendingUp /> Narxlarni oshirish
+        <Button variant="outline" className="gap-1.5">
+          <TrendingUp className="size-4" /> Narxlarni oshirish
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Narxlarni foizda o'zgartirish</DialogTitle>
           <DialogDescription>Masalan +9%: 500 coin → 545 coin. Berilgan buyurtmalar eski narxida qoladi. Kamaytirish uchun minus yozing.</DialogDescription>
         </DialogHeader>
-        <div>
-          <div>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
             <Label htmlFor="adj-percent">Foiz</Label>
-            <div>
-              <div>
-                <Input id="adj-percent" type="number" step="0.5" value={percent} onChange={(e) => setPercent(e.target.value)} />
-                <Percent  aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-28">
+                <Input id="adj-percent" type="number" step="0.5" value={percent} onChange={(e) => setPercent(e.target.value)} className="pr-8" />
+                <Percent className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               </div>
               {QUICK.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => setPercent(String(q))}
+                  className={cn('h-9 cursor-pointer rounded-lg border px-3 text-sm font-semibold', p === q ? 'border-accent bg-primary text-on-primary' : 'border-line hover:bg-accent-soft')}
                 >
                   +{q}%
                 </button>
               ))}
             </div>
           </div>
-          <div>
-            <div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
               <Label>Qaysi mahsulotlar</Label>
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger aria-label="Kategoriya">
@@ -89,7 +91,7 @@ export function AdjustPricesDialog({ gifts, categories }) {
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Yaxlitlash</Label>
               <Select value={roundTo} onValueChange={setRoundTo}>
                 <SelectTrigger aria-label="Yaxlitlash">
@@ -105,28 +107,28 @@ export function AdjustPricesDialog({ gifts, categories }) {
           </div>
 
           {valid ? (
-            <div>
-              <p>
+            <div className="rounded-xl border border-line">
+              <p className="border-b border-line px-3 py-2 text-xs font-semibold text-muted">
                 Oldindan ko'rish · {changed} / {scoped.length} ta mahsulot o'zgaradi
               </p>
-              <ul>
+              <ul className="max-h-64 divide-y divide-line overflow-y-auto">
                 {rows.map(({ g, next }) => (
-                  <li key={g.id}>
-                    <span>{g.name}</span>
-                    <span>
-                      <span>{g.price}</span> → <b>{next}</b>
+                  <li key={g.id} className="flex items-center justify-between gap-3 px-3 py-1.5 text-sm">
+                    <span className="min-w-0 truncate text-fg">{g.name}</span>
+                    <span className="num shrink-0">
+                      <span className="text-muted line-through">{g.price}</span> → <b className={p > 0 ? 'text-danger' : 'text-ok'}>{next}</b>
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
           ) : (
-            <p>Foiz -90 dan 500 gacha bo'lsin (0 emas).</p>
+            <p className="text-sm text-danger">Foiz -90 dan 500 gacha bo'lsin (0 emas).</p>
           )}
         </div>
         <DialogFooter>
           <Button onClick={apply} disabled={busy || !valid || changed === 0}>
-            {busy && <Loader2 />} {changed} ta narxni o'zgartirish
+            {busy && <Loader2 className="size-4 animate-spin" />} {changed} ta narxni o'zgartirish
           </Button>
         </DialogFooter>
       </DialogContent>

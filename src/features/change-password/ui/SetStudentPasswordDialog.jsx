@@ -49,34 +49,34 @@ export function SetStudentPasswordDialog({ student }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon"  aria-label="Parolni almashtirish" title="Parolni almashtirish">
-          <KeyRound />
+        <Button variant="ghost" size="icon" className="size-7" aria-label="Parolni almashtirish" title="Parolni almashtirish">
+          <KeyRound className="size-3.5" />
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-sm">
         {saved ? (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Check /> Parol almashtirildi
+              <DialogTitle className="flex items-center gap-2">
+                <Check className="size-5 text-ok" /> Parol almashtirildi
               </DialogTitle>
               <DialogDescription>
                 {student.fullName} uchun yangi parol. {saved.signedOut ? `${saved.signedOut} ta qurilmadan chiqarildi.` : ''}
               </DialogDescription>
             </DialogHeader>
-            <div>
+            <div className="space-y-1 rounded-xl bg-raised p-3 font-mono text-sm">
               <p>
-                <span>Login: </span>
+                <span className="text-muted">Login: </span>
                 <b>{saved.login}</b>
               </p>
               <p>
-                <span>Parol: </span>
+                <span className="text-muted">Parol: </span>
                 <b>{saved.password}</b>
               </p>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={copy}>
-                <Copy /> Nusxalash
+              <Button variant="outline" onClick={copy} className="gap-1.5">
+                <Copy className="size-4" /> Nusxalash
               </Button>
               <Button onClick={() => setOpen(false)}>Yopish</Button>
             </DialogFooter>
@@ -89,19 +89,19 @@ export function SetStudentPasswordDialog({ student }) {
                 {student.fullName} ({student.login}). Saqlangach, o'quvchi hamma qurilmadan chiqariladi va yangi parol bilan kiradi.
               </DialogDescription>
             </DialogHeader>
-            <div>
+            <div className="space-y-1.5 py-4">
               <Label htmlFor="new-student-password">Yangi parol</Label>
-              <div>
-                <Input id="new-student-password" value={password} maxLength={64} onChange={(e) => setPassword(e.target.value)}  autoComplete="off" />
+              <div className="flex gap-2">
+                <Input id="new-student-password" value={password} maxLength={64} onChange={(e) => setPassword(e.target.value)} className="font-mono" autoComplete="off" />
                 <Button type="button" variant="outline" size="icon" onClick={() => setPassword(randomPassword())} aria-label="Boshqa parol" title="Boshqa parol">
-                  <RefreshCw />
+                  <RefreshCw className="size-4" />
                 </Button>
               </div>
-              <p>Kamida 4 belgi, bo'sh joysiz. O'zingiz yozishingiz ham mumkin.</p>
+              <p className="text-xs text-muted">Kamida 4 belgi, bo'sh joysiz. O'zingiz yozishingiz ham mumkin.</p>
             </div>
             <DialogFooter>
               <Button type="submit" disabled={busy || password.trim().length < 4}>
-                {busy && <Loader2 />} Saqlash
+                {busy && <Loader2 className="size-4 animate-spin" />} Saqlash
               </Button>
             </DialogFooter>
           </form>

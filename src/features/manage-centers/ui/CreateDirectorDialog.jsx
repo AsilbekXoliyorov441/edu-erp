@@ -59,8 +59,8 @@ export function CreateDirectorDialog({ centerId, centerName }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
-          <UserPlus /> Direktor tayinlash
+        <Button size="sm" variant="outline" className="gap-1.5">
+          <UserPlus className="size-3.5" /> Direktor tayinlash
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -71,8 +71,8 @@ export function CreateDirectorDialog({ centerId, centerName }) {
               Direktor markazni to'liq boshqaradi: guruh/o'qituvchi/o'quvchi yaratadi va EduSuperAdmin tayinlaydi.
             </DialogDescription>
           </DialogHeader>
-          <div>
-            <div>
+          <div className="space-y-3 py-4">
+            <div className="space-y-1.5">
               <Label htmlFor="director-fullname">To'liq ism</Label>
               <Input
                 id="director-fullname"
@@ -83,7 +83,7 @@ export function CreateDirectorDialog({ centerId, centerName }) {
                 required
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="director-username">Username</Label>
               <Input
                 id="director-username"
@@ -93,12 +93,12 @@ export function CreateDirectorDialog({ centerId, centerName }) {
                 required
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="director-password">Parol</Label>
-              <div>
+              <div className="flex gap-2">
                 <Input id="director-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <Button type="button" variant="outline" size="icon" onClick={() => setPassword(generateStudentPassword())}>
-                  <RefreshCw />
+                  <RefreshCw className="size-4" />
                 </Button>
               </div>
             </div>

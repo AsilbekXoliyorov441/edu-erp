@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** A grey block in the shape of what is loading: same size, so nothing jumps when it arrives. */
-export function Skeleton({  }: { className?: string }) {
-  return <span aria-hidden="true" />;
+export function Skeleton({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cn("block animate-pulse rounded-md bg-control", className)} />;
 }
 
 function State({
@@ -14,6 +14,7 @@ function State({
   children,
   action,
   tone = "neutral",
+  className,
   role,
 }: {
   icon: ReactNode;
@@ -25,15 +26,19 @@ function State({
   role?: "alert" | "status";
 }) {
   return (
-    <div role={role}>
+    <div role={role} className={cn("flex flex-col items-center gap-3 px-6 py-14 text-center", className)}>
       <span
         aria-hidden="true"
+        className={cn(
+          "flex size-10 items-center justify-center rounded-xl [&_svg]:size-5",
+          tone === "danger" ? "bg-danger-soft text-danger" : "bg-control text-faint",
+        )}
       >
         {icon}
       </span>
-      <div>
-        <p>{title}</p>
-        {children !== undefined && <p>{children}</p>}
+      <div className="flex max-w-sm flex-col gap-1">
+        <p className="text-base font-semibold">{title}</p>
+        {children !== undefined && <p className="text-sm text-muted">{children}</p>}
       </div>
       {action}
     </div>
@@ -51,7 +56,8 @@ export function ErrorState({
   children,
   code,
   action,
-  }: {
+  className,
+}: {
   title: string;
   children?: ReactNode;
   /** `forbidden · 01a17e21-…`: what support asks for. */
@@ -67,10 +73,11 @@ export function ErrorState({
       title={title}
       action={
         <>
-          {code !== undefined && <code>{code}</code>}
+          {code !== undefined && <code className="rounded-md bg-control px-2 py-0.5 font-mono text-xs text-faint">{code}</code>}
           {action}
         </>
       }
+      className={className}
     >
       {children}
     </State>

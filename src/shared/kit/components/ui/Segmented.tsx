@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={cn("inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-raised p-0.5 [scrollbar-width:none]", className)}
+      className={cn("inline-flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-raised p-1 [scrollbar-width:none]", className)}
     >
       {options.map((option) => {
         const on = option.value === value;
@@ -49,17 +49,17 @@ export function Segmented<T extends string>({
               onChange(option.value);
             }}
             className={cn(
-              "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors duration-150 [&_svg]:size-[15px]",
-              size === "sm" ? "h-6 min-w-6 px-1.5 text-xs" : "h-7 px-3 text-sm",
-              on ? "bg-surface text-brand-deep shadow-[0_1px_2px_rgb(15_27_51/0.12)]" : "text-faint hover:text-fg",
+              "inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap transition-colors duration-150 [&_svg]:size-[15px]",
+              size === "sm" ? "h-7 min-w-7 px-2 text-[13px] rounded-lg" : "h-9 px-3.5 text-[14.5px]",
+              on ? "bg-surface text-fg shadow-[0_1px_3px_rgb(16_24_40/.06),0_1px_2px_rgb(16_24_40/.04)]" : "text-[#1e293b] hover:text-fg dark:text-muted",
             )}
           >
             {option.label}
             {option.count !== undefined && (
               <span
                 className={cn(
-                  "num rounded-sm px-1 text-2xs font-semibold",
-                  on ? "bg-raised text-muted" : "bg-control text-faint",
+                  "num rounded-full px-1.5 text-[12px] font-semibold",
+                  on ? "bg-accent-soft text-accent" : "bg-control text-muted",
                 )}
               >
                 {option.count}

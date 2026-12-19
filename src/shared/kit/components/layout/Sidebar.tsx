@@ -94,35 +94,35 @@ export function Sidebar({
       data-collapsed={collapsed || undefined}
       className={cn(
         "flex h-dvh shrink-0 flex-col border-r border-line bg-surface text-fg transition-[width] duration-200",
-        collapsed ? "w-14" : "w-64",
+        collapsed ? "w-[72px]" : "w-[264px]",
         className,
       )}
     >
       {/* The product. */}
-      <div className={cn("flex h-14 shrink-0 items-center gap-2.5", collapsed ? "justify-center" : "px-4")}>
-        <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brand to-chart-3 text-white shadow-soft">
+      <div className={cn("flex h-16 shrink-0 items-center gap-2.5", collapsed ? "justify-center" : "px-[18px]")}>
+        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[linear-gradient(135deg,#1d4ed8,#2563eb_45%,#3b82f6)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/.35),0_3px_0_#1e40af,0_8px_14px_-6px_rgb(37_99_235/.55)]">
           {brand.mark}
         </span>
         {!collapsed && (
-          <span className="flex min-w-0 items-baseline gap-2">
-            <span className="shrink-0 text-base font-semibold tracking-[-0.01em]">{brand.name}</span>
+          <span className="flex min-w-0 flex-col leading-[1.15]">
+            <span className="shrink-0 text-[15px] font-[750] tracking-[-0.02em]">{brand.name}</span>
             {brand.caption !== undefined && (
-              <span className="truncate text-sm text-faint">{brand.caption}</span>
+              <span className="truncate text-[13px] font-medium text-muted">{brand.caption}</span>
             )}
           </span>
         )}
       </div>
 
       {/* The search: the command palette's door. */}
-      <div className={cn("shrink-0 pb-2", collapsed ? "px-2" : "px-3")}>
+      <div className={cn("shrink-0 pt-1 pb-1.5", collapsed ? "px-2" : "px-3.5")}>
         <button
           type="button"
           onClick={onSearch}
           aria-label={collapsed ? words.search : undefined}
           aria-keyshortcuts="Control+K"
           className={cn(
-            "flex h-8 w-full items-center gap-2 rounded-xl bg-control text-sm text-muted transition-colors hover:bg-raised hover:text-fg",
-            collapsed ? "justify-center" : "px-2.5",
+            "flex h-10 w-full items-center gap-[9px] rounded-[10px] border border-line bg-[#f7f8fa] text-[14px] font-semibold text-[#344054] transition-colors hover:border-line-strong dark:bg-raised dark:text-muted",
+            collapsed ? "justify-center" : "px-3",
           )}
           {...point(words.search)}
         >
@@ -145,16 +145,16 @@ export function Sidebar({
         onScroll={() => {
           setTip(null);
         }}
-        className={cn("scrollbar-thin min-h-0 grow overflow-y-auto pt-3 pb-3", collapsed ? "px-2" : "px-3")}
+        className={cn("scrollbar-thin min-h-0 grow overflow-y-auto pt-2 pb-4", collapsed ? "px-2" : "px-3")}
       >
         {groups.map((group, index) => (
-          <section key={group.id} aria-label={group.label} className={cn(index > 0 && "mt-4")}>
+          <section key={group.id} aria-label={group.label} className={cn(index > 0 && "mt-3")}>
             {collapsed ? (
               index > 0 && <div aria-hidden="true" className="mx-2 mb-3 border-t border-line" />
             ) : (
-              <h2 className="mb-1 px-2 text-2xs font-semibold tracking-[0.06em] text-faint uppercase">{group.label}</h2>
+              <h2 className="mt-3 mb-1.5 px-2.5 text-[13px] font-bold tracking-[0.08em] text-brand uppercase">{group.label}</h2>
             )}
-            <ul className="flex flex-col gap-px">
+            <ul className="flex flex-col gap-0.5">
               {group.items.map((item) => (
                 <li key={item.id}>
                   <Entry
@@ -172,7 +172,7 @@ export function Sidebar({
       </nav>
 
       {/* Theme, language, who is signed in. */}
-      <div className={cn("flex shrink-0 flex-col gap-3 border-t border-line", collapsed ? "items-center px-2 py-3" : "p-3")}>
+      <div className={cn("flex shrink-0 flex-col gap-2.5 border-t border-line", collapsed ? "items-center px-2 py-3" : "px-3.5 pt-3 pb-3.5")}>
         {!collapsed && (
           <div className="flex items-center justify-between gap-2">
             <Segmented
@@ -195,13 +195,13 @@ export function Sidebar({
             />}
           </div>
         )}
-        <div className={cn("flex items-center gap-2.5", collapsed && "flex-col")}>
+        <div className={cn("flex items-center gap-2.5 rounded-[10px] p-2 transition-colors hover:bg-raised", collapsed && "flex-col")}>
           <Avatar name={user.name} src={user.avatar ?? null} size={collapsed ? 28 : 32} />
           {!collapsed && (
             <span className="flex min-w-0 grow flex-col">
-              <span className="num truncate text-sm font-semibold">{user.name}</span>
+              <span className="num truncate text-[14.5px] font-semibold">{user.name}</span>
               {user.caption !== undefined && (
-                <span className="truncate text-xs text-faint">{user.caption}</span>
+                <span className="truncate text-[13.5px] text-muted">{user.caption}</span>
               )}
             </span>
           )}
@@ -257,15 +257,15 @@ function Entry({
         navigate(item.href);
       }}
       className={cn(
-        "relative flex h-10 items-center gap-3 rounded-xl text-sm transition-colors duration-150",
-        collapsed ? "justify-center" : "px-2",
-        current ? "btn3d-primary font-semibold text-on-brand" : "font-medium text-muted hover:bg-raised hover:text-fg",
+        "relative flex h-[38px] items-center gap-[11px] rounded-lg border border-transparent text-[15px] transition-colors duration-150",
+        collapsed ? "justify-center" : "px-2.5",
+        current ? "btn3d-primary font-semibold text-on-brand" : "font-[560] text-[#344054] hover:bg-raised hover:text-fg dark:text-muted",
       )}
       {...point}
     >
       <Icon
-        size={16}
-        strokeWidth={1.75}
+        size={18}
+        strokeWidth={1.9}
         aria-hidden="true"
         className={cn("shrink-0", current ? "text-on-brand" : "text-faint")}
       />

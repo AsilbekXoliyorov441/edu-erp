@@ -18,8 +18,7 @@ export function Page({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full flex-col gap-6 px-6 pt-10 pb-12 max-md:px-4 max-md:pt-6",
-        width === "narrow" ? "max-w-[1200px]" : "max-w-none",
+        "flex w-full flex-col gap-6 px-10 pt-8 pb-14 max-lg:px-6 max-md:px-4 max-md:pt-5",
         className,
       )}
     >
@@ -39,12 +38,12 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-      <div className="flex min-w-0 max-w-2xl flex-col gap-1.5">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em]">{title}</h1>
-        {description !== undefined && <p className="text-base text-muted">{description}</p>}
+    <div className="mb-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="flex min-w-0 max-w-3xl flex-col gap-1.5">
+        <h1 className="text-[30px] leading-[1.15] font-[750] tracking-[-0.03em] max-md:text-[24px]">{title}</h1>
+        {description !== undefined && <p className="text-[16px] font-medium text-[#1e293b] dark:text-muted">{description}</p>}
       </div>
-      {actions !== undefined && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions !== undefined && <div className="flex shrink-0 items-center gap-2.5">{actions}</div>}
     </div>
   );
 }

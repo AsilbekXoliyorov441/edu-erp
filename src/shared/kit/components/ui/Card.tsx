@@ -25,15 +25,15 @@ export function Card({
   return (
     <section aria-label={title} className={cn("flex min-w-0 flex-col rounded-xl border border-line bg-surface", className)}>
       {title !== undefined && (
-        <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="text-base font-semibold">{title}</h2>
-            {description !== undefined && <p className="text-sm text-faint">{description}</p>}
+            <h2 className="text-[18px] font-[750] tracking-[-0.02em]">{title}</h2>
+            {description !== undefined && <p className="text-[14px] font-medium text-muted">{description}</p>}
           </div>
           {actions !== undefined && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
         </div>
       )}
-      <div className={cn(!flush && "px-4 pb-4", title === undefined && !flush && "pt-4")}>{children}</div>
+      <div className={cn(!flush && "px-6 pb-6", title === undefined && !flush && "pt-6")}>{children}</div>
     </section>
   );
 }
@@ -55,7 +55,7 @@ export function Details({ items, className }: { items: readonly { label: string;
 /** One number with what it is: a figure on a detail page or above a list. No icon squares, no trend art. */
 export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line bg-surface px-4 py-3">
+    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line bg-surface px-5 py-4">
       <span className="truncate text-xs text-faint">{label}</span>
       <span className="num text-xl font-semibold tracking-[-0.01em]">{value}</span>
       {note !== undefined && <span className="text-xs text-muted">{note}</span>}

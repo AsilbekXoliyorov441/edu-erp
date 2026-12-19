@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BookOpen, CalendarClock, ChevronRight, Coins, Gift, PartyPopper, Play, UserCheck, Users } from 'lucide-react'
+import { BookOpen, CalendarClock, CalendarDays, ChevronRight, Coins, Gift, PartyPopper, Play, UserCheck, Users } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { lessonSessionRepo } from '@/shared/lib/storage/lessonSessionRepo'
 import { AnalyticsCharts } from '@/widgets/AnalyticsCharts/AnalyticsCharts'
@@ -288,21 +288,21 @@ export function DashboardPage() {
   const left = rows.filter((r) => r.state === 'next' || r.state === 'now').length
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div className="flex flex-col gap-6">
+      <header className="mb-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-faint">
-            <span className="num">{today.words} · {today.time}</span>
-            {centerName ? ` · ${centerName}` : ''}
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-fg">
-            {greeting(today.time)}{first ? `, ${first}` : ''}
+          <h1 className="text-[30px] leading-[1.15] font-[750] tracking-[-0.03em] text-fg max-md:text-[24px]">
+            {greeting(today.time)}{first ? <>, <span className="text-brand">{first}</span></> : ''}
           </h1>
-        </div>
-        <p className="text-sm text-muted">
+          <p className="mt-1.5 text-[16px] font-medium text-[#1e293b] dark:text-muted">
           {rows.length === 0 ? 'Bugun dars yo‘q' : left ? <>Bugun yana <b className="text-fg">{left} ta dars</b> bor</> : 'Bugungi darslar tugadi'}
           {pending.length > 0 && <> · <Link to={ROUTES.ORDERS} className="font-semibold text-accent hover:underline">{pending.length} ta yangi buyurtma</Link></>}
-        </p>
+          </p>
+        </div>
+        <span className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[10px] border border-line bg-surface px-3.5 text-[14.5px] font-[560] text-[#344054] shadow-[0_1px_2px_rgb(15_23_42/.05)] max-md:hidden dark:text-muted">
+          <CalendarDays className="size-4 text-faint" aria-hidden="true" />
+          <span className="num">{today.words} · {today.time}{centerName ? ` · ${centerName}` : ''}</span>
+        </span>
       </header>
 
       <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">

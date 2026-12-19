@@ -162,7 +162,7 @@ export function AppLayout() {
       bar={role !== ROLES.PLATFORM_ADMIN ? <NotificationBell /> : undefined}
       words={WORDS}
     >
-      <div className={cn(!fullBleed && 'mx-auto w-full max-w-[1440px] px-6 pt-6 pb-12 max-md:px-4 max-md:pt-4')}>
+      <div className={cn(!fullBleed && 'w-full px-10 pt-8 pb-14 max-lg:px-6 max-md:px-4 max-md:pt-5 max-md:pb-24')}>
         <SilentBoundary>
           <LiveGameBanner />
         </SilentBoundary>

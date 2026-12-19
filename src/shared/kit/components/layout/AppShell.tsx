@@ -109,7 +109,7 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
       )}
 
       <div className="flex min-w-0 grow flex-col">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface/80 px-5 backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-[rgb(247_248_250/0.82)] px-8 backdrop-blur-[12px] backdrop-saturate-[1.8] max-md:px-4 dark:bg-[rgb(9_14_26/0.78)]">
           <button
             type="button"
             onClick={() => {
@@ -119,7 +119,7 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
             aria-label={wide ? words.fold : words.menu}
             aria-expanded={wide ? !folded : drawer}
             aria-keyshortcuts={wide ? "Control+B" : undefined}
-            className="-ml-1 flex size-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-raised hover:text-fg"
+            className="-ml-2 flex size-[38px] items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-raised hover:text-fg"
           >
             {wide ? <PanelLeft size={16} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
           </button>

@@ -226,8 +226,8 @@ export const activeForMe = query({
 
 /** Student: the full state of their own run — the open question never includes its answer. */
 export const getMine = query({
-  args: { token: v.string(), quizId: v.id('lessonQuizzes') },
-  handler: async (ctx, { token, quizId }) => {
+  args: { token: v.string(), quizId: v.id('lessonQuizzes'), desktop: v.optional(v.boolean()) },
+  handler: async (ctx, { token, quizId, desktop }) => {
     const quiz = await ctx.db.get(quizId)
     if (!quiz) return null
     const student = await requireQuizStudent(ctx, token, quiz)
@@ -242,7 +242,8 @@ export const getMine = query({
     if (!attempt) return { ...base, attempt: null }
 
     let question = null
-    if (attempt.status === 'active') {
+    // A phone never gets the question text (an AI assistant reads the screen in one gesture).
+    if (attempt.status === 'active' && desktop === true) {
       const q = await ctx.db.get(attempt.questionIds[attempt.index])
       if (q) {
         question = {
@@ -257,6 +258,7 @@ export const getMine = query({
     return {
       ...base,
       total: attempt.questionIds.length,
+      mobileBlocked: desktop !== true,
       attempt: {
         id: attempt._id,
         status: attempt.status,
@@ -272,8 +274,9 @@ export const getMine = query({
 
 /** Student: starts (or resumes) their run with their own random questions. */
 export const start = mutation({
-  args: { token: v.string(), quizId: v.id('lessonQuizzes') },
-  handler: async (ctx, { token, quizId }) => {
+  args: { token: v.string(), quizId: v.id('lessonQuizzes'), desktop: v.optional(v.boolean()) },
+  handler: async (ctx, { token, quizId, desktop }) => {
+    if (desktop !== true) throw new ConvexError('Savol-javob faqat kompyuterda ochiladi. Telefonda ishlamaydi — kompyuter yoki noutbukdan kiring.')
     const quiz = await ctx.db.get(quizId)
     if (!quiz) throw new ConvexError('Savol-javob topilmadi')
     const student = await requireQuizStudent(ctx, token, quiz)

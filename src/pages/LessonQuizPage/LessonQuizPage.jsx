@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
-import { CheckCircle2, Coins, ListChecks, Play, Timer, XCircle } from 'lucide-react'
+import { CheckCircle2, Coins, ListChecks, Monitor, Play, Timer, XCircle } from 'lucide-react'
+import { isMobileDevice } from '@/shared/lib/device'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/empty-state'
@@ -293,6 +294,21 @@ export function LessonQuizPage() {
         icon={ListChecks}
         title="Hozir savol-javob yo'q"
         description="Ustoz darsni boshlab savol-javob ochganda bu yerda paydo bo'ladi va sizga bildirishnoma keladi."
+        action={
+          <Button asChild variant="outline">
+            <Link to={ROUTES.DASHBOARD}>Bosh sahifaga</Link>
+          </Button>
+        }
+      />
+    )
+  }
+
+  if (data.mobileBlocked !== false && isMobileDevice() && data.attempt?.status !== 'done') {
+    return (
+      <EmptyState
+        icon={Monitor}
+        title="Savol-javob faqat kompyuterda"
+        description="Darsdagi savol-javob telefonda ochilmaydi. Kompyuter yoki noutbukdan shu akkauntga kiring. Boshlagan bo'lsangiz, vaqt ketyapti — tezroq o'ting."
         action={
           <Button asChild variant="outline">
             <Link to={ROUTES.DASHBOARD}>Bosh sahifaga</Link>

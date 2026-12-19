@@ -6869,8 +6869,8 @@ var activeForMe2 = query({
   }
 });
 var getMine = query({
-  args: { token: v.string(), quizId: v.id("lessonQuizzes") },
-  handler: async (ctx, { token: token2, quizId }) => {
+  args: { token: v.string(), quizId: v.id("lessonQuizzes"), desktop: v.optional(v.boolean()) },
+  handler: async (ctx, { token: token2, quizId, desktop }) => {
     const quiz = await ctx.db.get(quizId);
     if (!quiz) return null;
     const student = await requireQuizStudent(ctx, token2, quiz);
@@ -6884,7 +6884,7 @@ var getMine = query({
     };
     if (!attempt) return { ...base, attempt: null };
     let question = null;
-    if (attempt.status === "active") {
+    if (attempt.status === "active" && desktop === true) {
       const q2 = await ctx.db.get(attempt.questionIds[attempt.index]);
       if (q2) {
         question = {
@@ -6899,6 +6899,7 @@ var getMine = query({
     return {
       ...base,
       total: attempt.questionIds.length,
+      mobileBlocked: desktop !== true,
       attempt: {
         id: attempt._id,
         status: attempt.status,
@@ -6912,8 +6913,9 @@ var getMine = query({
   }
 });
 var start2 = mutation({
-  args: { token: v.string(), quizId: v.id("lessonQuizzes") },
-  handler: async (ctx, { token: token2, quizId }) => {
+  args: { token: v.string(), quizId: v.id("lessonQuizzes"), desktop: v.optional(v.boolean()) },
+  handler: async (ctx, { token: token2, quizId, desktop }) => {
+    if (desktop !== true) throw new ConvexError("Savol-javob faqat kompyuterda ochiladi. Telefonda ishlamaydi \u2014 kompyuter yoki noutbukdan kiring.");
     const quiz = await ctx.db.get(quizId);
     if (!quiz) throw new ConvexError("Savol-javob topilmadi");
     const student = await requireQuizStudent(ctx, token2, quiz);

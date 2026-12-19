@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from 'convex/react'
 import { api } from '@convex/_generated/api'
 import { useAuthStore } from '@/entities/session/model/store'
+import { isMobileDevice } from '@/shared/lib/device'
+
+// Asked once: the server shows no question to (and starts no run from) a phone.
+const desktop = !isMobileDevice()
 
 /** Student: the open lesson Q&A of their group, if any (drives the banner). */
 export function useActiveLessonQuizForMe() {
@@ -12,7 +16,7 @@ export function useActiveLessonQuizForMe() {
 /** Student: their own run of one Q&A. */
 export function useMyLessonQuiz(quizId) {
   const token = useAuthStore((s) => s.token)
-  return useQuery(api.lessonQuiz.getMine, token && quizId ? { token, quizId } : 'skip')
+  return useQuery(api.lessonQuiz.getMine, token && quizId ? { token, quizId, desktop } : 'skip')
 }
 
 /** Teacher: live per-student results. */
@@ -30,7 +34,7 @@ export function useLessonQuizActions() {
   return {
     create: (groupId, testIds, secondsPerQuestion) => create({ token, groupId, testIds, secondsPerQuestion }),
     close: (quizId, lessonId) => close({ token, quizId, ...(lessonId ? { lessonId } : {}) }),
-    start: (quizId) => start({ token, quizId }),
+    start: (quizId) => start({ token, quizId, desktop }),
     answer: (attemptId, index, selectedIndex) => answer({ token, attemptId, index, selectedIndex }),
   }
 }

@@ -31,10 +31,12 @@ export function useLessonQuizActions() {
   const close = useMutation(api.lessonQuiz.close)
   const start = useMutation(api.lessonQuiz.start)
   const answer = useMutation(api.lessonQuiz.answer)
+  const leftScreen = useMutation(api.lessonQuiz.leftScreen)
   return {
     create: (groupId, testIds, secondsPerQuestion) => create({ token, groupId, testIds, secondsPerQuestion }),
     close: (quizId, lessonId) => close({ token, quizId, ...(lessonId ? { lessonId } : {}) }),
     start: (quizId) => start({ token, quizId, desktop }),
     answer: (attemptId, index, selectedIndex) => answer({ token, attemptId, index, selectedIndex }),
+    leftScreen: (attemptId, index, phase) => leftScreen({ token, attemptId, index, phase }),
   }
 }

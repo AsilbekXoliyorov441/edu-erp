@@ -203,10 +203,14 @@ export default defineSchema({
     /** ms; when the open question's countdown started. */
     questionStartedAt: v.number(),
     /** Per answered question: picked option (-1 = time ran out) and whether it was right. */
-    answers: v.array(v.object({ selectedIndex: v.number(), correct: v.boolean() })),
+    answers: v.array(v.object({ selectedIndex: v.number(), correct: v.boolean(), left: v.optional(v.boolean()) })),
     correctCount: v.number(),
     status: v.union(v.literal('active'), v.literal('done')),
     startedAt: v.number(),
+    /** Every time the quiz page lost the screen (other app, assistant overlay, notification
+     * shade, screenshot UI…): which question, when, and when the student came back. Leaving
+     * while a question runs makes that question 0 (`answers[i].left`). The teacher's proof. */
+    exits: v.optional(v.array(v.object({ index: v.number(), at: v.number(), backAt: v.optional(v.number()), penalized: v.boolean() }))),
     finishedAt: v.optional(v.number()),
   })
     .index('by_quiz', ['quizId'])

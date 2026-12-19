@@ -139,7 +139,7 @@ function QuizLivePanel({ quiz, students, onClose }) {
               )}
             </p>
             <p className="truncate text-xs text-muted">
-              {quiz.title} · {doneCount}/{students.length} tugatdi · coinlar Savol-javob ustuniga o'zi tushadi
+              {quiz.title} · {doneCount}/{students.length} tugatdi · coinlar Savol-javob ustuniga o'zi tushadi · ⚠ = ekrandan chiqqan (ustiga olib boring: vaqtlari)
             </p>
           </div>
         </div>
@@ -169,6 +169,16 @@ function QuizLivePanel({ quiz, students, onClose }) {
             <span key={s.id} className={cn('inline-flex items-center gap-[6px] rounded-full px-[10px] py-[4px] text-xs font-semibold', tone)}>
               <span className="max-w-[140px] truncate">{s.fullName}</span>
               <span className="font-semibold">{label}</span>
+              {r?.exits?.length > 0 && (
+                <span
+                  className="rounded-full bg-danger px-[6px] text-on-accent"
+                  title={r.exits
+                    .map((e) => `${e.question}-savol · ${clock(e.at)}${e.backAt ? ` → ${clock(e.backAt)} (${Math.round((e.backAt - e.at) / 1000)} s)` : ''}${e.penalized ? ' · 0 ball' : ''}`)
+                    .join('\n')}
+                >
+                  ⚠ {r.exits.length}
+                </span>
+              )}
             </span>
           )
         })}
@@ -176,6 +186,8 @@ function QuizLivePanel({ quiz, students, onClose }) {
     </section>
   )
 }
+
+const clock = (ms) => new Date(ms).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
 
 export function LessonSessionPanel({ group, students, stats, nextLessonNumber, monthIndex, date, quizId, aiHomework = false, existing = null, persistKey = null, onDone, onCancel }) {
   const session = useLessonSession({ group, students, date, aiHomework, existing, persistKey })

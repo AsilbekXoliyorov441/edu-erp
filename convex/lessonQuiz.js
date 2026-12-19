@@ -77,8 +77,8 @@ async function scheduleTimeout(ctx, quiz, attempt) {
 }
 
 /** Records one answer (or a timeout with `selectedIndex` -1) and opens the next question. */
-async function recordAnswer(ctx, quiz, attempt, selectedIndex, correct) {
-  const answers = [...attempt.answers, { selectedIndex, correct }]
+async function recordAnswer(ctx, quiz, attempt, selectedIndex, correct, extra = {}) {
+  const answers = [...attempt.answers, { selectedIndex, correct, ...(extra.left ? { left: true } : {}) }]
   const index = attempt.index + 1
   const done = index >= attempt.questionIds.length
   const patch = {
@@ -87,6 +87,7 @@ async function recordAnswer(ctx, quiz, attempt, selectedIndex, correct) {
     correctCount: attempt.correctCount + (correct ? 1 : 0),
     questionStartedAt: Date.now() + LESSON_QUIZ.FEEDBACK_MS,
     ...(done ? { status: 'done', finishedAt: Date.now() } : {}),
+    ...(extra.exits ? { exits: extra.exits } : {}),
   }
   await ctx.db.patch(attempt._id, patch)
   if (!done) await scheduleTimeout(ctx, quiz, { ...attempt, ...patch })
@@ -193,6 +194,7 @@ export const getForTeacher = query({
         correctCount: a.correctCount,
         // 1-based numbers of the questions answered correctly → the lit Q&A cells.
         correctSlots: a.answers.flatMap((ans, i) => (ans.correct ? [i + 1] : [])),
+        exits: (a.exits ?? []).map((e) => ({ question: e.index + 1, at: e.at, backAt: e.backAt ?? null, penalized: e.penalized })),
       })),
     }
   },
@@ -266,6 +268,7 @@ export const getMine = query({
         questionStartedAt: attempt.questionStartedAt,
         answers: attempt.answers,
         correctCount: attempt.correctCount,
+        exits: (attempt.exits ?? []).map((e) => ({ question: e.index + 1, at: e.at, backAt: e.backAt ?? null, penalized: e.penalized })),
       },
       question,
     }
@@ -327,6 +330,44 @@ export const answer = mutation({
     const picked = question ? storedIndex(selectedIndex, `${attempt._id}:${index}`, question.options.length) : -1
     const correct = inTime && picked >= 0 && question?.correctIndex === picked
     return await recordAnswer(ctx, quiz, attempt, inTime ? picked : -1, correct)
+  },
+})
+
+/** Student's page lost the screen (`leave`) or got it back (`back`). Leaving while a
+ * question is running ends it with 0 — the rule is shown before the start. Every exit is
+ * logged with server time, so the teacher can show exactly when it happened. */
+export const leftScreen = mutation({
+  args: {
+    token: v.string(),
+    attemptId: v.id('lessonQuizAttempts'),
+    index: v.number(),
+    phase: v.union(v.literal('leave'), v.literal('back')),
+  },
+  handler: async (ctx, { token, attemptId, index, phase }) => {
+    const attempt = await ctx.db.get(attemptId)
+    if (!attempt) return
+    const quiz = await ctx.db.get(attempt.quizId)
+    const student = await requireQuizStudent(ctx, token, quiz)
+    if (attempt.studentId !== student._id || attempt.status !== 'active') return
+    const now = Date.now()
+    const exits = [...(attempt.exits ?? [])]
+
+    if (phase === 'back') {
+      const last = exits.at(-1)
+      if (last && !last.backAt) {
+        exits[exits.length - 1] = { ...last, backAt: now }
+        await ctx.db.patch(attemptId, { exits })
+      }
+      return
+    }
+    if (exits.length >= 50) return
+    const running = attempt.index === index && now >= attempt.questionStartedAt && now <= attempt.questionStartedAt + questionMs(quiz) + LESSON_QUIZ.GRACE_MS
+    exits.push({ index: attempt.index, at: now, penalized: running && isOpen(quiz) })
+    if (running && isOpen(quiz)) {
+      await recordAnswer(ctx, quiz, attempt, -2, false, { left: true, exits })
+    } else {
+      await ctx.db.patch(attemptId, { exits })
+    }
   },
 })
 

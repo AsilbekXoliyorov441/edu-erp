@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
-import { CheckCircle2, Coins, ListChecks, Monitor, Play, Timer, XCircle } from 'lucide-react'
+import { CheckCircle2, Coins, ListChecks, Monitor, Play, ShieldAlert, Timer, XCircle } from 'lucide-react'
 import { isMobileDevice } from '@/shared/lib/device'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
@@ -69,6 +69,15 @@ function Intro({ data, onStart, starting }) {
             <Coins className="size-4 text-warn" /> Har bir to'g'ri javob — 1 coin
           </li>
         </ul>
+        <div className="w-full max-w-sm rounded-xl border border-danger/40 bg-danger-soft px-3 py-2.5 text-left text-sm text-danger">
+          <p className="flex items-center gap-2 font-semibold">
+            <ShieldAlert className="size-4 shrink-0" /> Qoida: ekrandan chiqmang
+          </p>
+          <p className="mt-1 text-xs">
+            Savol vaqtida boshqa ilovaga o'tsangiz, Gemini / AI yordamchi, skrinshot yoki boshqa oyna ochsangiz — o'sha savol avtomatik 0 bo'ladi. Har bir chiqish vaqti bilan
+            ustozga ko'rinadi.
+          </p>
+        </div>
         <p className="text-xs text-muted">Boshlagandan keyin to'xtatib bo'lmaydi — sahifani yopsangiz ham vaqt ketaveradi.</p>
         <Button size="lg" className="gap-2 px-8" onClick={onStart} disabled={starting || !data.open}>
           <Play className="size-4 fill-current" /> Boshlash
@@ -76,6 +85,27 @@ function Intro({ data, onStart, starting }) {
         {!data.open && <p className="text-sm font-medium text-danger">Ustoz savol-javobni yopgan.</p>}
       </CardContent>
     </Card>
+  )
+}
+
+const clock = (ms) => new Date(ms).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+
+/** Every time the page lost the screen, with times — what the teacher sees too. */
+function ExitLog({ exits = [] }) {
+  if (!exits.length) return null
+  return (
+    <div className="w-full max-w-sm rounded-xl border border-danger/40 bg-danger-soft p-3 text-left text-xs text-danger">
+      <p className="mb-1 font-semibold">Ekrandan chiqishlar ({exits.length})</p>
+      <ul className="space-y-0.5">
+        {exits.map((e, i) => (
+          <li key={i}>
+            {e.question}-savol · {clock(e.at)}
+            {e.backAt ? ` → ${clock(e.backAt)} (${Math.round((e.backAt - e.at) / 1000)} s)` : ''}
+            {e.penalized ? ' · 0 ball' : ''}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -100,6 +130,7 @@ function Result({ data }) {
           </p>
         </div>
         <ProgressDots total={data.total} answers={answers} index={-1} />
+        <ExitLog exits={data.attempt.exits} />
         <p className="text-xs text-muted">Coinlar ustoz darsni saqlaganda hisobingizga tushadi.</p>
         <Button asChild variant="outline">
           <Link to={ROUTES.DASHBOARD}>Bosh sahifaga</Link>
@@ -159,7 +190,7 @@ function Question({ data, now, onAnswer }) {
                 <XCircle className="size-20 text-danger" />
               )}
               <p className="text-2xl font-semibold text-fg">
-                {lastAnswer.correct ? "To'g'ri! +1 coin" : lastAnswer.selectedIndex === -1 ? 'Vaqt tugadi' : "Noto'g'ri"}
+                {lastAnswer.correct ? "To'g'ri! +1 coin" : lastAnswer.left ? 'Ekrandan chiqdingiz — 0' : lastAnswer.selectedIndex === -1 ? 'Vaqt tugadi' : "Noto'g'ri"}
               </p>
               <p className="text-sm text-muted">Keyingi savol…</p>
             </motion.div>
@@ -275,7 +306,38 @@ export function LessonQuizPage() {
   }
 
   const attemptId = data?.attempt?.id
-  const { answer } = actions
+  const { answer, leftScreen } = actions
+
+  // Leaving the screen during the run (other app, AI overlay, screenshot UI…) is reported to
+  // the server, which zeroes the running question and logs the time.
+  const indexRef = useRef(0)
+  const currentIndex = data?.attempt?.index ?? 0
+  useEffect(() => {
+    indexRef.current = currentIndex
+  }, [currentIndex])
+  useEffect(() => {
+    if (!running || !attemptId) return
+    let away = false
+    const leave = () => {
+      if (away) return
+      away = true
+      leftScreen(attemptId, indexRef.current, 'leave').catch(() => {})
+    }
+    const back = () => {
+      if (!away) return
+      away = false
+      leftScreen(attemptId, indexRef.current, 'back').catch(() => {})
+    }
+    const onVisibility = () => (document.visibilityState === 'hidden' ? leave() : back())
+    window.addEventListener('blur', leave)
+    window.addEventListener('focus', back)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('blur', leave)
+      window.removeEventListener('focus', back)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [running, attemptId, leftScreen])
   const onAnswer = useCallback(
     (index, selectedIndex) => {
       if (!attemptId) return

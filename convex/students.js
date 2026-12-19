@@ -149,6 +149,18 @@ export const getPasswordForAdmin = internalQuery({
   },
 })
 
+/** The student's teacher (or a center admin): who the student is, for setting a new password. */
+export const getStudentForTeacher = internalQuery({
+  args: { token: v.string(), studentId: v.id('students') },
+  handler: async (ctx, { token, studentId }) => {
+    await requireStudentOwner(ctx, token, studentId)
+    const scope = await getScope(ctx, token)
+    if (scope.session.role !== 'teacher') throw new ConvexError("O'qituvchi huquqi talab qilinadi")
+    const student = await ctx.db.get(studentId)
+    return { login: student.login }
+  },
+})
+
 export const updateStatus = mutation({
   args: { token: v.string(), id: v.id('students'), status: v.union(v.literal('active'), v.literal('removed')) },
   handler: async (ctx, { token, id, status }) => {

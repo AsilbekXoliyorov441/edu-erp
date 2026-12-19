@@ -15,6 +15,7 @@ import { formatUzDate } from '@/shared/lib/date'
 import { ROUTES } from '@/shared/config/constants'
 import { useAuthStore } from '@/entities/session/model/store'
 import { InlinePasswordReveal } from '@/features/change-password/ui/RevealPasswordButton'
+import { SetStudentPasswordDialog } from '@/features/change-password/ui/SetStudentPasswordDialog'
 
 const checkboxClass =
   'size-4 shrink-0 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed'
@@ -111,6 +112,7 @@ export function StudentRosterTable({ students, transactions }) {
                     {student.login}
                   </span>
                   {isAdmin && <InlinePasswordReveal student={student} />}
+                  <SetStudentPasswordDialog student={student} />
                 </td>
                 {monthlyGoal.active && (
                   <td className="py-3 pl-4">

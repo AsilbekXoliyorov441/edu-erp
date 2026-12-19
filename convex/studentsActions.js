@@ -83,6 +83,25 @@ export const changeMyPassword = action({
   },
 })
 
+/** The student's teacher (or a center admin) sets a new password, e.g. when the student
+ * forgot it. Every device signed in to the student's account is signed out. */
+export const setStudentPassword = action({
+  args: { token: v.string(), studentId: v.id('students'), newPassword: v.string() },
+  handler: async (ctx, { token, studentId, newPassword }) => {
+    const { login } = await ctx.runQuery(internal.students.getStudentForTeacher, { token, studentId })
+    const password = newPassword.trim()
+    if (password.length < 4) throw new ConvexError("Parol kamida 4 ta belgidan iborat bo'lsin")
+    if (password.length > 64) throw new ConvexError('Parol juda uzun (64 belgigacha)')
+    if (/\s/.test(password)) throw new ConvexError("Parolda bo'sh joy bo'lmasin")
+    const { signedOut } = await ctx.runMutation(internal.students.savePassword, {
+      studentId,
+      passwordHash: hashPassword(password),
+      passwordEnc: encryptPassword(password),
+    })
+    return { login, password, signedOut }
+  },
+})
+
 /** Center admin (director / edu_admin) reads a student's current password. */
 export const revealPassword = action({
   args: { token: v.string(), studentId: v.id('students') },

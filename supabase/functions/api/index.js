@@ -8558,6 +8558,7 @@ __export(students_exports, {
   getByLogin: () => getByLogin,
   getMyPasswordContext: () => getMyPasswordContext,
   getPasswordForAdmin: () => getPasswordForAdmin,
+  getStudentForTeacher: () => getStudentForTeacher,
   insertStudent: () => insertStudent,
   list: () => list11,
   listForTeacher: () => listForTeacher2,
@@ -8687,6 +8688,16 @@ var getPasswordForAdmin = internalQuery({
     };
   }
 });
+var getStudentForTeacher = internalQuery({
+  args: { token: v.string(), studentId: v.id("students") },
+  handler: async (ctx, { token: token2, studentId }) => {
+    await requireStudentOwner(ctx, token2, studentId);
+    const scope = await getScope(ctx, token2);
+    if (scope.session.role !== "teacher") throw new ConvexError("O'qituvchi huquqi talab qilinadi");
+    const student = await ctx.db.get(studentId);
+    return { login: student.login };
+  }
+});
 var updateStatus2 = mutation({
   args: { token: v.string(), id: v.id("students"), status: v.union(v.literal("active"), v.literal("removed")) },
   handler: async (ctx, { token: token2, id, status }) => {
@@ -8799,6 +8810,7 @@ __export(studentsActions_exports, {
   create: () => create7,
   resetStudentPassword: () => resetStudentPassword,
   revealPassword: () => revealPassword,
+  setStudentPassword: () => setStudentPassword,
   syncAllPasswordsToLogin: () => syncAllPasswordsToLogin
 });
 
@@ -8895,6 +8907,22 @@ var changeMyPassword = action({
       passwordEnc: encryptPassword(newPassword),
       keepToken: token2
     });
+  }
+});
+var setStudentPassword = action({
+  args: { token: v.string(), studentId: v.id("students"), newPassword: v.string() },
+  handler: async (ctx, { token: token2, studentId, newPassword }) => {
+    const { login } = await ctx.runQuery(internal.students.getStudentForTeacher, { token: token2, studentId });
+    const password = newPassword.trim();
+    if (password.length < 4) throw new ConvexError("Parol kamida 4 ta belgidan iborat bo'lsin");
+    if (password.length > 64) throw new ConvexError("Parol juda uzun (64 belgigacha)");
+    if (/\s/.test(password)) throw new ConvexError("Parolda bo'sh joy bo'lmasin");
+    const { signedOut } = await ctx.runMutation(internal.students.savePassword, {
+      studentId,
+      passwordHash: hashPassword(password),
+      passwordEnc: encryptPassword(password)
+    });
+    return { login, password, signedOut };
   }
 });
 var revealPassword = action({

@@ -30,8 +30,10 @@ export function useStudentPasswordActions() {
   const token = useAuthStore((s) => s.token)
   const changeAction = useAction(api.studentsActions.changeMyPassword)
   const revealAction = useAction(api.studentsActions.revealPassword)
+  const setAction = useAction(api.studentsActions.setStudentPassword)
   return {
     changeMyPassword: (currentPassword, newPassword) => changeAction({ token, currentPassword, newPassword }),
     revealPassword: (studentId) => revealAction({ token, studentId }),
+    setStudentPassword: (studentId, newPassword) => setAction({ token, studentId, newPassword }),
   }
 }

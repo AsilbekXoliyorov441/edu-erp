@@ -13,7 +13,9 @@ import { EmptyState } from '@/shared/ui/empty-state'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { useAuthStore } from '@/entities/session/model/store'
-import { useGiftOrders } from '@/entities/gift-order/model/store'
+import { useGiftOrderActions, useGiftOrders } from '@/entities/gift-order/model/store'
+import { Textarea } from '@/shared/ui/textarea'
+import { toast } from 'sonner'
 import { ORDER_STATUS, getReservedCoins } from '@/entities/gift-order/model/status'
 import { OrderStatusBadge } from '@/entities/gift-order/ui/OrderStatusBadge'
 import { OrderProgress } from '@/entities/gift-order/ui/OrderProgress'
@@ -52,6 +54,84 @@ function OrderComment({ order }) {
       <MessageSquareText className="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
       <span className="whitespace-pre-wrap">{order.comment}</span>
     </p>
+  )
+}
+
+/** The teacher's reply on the order, as the student sees it. */
+function TeacherNote({ order }) {
+  if (!order.teacherNote) return null
+  return (
+    <p className="flex items-start gap-1.5 rounded-lg bg-accent-soft px-2.5 py-1.5 text-xs text-fg">
+      <MessageSquareText className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
+      <span>
+        <b className="text-accent">Ustoz: </b>
+        <span className="whitespace-pre-wrap">{order.teacherNote}</span>
+      </span>
+    </p>
+  )
+}
+
+/** Teacher: write, edit or clear their note on the order (the student gets a notification). */
+function TeacherNoteEditor({ order }) {
+  const { setTeacherNote } = useGiftOrderActions()
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState(order.teacherNote ?? '')
+  const [busy, setBusy] = useState(false)
+
+  const save = async (value) => {
+    setBusy(true)
+    try {
+      await setTeacherNote(order.id, value)
+      toast.success(value.trim() ? "Izoh yuborildi — o'quvchiga xabar boradi" : "Izoh o'chirildi")
+      setEditing(false)
+    } catch (err) {
+      toast.error(err?.data ?? "Yuborib bo'lmadi")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <TeacherNote order={order} />
+        <button
+          type="button"
+          onClick={() => {
+            setText(order.teacherNote ?? '')
+            setEditing(true)
+          }}
+          className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-accent hover:underline"
+        >
+          <MessageSquareText className="size-3.5" aria-hidden="true" /> {order.teacherNote ? 'Izohni tahrirlash' : "O'quvchiga izoh yozish"}
+        </button>
+      </div>
+    )
+  }
+  return (
+    <div className="max-w-md space-y-1.5">
+      <Textarea
+        value={text}
+        maxLength={300}
+        rows={2}
+        autoFocus
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Masalan: sovg'a keyingi hafta keladi, juma kuni olib ketasan"
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => save(text)} disabled={busy || !text.trim()}>
+          Yuborish
+        </Button>
+        {order.teacherNote && (
+          <Button size="sm" variant="ghost" onClick={() => save('')} disabled={busy}>
+            O'chirish
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={busy}>
+          Bekor
+        </Button>
+      </div>
+    </div>
   )
 }
 
@@ -170,6 +250,7 @@ function TeacherOrderCard({ order, index }) {
                 </p>
               )}
               <OrderComment order={order} />
+              <TeacherNoteEditor order={order} />
               <OrderMeta order={order} />
               {(order.status === ORDER_STATUS.ORDERED || order.status === ORDER_STATUS.DELIVERED) && (
                 <OrderProgress status={order.status} className="max-w-md pt-1" />
@@ -357,6 +438,7 @@ function StudentOrders({ orders }) {
                   </div>
                   <OrderProgress status={order.status} />
                   <OrderComment order={order} />
+                  <TeacherNote order={order} />
                   {order.status === ORDER_STATUS.PENDING && (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warn-soft px-3 py-2">
                       <p className="text-xs text-fg">

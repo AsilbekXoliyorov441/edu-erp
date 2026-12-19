@@ -1798,6 +1798,9 @@ var schema_default = defineSchema({
     rejectReason: v.optional(v.string()),
     /** The student's note to the teacher when ordering (size, colour, wish…). */
     comment: v.optional(v.string()),
+    /** The teacher's reply to the student about the order ("keyingi hafta keladi"…). */
+    teacherNote: v.optional(v.string()),
+    teacherNoteAt: v.optional(v.number()),
     transactionId: v.optional(v.id("transactions"))
   }).index("by_student", ["studentId"]).index("by_center", ["centerId"]),
   /** In-app notifications. `recipientId` is a `teachers` or `students` id, matching the
@@ -1810,6 +1813,7 @@ var schema_default = defineSchema({
       v.literal("order_ordered"),
       v.literal("order_delivered"),
       v.literal("order_rejected"),
+      v.literal("order_note"),
       v.literal("pin_reset"),
       v.literal("lesson_quiz"),
       v.literal("town_warning"),
@@ -3678,7 +3682,8 @@ __export(giftOrders_exports, {
   recordPinFailure: () => recordPinFailure,
   reject: () => reject,
   resetStudentPin: () => resetStudentPin,
-  savePinHash: () => savePinHash
+  savePinHash: () => savePinHash,
+  setTeacherNote: () => setTeacherNote
 });
 
 // convex/lib/notify.js
@@ -3876,6 +3881,22 @@ var cancel = mutation({
       body: `${student.fullName} "${order.giftName}" buyurtmasini bekor qildi`,
       orderId
     });
+  }
+});
+var setTeacherNote = mutation({
+  args: { token: v.string(), orderId: v.id("giftOrders"), note: v.string() },
+  handler: async (ctx, { token: token2, orderId, note }) => {
+    const { order } = await requireOrderHandler(ctx, token2, orderId);
+    const clean2 = note.trim().slice(0, 300);
+    await ctx.db.patch(orderId, { teacherNote: clean2 || void 0, teacherNoteAt: clean2 ? Date.now() : void 0 });
+    if (clean2) {
+      await notify(ctx, [order.studentId], {
+        type: "order_note",
+        title: `Ustozdan izoh: ${order.giftName}`,
+        body: clean2,
+        orderId
+      });
+    }
   }
 });
 var markOrdered = mutation({

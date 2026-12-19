@@ -228,6 +228,24 @@ export const cancel = mutation({
 
 // ---- Teacher / admin actions ----
 
+/** Teacher writes (or clears, with an empty note) a message on the order; the student is told. */
+export const setTeacherNote = mutation({
+  args: { token: v.string(), orderId: v.id('giftOrders'), note: v.string() },
+  handler: async (ctx, { token, orderId, note }) => {
+    const { order } = await requireOrderHandler(ctx, token, orderId)
+    const clean = note.trim().slice(0, 300)
+    await ctx.db.patch(orderId, { teacherNote: clean || undefined, teacherNoteAt: clean ? Date.now() : undefined })
+    if (clean) {
+      await notify(ctx, [order.studentId], {
+        type: 'order_note',
+        title: `Ustozdan izoh: ${order.giftName}`,
+        body: clean,
+        orderId,
+      })
+    }
+  },
+})
+
 /** "Buyurtma berdim" — the gift was actually ordered: coins are deducted now. */
 export const markOrdered = mutation({
   args: { token: v.string(), orderId: v.id('giftOrders') },

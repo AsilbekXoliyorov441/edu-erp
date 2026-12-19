@@ -524,6 +524,9 @@ export default defineSchema({
     rejectReason: v.optional(v.string()),
     /** The student's note to the teacher when ordering (size, colour, wish…). */
     comment: v.optional(v.string()),
+    /** The teacher's reply to the student about the order ("keyingi hafta keladi"…). */
+    teacherNote: v.optional(v.string()),
+    teacherNoteAt: v.optional(v.number()),
     transactionId: v.optional(v.id('transactions')),
   })
     .index('by_student', ['studentId'])
@@ -539,6 +542,7 @@ export default defineSchema({
       v.literal('order_ordered'),
       v.literal('order_delivered'),
       v.literal('order_rejected'),
+      v.literal('order_note'),
       v.literal('pin_reset'),
       v.literal('lesson_quiz'),
       v.literal('town_warning'),

@@ -23,6 +23,7 @@ export function useGiftOrderActions() {
   const setPin = useAction(api.giftOrdersActions.setPin)
   const cancel = useMutation(api.giftOrders.cancel)
   const markOrdered = useMutation(api.giftOrders.markOrdered)
+  const setTeacherNote = useMutation(api.giftOrders.setTeacherNote)
   const markDelivered = useMutation(api.giftOrders.markDelivered)
   const reject = useMutation(api.giftOrders.reject)
   const resetStudentPin = useMutation(api.giftOrders.resetStudentPin)
@@ -32,6 +33,7 @@ export function useGiftOrderActions() {
     setPin: (pin, currentPin) => setPin({ token, pin, currentPin }),
     cancel: (orderId) => cancel({ token, orderId }),
     markOrdered: (orderId) => markOrdered({ token, orderId }),
+    setTeacherNote: (orderId, note) => setTeacherNote({ token, orderId, note }),
     markDelivered: (orderId) => markDelivered({ token, orderId }),
     reject: (orderId, reason) => reject({ token, orderId, reason }),
     resetStudentPin: (studentId) => resetStudentPin({ token, studentId }),

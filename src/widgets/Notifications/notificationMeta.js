@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, BookOpenCheck, Bot, Building2, CheckCircle2, Handshake, KeyRound, ListChecks, PackageCheck, ShieldAlert, ShieldCheck, ShieldX, ShoppingBag, Timer, XCircle } from 'lucide-react'
+import { AlertTriangle, Ban, BookOpenCheck, Bot, Building2, CheckCircle2, Handshake, KeyRound, ListChecks, MessageSquareText, PackageCheck, ShieldAlert, ShieldCheck, ShieldX, ShoppingBag, Timer, XCircle } from 'lucide-react'
 
 /** Icon + tone per notification type. */
 export const NOTIFICATION_META = {
@@ -7,6 +7,7 @@ export const NOTIFICATION_META = {
   order_ordered: { icon: CheckCircle2, tone: 'bg-accent-soft text-accent' },
   order_delivered: { icon: PackageCheck, tone: 'bg-ok-soft text-ok' },
   order_rejected: { icon: XCircle, tone: 'bg-danger-soft text-danger' },
+  order_note: { icon: MessageSquareText, tone: 'bg-accent-soft text-accent' },
   pin_reset: { icon: KeyRound, tone: 'bg-accent-soft text-accent' },
   lesson_quiz: { icon: ListChecks, tone: 'bg-ok-soft text-ok' },
   town_warning: { icon: ShieldAlert, tone: 'bg-danger-soft text-danger' },

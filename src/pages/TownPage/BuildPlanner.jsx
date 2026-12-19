@@ -7,7 +7,6 @@ import { Check, Loader2, X } from 'lucide-react'
 import { playSound } from '@/shared/lib/sound/gameSounds'
 import { useTownActions } from '@/entities/town/model/store'
 import { BUILDING_KINDS, PLOT_BY_ID, PLOT_SIZES, formatMoney, plotAllows, stageCost } from '@/shared/config/town'
-import { cn } from '@/shared/lib/utils'
 import { Building } from '@/pages/TownPage/scene/Buildings'
 import { buildingBox } from '@/pages/TownPage/scene/buildingInfo'
 
@@ -88,43 +87,42 @@ export function BuildPlanner({ plotId, owned, onClose }) {
   }
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-black/55 p-2 backdrop-blur-sm sm:p-4" onClick={onClose}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}  onClick={onClose}>
       <motion.div
         initial={{ scale: 0.95, y: 16 }}
         animate={{ scale: 1, y: 0 }}
         onClick={(e) => e.stopPropagation()}
-        className="grid max-h-full w-full max-w-5xl overflow-hidden rounded-3xl bg-white text-gray-900 shadow-2xl md:grid-cols-[1.3fr_1fr] dark:bg-gray-950 dark:text-gray-100"
       >
-        <div className="relative h-64 sm:h-80 md:h-[540px]">
+        <div>
           <Preview kind={kind} design={d.id} />
-          <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/50 to-transparent p-5 text-white">
+          <div>
             <AnimatePresence mode="wait">
               <motion.div key={`${kind}-${d.id}`} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <p className="text-sm font-bold opacity-80">
+                <p>
                   {k.icon} {k.name}
                 </p>
-                <h3 className="text-3xl font-black">{d.name}</h3>
-                <p className="text-sm opacity-85">{d.desc}</p>
+                <h3>{d.name}</h3>
+                <p>{d.desc}</p>
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
 
-        <div className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto p-4 md:max-h-[540px] md:p-5">
-          <div className="flex items-center justify-between">
+        <div>
+          <div>
             <div>
-              <p className="text-lg font-black">{locked ? 'Dizaynni almashtirish' : 'Nima quramiz?'}</p>
-              <p className="text-xs text-gray-500">
+              <p>{locked ? 'Dizaynni almashtirish' : 'Nima quramiz?'}</p>
+              <p>
                 Hovli №{plot.number} • {PLOT_SIZES[plot.size].name} ({plot.w}×{plot.d} m)
                 {plot.only ? ` — ${plot.note ?? "bog'dagi joyga faqat do'kon yoki rasta quriladi"}` : plot.size === 'small' ? " — kichik hovliga faqat uy, do'kon va rasta sig'adi" : ''}
               </p>
             </div>
-            <button type="button" onClick={onClose} aria-label="Yopish" className="cursor-pointer rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
-              <X className="size-5" />
+            <button type="button" onClick={onClose} aria-label="Yopish">
+              <X />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div>
             {Object.entries(BUILDING_KINDS).map(([id, b]) => (
               <button
                 key={id}
@@ -132,25 +130,21 @@ export function BuildPlanner({ plotId, owned, onClose }) {
                 onClick={() => pickKind(id)}
                 disabled={(locked && id !== kind) || !firstOk(id)}
                 title={!firstOk(id) ? (b.minW && plot.w < b.minW ? `Kamida ${b.minW} m keng hovli kerak` : `${PLOT_SIZES[plot.size].name} hovliga sig'maydi`) : undefined}
-                className={cn(
-                  'cursor-pointer rounded-2xl border-2 p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-35',
-                  kind === id ? 'border-blue-500 bg-blue-50 dark:bg-blue-500/15' : 'border-gray-200 hover:border-blue-300 dark:border-gray-800',
-                )}
               >
-                <p className="text-2xl">{b.icon}</p>
-                <p className="font-black">{b.name}</p>
-                <p className="text-[11px] leading-tight text-gray-500">{b.desc}</p>
-                <p className="mt-1 text-[11px] font-bold text-gray-600 dark:text-gray-300">
+                <p>{b.icon}</p>
+                <p>{b.name}</p>
+                <p>{b.desc}</p>
+                <p>
                   {b.maxFloors} qavatgacha{b.income ? ` • ${formatMoney(b.income)}/soat har qavat` : ''}
                 </p>
-                {!firstOk(id) && b.minW && plot.w < b.minW && <p className="text-[10px] font-bold text-rose-500">Kamida {b.minW} m keng hovli kerak</p>}
+                {!firstOk(id) && b.minW && plot.w < b.minW && <p>Kamida {b.minW} m keng hovli kerak</p>}
               </button>
             ))}
           </div>
 
-          <div className="space-y-2">
-            <p className="text-xs font-bold tracking-wider text-gray-500 uppercase">Dizayn</p>
-            <div className="grid grid-cols-2 gap-2">
+          <div>
+            <p>Dizayn</p>
+            <div>
               {k.designs.map((x) => (
                 <button
                   key={x.id}
@@ -160,20 +154,16 @@ export function BuildPlanner({ plotId, owned, onClose }) {
                     playSound('select')
                     setDesign(x.id)
                   }}
-                  className={cn(
-                    'relative cursor-pointer rounded-xl border-2 px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-35',
-                    d.id === x.id ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15' : 'border-gray-200 hover:border-emerald-300 dark:border-gray-800',
-                  )}
                 >
-                  <p className="text-sm font-black">{x.name}</p>
-                  <p className="text-[11px] text-gray-500">{x.desc}</p>
-                  {d.id === x.id && <Check className="absolute top-2 right-2 size-4 text-emerald-600" strokeWidth={3} />}
+                  <p>{x.name}</p>
+                  <p>{x.desc}</p>
+                  {d.id === x.id && <Check  strokeWidth={3} />}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="mt-auto space-y-2 rounded-2xl bg-gray-50 p-3 text-xs dark:bg-gray-900">
+          <div>
             <p>
               <b>Qanday quriladi:</b> har bosqichda imtihon topshirasiz, har bosqich +{k.step} qavat.
             </p>
@@ -186,9 +176,8 @@ export function BuildPlanner({ plotId, owned, onClose }) {
             type="button"
             onClick={save}
             disabled={busy}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 font-black text-white shadow-lg hover:bg-blue-700 disabled:opacity-60"
           >
-            {busy ? <Loader2 className="size-5 animate-spin" /> : k.icon} {locked ? 'Dizaynni saqlash' : 'Shu loyihani tanlash'}
+            {busy ? <Loader2 /> : k.icon} {locked ? 'Dizaynni saqlash' : 'Shu loyihani tanlash'}
           </button>
         </div>
       </motion.div>

@@ -26,41 +26,41 @@ const RECOMMENDED_MIN_QUESTIONS = 10
 
 function QuestionRow({ testId, question, index }) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded-xl bg-raised p-3">
-      <div className="min-w-0 flex-1 space-y-2">
-        <p className="flex items-center gap-1.5 text-xs text-muted">
+    <div>
+      <div>
+        <p>
           {index + 1}-savol
           {question.isCode && (
-            <Badge variant="secondary" className="gap-1">
-              <Code2 className="size-3" /> Kod
+            <Badge variant="secondary">
+              <Code2 /> Kod
             </Badge>
           )}
           {question.imageUrl && (
-            <Badge variant="secondary" className="gap-1">
-              <ImageIcon className="size-3" /> Rasm
+            <Badge variant="secondary">
+              <ImageIcon /> Rasm
             </Badge>
           )}
           {question.examOnly && (
-            <Badge variant="warning" className="gap-1" title="Mahallada va mustaqil testda chiqmaydi">
-              <Lock className="size-3" /> Faqat darsda
+            <Badge variant="warning"  title="Mahallada va mustaqil testda chiqmaydi">
+              <Lock /> Faqat darsda
             </Badge>
           )}
         </p>
-        {question.isCode ? <CodeBlock code={question.text} /> : <p className="text-sm text-fg">{question.text}</p>}
+        {question.isCode ? <CodeBlock code={question.text} /> : <p>{question.text}</p>}
         {question.imageUrl && (
-          <img src={question.imageUrl} alt="Savol rasmi" className="max-h-40 rounded-lg border border-line/60 object-contain" />
+          <img src={question.imageUrl} alt="Savol rasmi" />
         )}
-        <p className="text-xs text-ok">
+        <p>
           To'g'ri javob: {OPTION_LETTERS[question.correctIndex]}) {question.options[question.correctIndex]}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div>
         <QuestionFormDialog
           testId={testId}
           question={question}
           trigger={
-            <Button variant="ghost" size="icon" className="size-8 text-muted" aria-label="Savolni tahrirlash">
-              <ClipboardList className="size-4" />
+            <Button variant="ghost" size="icon"  aria-label="Savolni tahrirlash">
+              <ClipboardList />
             </Button>
           }
         />
@@ -72,19 +72,19 @@ function QuestionRow({ testId, question, index }) {
 
 function QuestionsTab({ testId, questions }) {
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted">
+    <div>
+      <div>
+        <p>
           {questions.length} ta savol
           {questions.length > 0 && questions.length < RECOMMENDED_MIN_QUESTIONS && (
-            <span className="ml-1.5 text-warn">— tavsiya etilgan {RECOMMENDED_MIN_QUESTIONS}-20 ta</span>
+            <span>— tavsiya etilgan {RECOMMENDED_MIN_QUESTIONS}-20 ta</span>
           )}
         </p>
         <QuestionFormDialog
           testId={testId}
           trigger={
-            <Button size="sm" className="gap-1.5">
-              <Plus className="size-3.5" /> Savol qo'shish
+            <Button size="sm">
+              <Plus /> Savol qo'shish
             </Button>
           }
         />
@@ -93,7 +93,7 @@ function QuestionsTab({ testId, questions }) {
       {questions.length === 0 ? (
         <EmptyState icon={ListChecks} title="Hali savol yo'q" description="Bu mavzuga birinchi savolingizni qo'shing." />
       ) : (
-        <div className="space-y-2">
+        <div>
           {questions.map((question, index) => (
             <QuestionRow key={question.id} testId={testId} question={question} index={index} />
           ))}
@@ -113,14 +113,14 @@ function GroupsTab({ testId }) {
   }
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted">Ushbu mavzuni qaysi guruhlarga ulamoqchisiz? Ulangan guruhdagi o'quvchilar bu testni "Testlar" bo'limida ko'radi.</p>
-      <div className="divide-y divide-line/50 rounded-xl border border-line/60">
+    <div>
+      <p>Ushbu mavzuni qaysi guruhlarga ulamoqchisiz? Ulangan guruhdagi o'quvchilar bu testni "Testlar" bo'limida ko'radi.</p>
+      <div>
         {groups.map((group) => {
           const checked = assignedSet.has(group.id)
           return (
-            <div key={group.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <span className="text-sm font-medium text-fg">{group.name}</span>
+            <div key={group.id}>
+              <span>{group.name}</span>
               <Switch checked={checked} onCheckedChange={(next) => (next ? assign(group.id) : unassign(group.id))} />
             </div>
           )
@@ -143,16 +143,16 @@ function ResultsTab({ testId }) {
 
   return (
     <Card>
-      <CardContent className="p-5">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
+      <CardContent>
+        <div>
+          <table>
             <thead>
-              <tr className="border-b border-line/60 text-left text-xs text-muted">
-                <th className="py-2.5 font-medium">O'quvchi</th>
-                <th className="py-2.5 font-medium">Guruh</th>
-                <th className="py-2.5 font-medium">Natija</th>
-                <th className="py-2.5 font-medium">Foiz</th>
-                <th className="py-2.5 font-medium">Sana</th>
+              <tr>
+                <th>O'quvchi</th>
+                <th>Guruh</th>
+                <th>Natija</th>
+                <th>Foiz</th>
+                <th>Sana</th>
               </tr>
             </thead>
             <tbody>
@@ -163,16 +163,16 @@ function ResultsTab({ testId }) {
                   const group = student ? groupById.get(student.groupId) : null
                   const percent = attempt.totalQuestions ? Math.round((attempt.score / attempt.totalQuestions) * 100) : 0
                   return (
-                    <tr key={attempt.id} className="border-b border-line/40 last:border-0">
-                      <td className="py-3 font-medium text-fg">{student?.fullName ?? "O'chirilgan o'quvchi"}</td>
-                      <td className="py-3 text-muted">{group?.name ?? '—'}</td>
-                      <td className="py-3 text-muted">
+                    <tr key={attempt.id}>
+                      <td>{student?.fullName ?? "O'chirilgan o'quvchi"}</td>
+                      <td>{group?.name ?? '—'}</td>
+                      <td>
                         {attempt.score}/{attempt.totalQuestions}
                       </td>
-                      <td className="py-3">
+                      <td>
                         <Badge variant={percent >= 80 ? 'success' : percent >= 50 ? 'warning' : 'destructive'}>{percent}%</Badge>
                       </td>
-                      <td className="py-3 text-muted">{formatUzDate(attempt.answeredAt, { withTime: true })}</td>
+                      <td>{formatUzDate(attempt.answeredAt, { withTime: true })}</td>
                     </tr>
                   )
                 })}
@@ -209,28 +209,28 @@ export function TestDetailPage() {
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+      <div>
+        <div>
           <Button asChild variant="ghost" size="icon">
             <Link to={ROUTES.TESTS} aria-label="Orqaga">
-              <ArrowLeft className="size-4" />
+              <ArrowLeft />
             </Link>
           </Button>
           <div>
-            <h2 className="text-lg font-semibold text-fg">{test.title}</h2>
-            <div className="flex flex-wrap gap-2 pt-1">
+            <h2>{test.title}</h2>
+            <div>
               <Badge variant="secondary">{questions.length} ta savol</Badge>
               <Badge variant="secondary">{groupIds.length} ta guruh</Badge>
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div>
           <TestFormDialog
             test={test}
             trigger={
-              <Button variant="ghost" size="icon" className="size-8 text-muted" aria-label="Mavzuni tahrirlash">
-                <ListChecks className="size-4" />
+              <Button variant="ghost" size="icon"  aria-label="Mavzuni tahrirlash">
+                <ListChecks />
               </Button>
             }
           />

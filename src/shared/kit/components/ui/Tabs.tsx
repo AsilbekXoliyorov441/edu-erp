@@ -20,8 +20,7 @@ export function Tabs<T extends string>({
   value,
   tabs,
   onChange,
-  className,
-}: {
+  }: {
   label: string;
   value: T;
   tabs: readonly Tab<T>[];
@@ -38,7 +37,7 @@ export function Tabs<T extends string>({
     refs.current[to]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className={cn("flex gap-5 border-b border-line", className)}>
+    <div role="tablist" aria-label={label}>
       {tabs.map((tab, index) => {
         const on = tab.value === value;
         return (
@@ -59,14 +58,10 @@ export function Tabs<T extends string>({
               if (event.key === "ArrowRight") move(index, 1);
               else if (event.key === "ArrowLeft") move(index, -1);
             }}
-            className={cn(
-              "-mb-px flex h-10 items-center gap-1.5 border-b-2 text-sm font-medium transition-colors",
-              on ? "border-fg text-fg" : "border-transparent text-faint hover:text-fg",
-            )}
           >
             {tab.label}
             {tab.count !== undefined && (
-              <span className={cn("num text-xs", tab.loud === true && tab.count > 0 ? "font-semibold text-danger" : "text-faint")}>
+              <span>
                 {tab.count}
               </span>
             )}

@@ -125,10 +125,9 @@ export function CommandPalette({ open, onClose, groups, actions = [], navigate, 
         // A press on the dimmed page under it closes it.
         if (event.target === dialog.current) onClose();
       }}
-      className="ui-modal m-auto mt-[12vh] w-[min(620px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line-strong bg-raised p-0 text-fg shadow-pop"
     >
-      <div className="flex items-center gap-3 border-b border-line px-4">
-        <Search size={17} aria-hidden="true" className="shrink-0 text-faint" />
+      <div>
+        <Search size={17} aria-hidden="true" />
         <input
           ref={field}
           role="combobox"
@@ -154,15 +153,14 @@ export function CommandPalette({ open, onClose, groups, actions = [], navigate, 
               pick(chosen);
             }
           }}
-          className="h-13 grow bg-transparent text-base outline-none placeholder:text-faint"
         />
       </div>
 
-      <div id={list} role="listbox" aria-label={words.placeholder} className="scrollbar-thin max-h-[min(440px,60vh)] overflow-y-auto p-2">
-        {rows.length === 0 && <p className="px-3 py-8 text-center text-sm text-faint">{words.nothing}</p>}
+      <div id={list} role="listbox" aria-label={words.placeholder}>
+        {rows.length === 0 && <p>{words.nothing}</p>}
         {sections.map(({ section, rows: part }) => (
-          <div key={section} role="group" aria-label={section === "pages" ? words.pages : words.actions} className="mb-1">
-            <p aria-hidden="true" className="px-2.5 pt-2 pb-1.5 text-xs font-medium text-faint">
+          <div key={section} role="group" aria-label={section === "pages" ? words.pages : words.actions}>
+            <p aria-hidden="true">
               {section === "pages" ? words.pages : words.actions}
             </p>
             {part.map((row) => {
@@ -181,15 +179,11 @@ export function CommandPalette({ open, onClose, groups, actions = [], navigate, 
                   onClick={() => {
                     pick(row);
                   }}
-                  className={cn(
-                    "flex h-10 cursor-pointer items-center gap-3 rounded-lg px-2.5 text-sm",
-                    on ? "bg-control text-fg" : "text-muted",
-                  )}
                 >
-                  <Icon size={16} aria-hidden={true} className={on ? "text-fg" : "text-faint"} />
-                  <span className="grow truncate">{row.label}</span>
+                  <Icon size={16} aria-hidden={true} />
+                  <span>{row.label}</span>
                   {row.hint}
-                  {on && <CornerDownLeft size={15} aria-hidden="true" className="text-faint" />}
+                  {on && <CornerDownLeft size={15} aria-hidden="true" />}
                 </div>
               );
             })}
@@ -197,8 +191,8 @@ export function CommandPalette({ open, onClose, groups, actions = [], navigate, 
         ))}
       </div>
 
-      <div aria-hidden="true" className="flex items-center gap-4 border-t border-line bg-surface px-4 py-2 text-xs text-faint">
-        <span className="flex items-center gap-1.5">
+      <div aria-hidden="true">
+        <span>
           <Kbd>
             <ArrowUp size={11} />
           </Kbd>
@@ -207,13 +201,13 @@ export function CommandPalette({ open, onClose, groups, actions = [], navigate, 
           </Kbd>
           {words.move}
         </span>
-        <span className="flex items-center gap-1.5">
+        <span>
           <Kbd>
             <CornerDownLeft size={11} />
           </Kbd>
           {words.choose}
         </span>
-        <span className="flex items-center gap-1.5">
+        <span>
           <Kbd>esc</Kbd>
           {words.close}
         </span>

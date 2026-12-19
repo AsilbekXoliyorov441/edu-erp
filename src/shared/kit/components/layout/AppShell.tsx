@@ -83,9 +83,9 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
   };
 
   return (
-    <div className="flex min-h-dvh bg-canvas text-fg">
+    <div>
       {/* Desktop: in the flow, sticky. Narrow: a drawer over the page. */}
-      <div className={cn(wide ? "sticky top-0 h-dvh" : "fixed inset-y-0 left-0 z-40 transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)]", !wide && !drawer && "-translate-x-full")}>
+      <div>
         <Sidebar
           {...sidebar}
           navigate={navigate}
@@ -98,18 +98,14 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
         // Always there under 1024 px, so it fades in and out with the drawer.
         <div
           aria-hidden="true"
-          className={cn(
-            "fixed inset-0 z-30 bg-overlay transition-opacity duration-200",
-            drawer ? "opacity-100" : "pointer-events-none opacity-0",
-          )}
           onClick={() => {
             setDrawer(false);
           }}
         />
       )}
 
-      <div className="flex min-w-0 grow flex-col">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface/80 px-5 backdrop-blur-md">
+      <div>
+        <header>
           <button
             type="button"
             onClick={() => {
@@ -119,14 +115,13 @@ export function AppShell({ actions, crumbs, bar, words, children, ...sidebar }: 
             aria-label={wide ? words.fold : words.menu}
             aria-expanded={wide ? !folded : drawer}
             aria-keyshortcuts={wide ? "Control+B" : undefined}
-            className="-ml-1 flex size-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-raised hover:text-fg"
           >
             {wide ? <PanelLeft size={16} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
           </button>
-          <div className="min-w-0 grow">{crumbs}</div>
+          <div>{crumbs}</div>
           {bar}
         </header>
-        <main className="min-w-0 grow">{children}</main>
+        <main>{children}</main>
       </div>
 
       <CommandPalette

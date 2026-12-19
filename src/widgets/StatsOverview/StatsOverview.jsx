@@ -20,7 +20,7 @@ export function StatsOverview() {
   const overview = getDashboardOverview({ groups, students, coinEntries, lessons, transactions })
 
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div>
       <Stat label="Faol o'quvchilar" value={fmt(overview.totalStudents)} />
       <Stat label="Guruhlar" value={fmt(overview.totalGroups)} />
       <Stat label="Jami berilgan coin" value={fmt(overview.totalCoinsDistributed)} />

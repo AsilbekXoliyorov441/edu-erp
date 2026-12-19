@@ -35,9 +35,9 @@ export function ImportDataButton() {
 
   return (
     <>
-      <input ref={inputRef} type="file" accept="application/json" className="hidden" onChange={handleFile} />
-      <Button variant="outline" onClick={() => inputRef.current?.click()} className="gap-1.5">
-        <Upload className="size-4" /> Tiklash (JSON)
+      <input ref={inputRef} type="file" accept="application/json"  onChange={handleFile} />
+      <Button variant="outline" onClick={() => inputRef.current?.click()}>
+        <Upload /> Tiklash (JSON)
       </Button>
     </>
   )

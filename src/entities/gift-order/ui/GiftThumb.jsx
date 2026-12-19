@@ -1,15 +1,14 @@
 import { GiftIcon } from '@/entities/gift/ui/GiftIcon'
-import { cn } from '@/shared/lib/utils'
 
 /** Square gift picture, or its icon on a coin-tinted tile when there is no image. */
-export function GiftThumb({ image, icon, name, className }) {
+export function GiftThumb({ image, icon, name }) {
   return (
-    <div className={cn('flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line/60', className)}>
+    <div>
       {image ? (
-        <img src={image} alt={name} className="size-full object-cover" loading="lazy" />
+        <img src={image} alt={name}  loading="lazy" />
       ) : (
-        <div className="flex size-full items-center justify-center bg-coin-soft text-coin">
-          <GiftIcon icon={icon} className="size-1/2" />
+        <div>
+          <GiftIcon icon={icon} />
         </div>
       )}
     </div>

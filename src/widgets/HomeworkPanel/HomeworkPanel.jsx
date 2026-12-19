@@ -23,7 +23,6 @@ import { useGroupHomeworks, useHomeworkActions, useHomeworkSubmissions } from '@
 import { HOMEWORK, homeworkLanguageFor } from '@/shared/config/constants'
 import { formatUzDayTime } from '@/shared/lib/date'
 import { parseExercises } from '@/shared/lib/homework/parseExercises'
-import { cn } from '@/shared/lib/utils'
 import { nextLessonStart, toDateTimeLocal } from '@/shared/lib/schedule'
 
 /** Default deadline: when the group's next lesson starts (two days ahead at 20:00 for a group
@@ -116,17 +115,17 @@ export function HomeworkFormDialog({ group = null, direction, heading, descripti
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{heading}</DialogTitle>
           <DialogDescription>{description ?? "O'quvchilar o'z akkauntidan topshiradi, AI tekshiradi va coin darhol tushadi."}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-1.5">
+        <div>
+          <div>
             <Label htmlFor="hw-title">Nomi</Label>
             <Input id="hw-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: Sikllar — 5 ta masala" />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div>
             {[
               { id: 'code', icon: Code2, label: 'Kod muharriri', hint: 'masalalar, kod yoziladi' },
               { id: 'files', icon: Image, label: 'Rasm yoki PDF', hint: 'daftar rasmi, hujjat' },
@@ -135,46 +134,38 @@ export function HomeworkFormDialog({ group = null, direction, heading, descripti
                 key={m.id}
                 type="button"
                 onClick={() => setMode(m.id)}
-                className={cn(
-                  'flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 text-left',
-                  mode === m.id ? 'border-accent bg-accent-soft' : 'border-line hover:bg-accent-soft',
-                )}
               >
-                <m.icon className={cn('size-5 shrink-0', mode === m.id ? 'text-accent' : 'text-muted')} />
+                <m.icon />
                 <span>
-                  <span className="block text-sm font-semibold text-fg">{m.label}</span>
-                  <span className="block text-xs text-muted">{m.hint}</span>
+                  <span>{m.label}</span>
+                  <span>{m.hint}</span>
                 </span>
               </button>
             ))}
           </div>
           {mode === 'code' ? (
             <>
-              <div className="space-y-1.5">
+              <div>
                 <Label>Dasturlash tili</Label>
-                <div className="flex flex-wrap gap-1">
+                <div>
                   {HOMEWORK.LANGUAGES.map((l) => (
                     <button
                       key={l.id}
                       type="button"
                       onClick={() => setLanguage(l.id)}
-                      className={cn(
-                        'h-9 cursor-pointer rounded-lg border px-3 text-sm font-semibold',
-                        language === l.id ? 'border-accent bg-primary text-on-primary' : 'border-line hover:bg-accent-soft',
-                      )}
                     >
                       {l.label}
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="space-y-2.5 rounded-xl border border-accent/40 bg-accent-soft/40 p-3">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-fg">
-                  <Sparkles className="size-4 text-accent" /> AI bilan tuzish
+              <div>
+                <p>
+                  <Sparkles /> AI bilan tuzish
                 </p>
                 <Input value={aiTopic} maxLength={300} onChange={(e) => setAiTopic(e.target.value)} placeholder="Mavzu, masalan: for sikli va massivlar" />
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex gap-1">
+                <div>
+                  <div>
                     {[
                       { id: 'easy', label: 'Oson' },
                       { id: 'medium', label: "O'rta" },
@@ -184,65 +175,59 @@ export function HomeworkFormDialog({ group = null, direction, heading, descripti
                         key={l.id}
                         type="button"
                         onClick={() => setAiLevel(l.id)}
-                        className={cn(
-                          'h-9 cursor-pointer rounded-lg border px-3 text-sm font-semibold',
-                          aiLevel === l.id ? 'border-accent bg-primary text-on-primary' : 'border-line bg-surface hover:bg-accent-soft',
-                        )}
                       >
                         {l.label}
                       </button>
                     ))}
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div>
                     <Input
                       type="number"
                       min={1}
                       max={HOMEWORK.MAX_EXERCISES}
                       value={aiCount}
                       onChange={(e) => setAiCount(Math.max(1, Math.min(HOMEWORK.MAX_EXERCISES, Number(e.target.value) || 1)))}
-                      className="h-9 w-16"
                     />
-                    <span className="text-sm text-muted">ta masala</span>
+                    <span>ta masala</span>
                   </div>
-                  <Button type="button" size="sm" className="ml-auto" onClick={generateWithAi} disabled={aiBusy || !aiTopic.trim()}>
-                    {aiBusy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Tuzish
+                  <Button type="button" size="sm"  onClick={generateWithAi} disabled={aiBusy || !aiTopic.trim()}>
+                    {aiBusy ? <Loader2 /> : <Sparkles />} Tuzish
                   </Button>
                 </div>
               </div>
-              <div className="space-y-1.5">
+              <div>
                 <Label htmlFor="hw-bulk">Masalalar — hammasini bitta joyga tashlang</Label>
                 <Textarea
                   id="hw-bulk"
                   value={bulk}
                   onChange={(e) => setBulk(e.target.value)}
-                  className="min-h-[180px] font-mono text-sm"
                   placeholder={"Savollarni javoblari bilan qo'ying, masalan:\n\n1. 1 dan 100 gacha sonlar yig'indisini toping\nJavob: console.log(5050)\n\n2. 5 ning karra jadvalini chiqaring\nJavob: for (let i = 1; i <= 10; i++) console.log(5 * i)"}
                 />
-                <p className="text-xs text-muted">
+                <p>
                   Raqamlar bo'yicha ajratiladi: «1.», «2)», «3-masala», «Masala 4:». Javob har savol tagida «Javob:» / «Yechim:» bilan yoki oxirida «Javoblar:» bo'limida
                   bo'lishi mumkin — o'quvchi uni faqat ishlab yuborgandan keyin ko'radi. Javobi yo'q masalaga AI o'zi namunaviy yechim yozadi.
                 </p>
               </div>
               {parsed.exercises.length > 0 && (
-                <div className="space-y-1.5 rounded-xl border border-line/70 bg-raised p-3">
+                <div>
                   {parsed.exercises.length > HOMEWORK.MAX_EXERCISES && (
-                    <p className="text-xs font-semibold text-danger">Ko'pi bilan {HOMEWORK.MAX_EXERCISES} ta masala bo'lishi mumkin</p>
+                    <p>Ko'pi bilan {HOMEWORK.MAX_EXERCISES} ta masala bo'lishi mumkin</p>
                   )}
-                  <p className="text-xs font-semibold text-fg">
+                  <p>
                     {parsed.exercises.length} ta masala aniqlandi
                     {parsed.exercises.some((e) => e.solution) ? ` · ${parsed.exercises.filter((e) => e.solution).length} tasida javob bor` : ''} · har biri ≈ {(maxCoins / parsed.exercises.length).toFixed(1).replace('.0', '')} coin
                   </p>
-                  {parsed.intro && <p className="text-xs whitespace-pre-line text-muted">Umumiy izoh: {parsed.intro}</p>}
-                  <ol className="max-h-60 list-decimal space-y-1.5 overflow-y-auto pl-5 text-xs text-fg/90">
+                  {parsed.intro && <p>Umumiy izoh: {parsed.intro}</p>}
+                  <ol>
                     {parsed.exercises.map((e, i) => (
-                      <li key={i} className="whitespace-pre-line">
+                      <li key={i}>
                         {e.text.length > 220 ? `${e.text.slice(0, 220)}…` : e.text}
                         {e.solution ? (
-                          <span className="mt-1 block rounded-md bg-ok-soft px-2 py-1 font-mono text-2xs text-ok">
+                          <span>
                             Javob: {e.solution.length > 160 ? `${e.solution.slice(0, 160)}…` : e.solution}
                           </span>
                         ) : (
-                          <span className="mt-0.5 block text-2xs text-muted">javob yo'q — AI namunaviy yechim yozadi</span>
+                          <span>javob yo'q — AI namunaviy yechim yozadi</span>
                         )}
                       </li>
                     ))}
@@ -251,25 +236,24 @@ export function HomeworkFormDialog({ group = null, direction, heading, descripti
               )}
             </>
           ) : (
-            <div className="space-y-1.5">
+            <div>
               <Label htmlFor="hw-task">Vazifa (o'quvchilar ko'radi)</Label>
-              <Textarea id="hw-task" value={task} maxLength={HOMEWORK.MAX_TASK} onChange={(e) => setTask(e.target.value)} className="min-h-[110px]" placeholder="Nima qilish kerakligini aniq yozing" />
+              <Textarea id="hw-task" value={task} maxLength={HOMEWORK.MAX_TASK} onChange={(e) => setTask(e.target.value)}  placeholder="Nima qilish kerakligini aniq yozing" />
             </div>
           )}
-          <div className="space-y-1.5">
+          <div>
             <Label htmlFor="hw-criteria">To'g'ri javoblar / baholash mezoni (ixtiyoriy, faqat AI ko'radi)</Label>
             <Textarea id="hw-criteria" value={criteria} maxLength={HOMEWORK.MAX_TASK} onChange={(e) => setCriteria(e.target.value)} placeholder="Masalan: 1) 120  2) for i in range(10)…  Kod ishlashi shart." />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
+          <div>
+            <div>
               <Label>Maksimal coin</Label>
-              <div className="flex gap-1">
+              <div>
                 {Array.from({ length: HOMEWORK.MAX_COINS }, (_, i) => i + 1).map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => setMaxCoins(n)}
-                    className={cn('h-10 flex-1 cursor-pointer rounded-lg border text-sm font-semibold', maxCoins === n ? 'border-accent bg-primary text-on-primary' : 'border-line hover:bg-accent-soft')}
                   >
                     {n}
                   </button>
@@ -277,17 +261,17 @@ export function HomeworkFormDialog({ group = null, direction, heading, descripti
               </div>
             </div>
             {withDue && (
-              <div className="space-y-1.5">
+              <div>
                 <Label htmlFor="hw-due">Topshirish muddati</Label>
                 <Input id="hw-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
-                <p className="text-xs text-muted">Odatda: keyingi dars boshlanishigacha</p>
+                <p>Odatda: keyingi dars boshlanishigacha</p>
               </div>
             )}
           </div>
         </div>
         <DialogFooter>
           <Button onClick={save} disabled={busy || !title.trim() || (mode === 'code' ? parsed.exercises.length === 0 || parsed.exercises.length > HOMEWORK.MAX_EXERCISES : !task.trim())}>
-            {busy && <Loader2 className="size-4 animate-spin" />} {submitLabel}
+            {busy && <Loader2 />} {submitLabel}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -304,7 +288,7 @@ function AssignHomeworkDialog({ group, lessonNumber, disabled }) {
       heading={`Uy vazifasi — ${lessonNumber}-dars`}
       trigger={
         <Button variant="secondary" disabled={disabled}>
-          <Plus className="size-4" /> Uy vazifasi berish
+          <Plus /> Uy vazifasi berish
         </Button>
       }
       onSubmit={async (content, dueAt) => {
@@ -323,32 +307,31 @@ const SUSPICION = {
 /** Each exercise with the student's code, how it was entered, and the AI's verdict on it. */
 function CodeAnswers({ sub, homework }) {
   return (
-    <div className="space-y-2">
+    <div>
       {homework.exercises.map((text, i) => {
         const a = sub.answers[i]
         const res = sub.exerciseResults[i]
-        const pastedShare = a && a.typed + a.pasted > 0 ? a.pasted / (a.typed + a.pasted) : 0
-        return (
-          <div key={i} className="space-y-1.5 rounded-lg border border-line/60 p-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="min-w-0 truncate text-xs font-semibold text-fg">
+                return (
+          <div key={i}>
+            <div>
+              <p>
                 {i + 1}. {text}
               </p>
               {res && <Badge variant={res.score >= 8 ? 'success' : res.score >= 5 ? 'warning' : 'destructive'}>{res.score}/10</Badge>}
             </div>
             {a ? (
               <>
-                <pre className="max-h-64 overflow-auto rounded-lg bg-[#282c34] p-3 font-mono text-xs leading-relaxed text-[#abb2bf]">{a.code || '—'}</pre>
-                <p className={cn('text-2xs', pastedShare > 0.5 ? 'font-semibold text-warn' : 'text-muted')}>
+                <pre>{a.code || '—'}</pre>
+                <p>
                   Yozdi: {a.typed} belgi · Qo'ydi (paste): {a.pasted} belgi · {Math.max(1, Math.round(a.activeMs / 60000))} daqiqa
                 </p>
               </>
             ) : (
-              <p className="text-xs text-muted">Javob yo'q</p>
+              <p>Javob yo'q</p>
             )}
             {res?.feedback && (
-              <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted">
-                <Bot className="mt-0.5 size-3.5 shrink-0 text-accent" /> {res.feedback}
+              <p>
+                <Bot /> {res.feedback}
               </p>
             )}
           </div>
@@ -380,10 +363,10 @@ function SubmissionRow({ sub, student, homework }) {
   }
 
   return (
-    <div className="space-y-2 px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-fg">{student?.fullName ?? "O'quvchi"}</span>
+    <div>
+      <div>
+        <div>
+          <span>{student?.fullName ?? "O'quvchi"}</span>
           {draft && (
             <Badge variant="secondary">
               ishlamoqda · {sub.answers.filter((a) => a.done).length}/{homework.exercises.length}
@@ -391,12 +374,12 @@ function SubmissionRow({ sub, student, homework }) {
           )}
           {sub.status === 'checking' && (
             <Badge variant="secondary">
-              <Loader2 className="size-3 animate-spin" /> tekshirilmoqda
+              <Loader2 /> tekshirilmoqda
             </Badge>
           )}
           {sub.status === 'failed' && (
             <Badge variant="destructive">
-              <XCircle className="size-3" /> xato
+              <XCircle /> xato
             </Badge>
           )}
           {sub.status === 'checked' && <Badge variant="success">{sub.score}/10</Badge>}
@@ -405,7 +388,7 @@ function SubmissionRow({ sub, student, homework }) {
           {sub.teacherEdited && <Badge variant="outline">siz tuzatdingiz</Badge>}
         </div>
         {sub.status !== 'checking' && !draft && (
-          <div className="flex items-center gap-1">
+          <div>
             {Array.from({ length: homework.maxCoins + 1 }, (_, n) => (
               <button
                 key={n}
@@ -413,41 +396,37 @@ function SubmissionRow({ sub, student, homework }) {
                 disabled={busy}
                 title={`${n} coin qo'yish`}
                 onClick={() => run(() => setCoins(sub.id, n), `${n} coin qo'yildi`)}
-                className={cn(
-                  'size-8 cursor-pointer rounded-lg text-xs font-semibold disabled:opacity-50',
-                  sub.status === 'checked' && sub.coins === n ? 'bg-warn text-warn' : 'bg-raised hover:bg-accent-soft',
-                )}
               >
                 {n}
               </button>
             ))}
             <Button size="icon" variant="ghost" disabled={busy} title="AI qayta tekshirsin" onClick={() => run(() => recheck(sub.id), 'Qayta tekshirilmoqda')}>
-              <RefreshCw className="size-4" />
+              <RefreshCw />
             </Button>
           </div>
         )}
       </div>
-      {sub.error && sub.status === 'failed' && <p className="text-xs text-danger">{sub.error}</p>}
-      {sub.aiReason && <p className="flex items-start gap-1.5 text-xs text-warn"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {sub.aiReason}</p>}
+      {sub.error && sub.status === 'failed' && <p>{sub.error}</p>}
+      {sub.aiReason && <p><AlertTriangle /> {sub.aiReason}</p>}
       {sub.feedback && (
-        <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted">
-          <Bot className="mt-0.5 size-3.5 shrink-0 text-accent" /> {sub.feedback}
+        <p>
+          <Bot /> {sub.feedback}
         </p>
       )}
       {isCode && sub.answers.length > 0 && (
         <>
-          <button type="button" onClick={() => setShowCode((v) => !v)} className="cursor-pointer text-xs font-semibold text-accent hover:underline">
+          <button type="button" onClick={() => setShowCode((v) => !v)}>
             {showCode ? 'Kodni yashirish' : "Kodni ko'rish"}
           </button>
           {showCode && <CodeAnswers sub={sub} homework={homework} />}
         </>
       )}
       {(sub.text || sub.files.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2">
-          {sub.text && <span className="max-w-full truncate rounded-lg bg-raised px-2 py-1 text-xs">“{sub.text.slice(0, 120)}{sub.text.length > 120 ? '…' : ''}”</span>}
+        <div>
+          {sub.text && <span>“{sub.text.slice(0, 120)}{sub.text.length > 120 ? '…' : ''}”</span>}
           {sub.files.map((f, i) => (
-            <a key={i} href={f.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2 py-1 text-xs font-medium text-accent hover:underline">
-              <FileText className="size-3.5" /> {f.contentType === 'application/pdf' ? 'PDF' : 'Rasm'} {i + 1}
+            <a key={i} href={f.url} target="_blank" rel="noreferrer">
+              <FileText /> {f.contentType === 'application/pdf' ? 'PDF' : 'Rasm'} {i + 1}
             </a>
           ))}
         </div>
@@ -474,72 +453,72 @@ function HomeworkItem({ homework, students }) {
   }
 
   return (
-    <div className="rounded-xl border border-line/60">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left hover:bg-accent-soft">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-fg">
+    <div>
+      <button type="button" onClick={() => setOpen((v) => !v)}>
+        <div>
+          <p>
             {homework.lessonNumber ? `${homework.lessonNumber}-dars · ` : ''}
             {homework.title}
           </p>
-          <p className="text-xs text-muted">
+          <p>
             {homework.mode === 'code' ? `${homework.exercises.length} ta masala · ` : ''}Muddat: {formatUzDayTime(homework.dueAt)} · {homework.submitted}/{students.length} topshirdi
             {homework.working > 0 ? ` · ${homework.working} ishlamoqda` : ''}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div>
           {homework.checking > 0 && <Badge variant="secondary">{homework.checking} tekshirilmoqda</Badge>}
           {homework.failed > 0 && <Badge variant="destructive">{homework.failed} xato</Badge>}
           {homework.flagged > 0 && <Badge variant="warning">{homework.flagged} AI shubha</Badge>}
           <Badge variant="coin">
-            <Coins className="size-3" /> {homework.maxCoins}
+            <Coins /> {homework.maxCoins}
           </Badge>
-          <ChevronDown className={cn('size-4 text-muted transition-transform', open && 'rotate-180')} />
+          <ChevronDown />
         </div>
       </button>
       {open && (
-        <div className="border-t border-line/60">
-          <div className="space-y-2 px-4 py-3 text-sm">
-            {homework.task && <p className="whitespace-pre-line text-fg/90">{homework.task}</p>}
+        <div>
+          <div>
+            {homework.task && <p>{homework.task}</p>}
             {homework.mode === 'code' && (
-              <ol className="list-decimal space-y-1 pl-5 text-fg/90">
+              <ol>
                 {homework.exercises.map((e, i) => (
-                  <li key={i} className="whitespace-pre-line">
+                  <li key={i}>
                     {e}
                     {homework.solutions?.[i] && (
-                      <span className="mt-1 block rounded-md bg-ok-soft px-2 py-1 font-mono text-xs whitespace-pre-wrap text-ok">Javob: {homework.solutions[i]}</span>
+                      <span>Javob: {homework.solutions[i]}</span>
                     )}
                   </li>
                 ))}
               </ol>
             )}
-            {homework.criteria && <p className="text-xs whitespace-pre-line text-muted"><b>Mezon (faqat AI ko'radi):</b> {homework.criteria}</p>}
+            {homework.criteria && <p><b>Mezon (faqat AI ko'radi):</b> {homework.criteria}</p>}
           </div>
           {subs === undefined ? (
-            <p className="px-4 py-3 text-sm text-muted">Yuklanmoqda…</p>
+            <p>Yuklanmoqda…</p>
           ) : (
-            <div className="divide-y divide-line/50 border-t border-line/60">
+            <div>
               {subs.map((s) => (
                 <SubmissionRow key={s.id} sub={s} student={byId.get(s.studentId)} homework={homework} />
               ))}
               {missing.length > 0 && (
-                <p className="px-4 py-3 text-xs text-muted">
+                <p>
                   <b>Topshirmaganlar:</b> {missing.map((s) => s.fullName).join(', ')}
                 </p>
               )}
             </div>
           )}
-          <div className="flex justify-end border-t border-line/60 px-4 py-2">
+          <div>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" variant="ghost" className="text-danger">
-                  <Trash2 className="size-4" /> O'chirish
+                <Button size="sm" variant="ghost">
+                  <Trash2 /> O'chirish
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Uy vazifasini o'chirish</AlertDialogTitle>
                   <AlertDialogDescription>
-                    <strong className="text-fg">{homework.title}</strong> o'chiriladi. O'quvchilarning topshiriqlari va ulardan tushgan coinlar ham o'chadi. Bu amalni ortga
+                    <strong>{homework.title}</strong> o'chiriladi. O'quvchilarning topshiriqlari va ulardan tushgan coinlar ham o'chadi. Bu amalni ortga
                     qaytarib bo'lmaydi.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -562,22 +541,22 @@ export function HomeworkPanel({ group, students, latestLessonNumber }) {
   const takenLatest = (list ?? []).some((h) => h.lessonNumber === latestLessonNumber)
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm text-muted">
+    <div>
+      <div>
+        <p>
           Vazifa oxirgi o'tilgan darsga beriladi. O'quvchilar o'z akkauntidan topshiradi, AI tekshiradi, izoh yozadi va "Uy vazifasi" coinini o'zi qo'yadi. AI yordamida yozilgan ish
           aniqlansa, coin yarmiga tushadi va o'quvchi ogohlantiriladi. Istalgan bahoni o'zingiz tuzatishingiz mumkin.
         </p>
         <AssignHomeworkDialog group={group} lessonNumber={latestLessonNumber} disabled={!latestLessonNumber || takenLatest} />
       </div>
-      {!latestLessonNumber && <p className="text-sm text-warn">Avval birinchi darsni o'tkazib saqlang — uy vazifasi shu darsga beriladi.</p>}
-      {takenLatest && <p className="text-sm text-muted">{latestLessonNumber}-darsga vazifa berilgan. Keyingisini yangi darsdan keyin bering.</p>}
+      {!latestLessonNumber && <p>Avval birinchi darsni o'tkazib saqlang — uy vazifasi shu darsga beriladi.</p>}
+      {takenLatest && <p>{latestLessonNumber}-darsga vazifa berilgan. Keyingisini yangi darsdan keyin bering.</p>}
       {list === undefined ? (
-        <p className="text-sm text-muted">Yuklanmoqda…</p>
+        <p>Yuklanmoqda…</p>
       ) : list.length === 0 ? (
         <EmptyState icon={BookOpenCheck} title="Hali uy vazifasi berilmagan" description="Birinchi vazifani bering — vazifa berilgan darsdan keyingi darsda uy vazifasi coinini AI qo'yadi." />
       ) : (
-        <div className="space-y-2">
+        <div>
           {list.map((h) => (
             <HomeworkItem key={h.id} homework={h} students={students} />
           ))}

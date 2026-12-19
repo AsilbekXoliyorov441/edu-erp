@@ -11,25 +11,24 @@ import { cn } from "../../lib/cn";
 export function Accordion({
   items,
   exclusive = false,
-  className,
-}: {
+  }: {
   items: readonly { id: string; title: string; hint?: ReactNode; content: ReactNode; open?: boolean }[];
   exclusive?: boolean;
   className?: string;
 }) {
   const group = exclusive ? "accordion" : undefined;
   return (
-    <div className={cn("divide-y divide-line rounded-xl border border-line bg-surface", className)}>
+    <div>
       {items.map((item) => (
-        <details key={item.id} name={group} open={item.open} className="ui-fold group">
-          <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-            <span className="flex min-w-0 grow flex-col gap-0.5">
-              <span className="text-sm font-medium">{item.title}</span>
-              {item.hint !== undefined && <span className="text-xs text-faint">{item.hint}</span>}
+        <details key={item.id} name={group} open={item.open}>
+          <summary>
+            <span>
+              <span>{item.title}</span>
+              {item.hint !== undefined && <span>{item.hint}</span>}
             </span>
-            <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-faint transition-transform duration-200 group-open:rotate-180" />
+            <ChevronDown size={16} aria-hidden="true" />
           </summary>
-          <div className="px-4 pb-4 text-sm text-muted">{item.content}</div>
+          <div>{item.content}</div>
         </details>
       ))}
     </div>

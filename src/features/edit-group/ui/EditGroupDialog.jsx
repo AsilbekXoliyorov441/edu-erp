@@ -61,12 +61,12 @@ export function EditGroupDialog({ group, trigger }) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         {trigger ?? (
-          <Button variant="ghost" size="icon" className="size-8 text-muted" aria-label="Guruhni tahrirlash">
-            <Pencil className="size-4" />
+          <Button variant="ghost" size="icon"  aria-label="Guruhni tahrirlash">
+            <Pencil />
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Guruhni tahrirlash</DialogTitle>

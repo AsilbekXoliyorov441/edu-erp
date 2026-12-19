@@ -15,7 +15,6 @@ import { formatDayKey } from '@/shared/lib/date'
 import { LessonCalendar } from '@/features/give-coin/ui/LessonCalendar'
 import { useTopics } from '@/entities/test/model/store'
 import { LESSON_QUIZ } from '@/shared/config/constants'
-import { cn } from '@/shared/lib/utils'
 
 /** Turns a `yyyy-MM-dd` day into a full ISO datetime — the day the teacher picked, combined
  * with the current time-of-day so entries within the same day still sort chronologically. */
@@ -44,22 +43,18 @@ function savedSeconds() {
   return LESSON_QUIZ.SECONDS_PER_QUESTION
 }
 
-function SecondsPicker({ value, onChange }) {
+function SecondsPicker({ onChange }) {
   return (
-    <div className="mb-4">
-      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fg">
-        <Timer className="size-4 text-accent" /> Har bir savolga vaqt
+    <div>
+      <p>
+        <Timer /> Har bir savolga vaqt
       </p>
-      <div className="grid grid-cols-4 gap-2">
+      <div>
         {LESSON_QUIZ.SECONDS_OPTIONS.map((sec) => (
           <button
             key={sec}
             type="button"
             onClick={() => onChange(sec)}
-            className={cn(
-              'h-10 rounded-xl border-2 text-sm font-semibold transition-colors',
-              value === sec ? 'border-accent bg-accent-soft text-accent' : 'border-line hover:bg-accent-soft',
-            )}
           >
             {sec}s
           </button>
@@ -84,20 +79,19 @@ function TopicPicker({ group, selected, onToggle }) {
   }, [items, query, group.id])
 
   return (
-    <div className="space-y-3">
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+    <div>
+      <div>
+        <Search />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Mavzuni qidirish"
-          className="h-10 w-full rounded-xl border border-line bg-canvas pr-3 pl-9 text-sm outline-none focus:border-accent"
         />
       </div>
-      <div className="max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
+      <div>
         {topics.length === 0 && (
-          <p className="py-6 text-center text-sm text-muted">Savollari bor mavzu topilmadi.</p>
+          <p>Savollari bor mavzu topilmadi.</p>
         )}
         {topics.map((t) => {
           const checked = selected.includes(t.id)
@@ -106,22 +100,14 @@ function TopicPicker({ group, selected, onToggle }) {
               key={t.id}
               type="button"
               onClick={() => onToggle(t.id)}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition-colors',
-                checked ? 'border-accent bg-accent-soft' : 'border-line hover:bg-accent-soft',
-              )}
             >
               <span
-                className={cn(
-                  'flex size-5 shrink-0 items-center justify-center rounded-md border-2',
-                  checked ? 'border-accent bg-primary text-on-primary' : 'border-line-strong/40',
-                )}
               >
-                {checked && <Check className="size-3.5" strokeWidth={3} />}
+                {checked && <Check  strokeWidth={3} />}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-fg">{t.title}</span>
-                <span className="text-xs text-muted">
+              <span>
+                <span>{t.title}</span>
+                <span>
                   {t.questionCount} savol{t.attached ? ' · guruhga biriktirilgan' : ''}
                 </span>
               </span>
@@ -198,11 +184,11 @@ export function StartLessonDialog({ group, onStart, disabled, lessons = [], auto
       onOpenChange={openDialog}
     >
       <DialogTrigger asChild>
-        <Button disabled={disabled} className="gap-1.5">
-          <Play className="size-4" /> Darsni boshlash
+        <Button disabled={disabled}>
+          <Play /> Darsni boshlash
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <form onSubmit={handleSubmit}>
           {step === 'day' ? (
             <>
@@ -212,25 +198,25 @@ export function StartLessonDialog({ group, onStart, disabled, lessons = [], auto
                   Qaysi kunning darsini baholaysiz? Baholangan kunlarni qayta tanlab bo'lmaydi.
                 </DialogDescription>
               </DialogHeader>
-              <div className="py-4">
+              <div>
                 {gradedToday && !day && (
-                  <p className="mb-3 flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2 text-sm font-medium text-accent">
-                    <CalendarCheck className="size-4 shrink-0" /> Bugungi dars allaqachon baholangan.
+                  <p>
+                    <CalendarCheck /> Bugungi dars allaqachon baholangan.
                   </p>
                 )}
                 <LessonCalendar group={group} lessons={lessons} selected={day} onSelect={setDay} />
               </div>
-              <DialogFooter className="items-center gap-3 sm:justify-between">
-                <p className="text-sm text-muted">
+              <DialogFooter>
+                <p>
                   {day ? (
                     <>
-                      Tanlangan: <b className="text-fg">{formatDayKey(day)}</b>
+                      Tanlangan: <b>{formatDayKey(day)}</b>
                     </>
                   ) : (
                     'Kunni tanlang'
                   )}
                 </p>
-                <Button type="submit" disabled={!day} className="gap-1.5">
+                <Button type="submit" disabled={!day}>
                   Keyingi
                 </Button>
               </DialogFooter>
@@ -238,28 +224,28 @@ export function StartLessonDialog({ group, onStart, disabled, lessons = [], auto
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <ListChecks className="size-5 text-accent" /> Savol-javob testi
+                <DialogTitle>
+                  <ListChecks /> Savol-javob testi
                 </DialogTitle>
                 <DialogDescription>
                   Qaysi mavzulardan tuzay? Har bir o'quvchiga {LESSON_QUIZ.QUESTION_COUNT} ta tasodifiy savol
                   tushadi, har biriga {seconds} soniya. Har bir to'g'ri javob — 1 coin.
                 </DialogDescription>
               </DialogHeader>
-              <div className="py-4">
+              <div>
                 <SecondsPicker value={seconds} onChange={setSeconds} />
                 <TopicPicker group={group} selected={testIds} onToggle={toggleTest} />
               </div>
-              <DialogFooter className="flex-wrap items-center gap-2 sm:justify-between">
-                <Button type="button" variant="ghost" size="sm" className="gap-1" onClick={() => setStep('day')}>
-                  <ArrowLeft className="size-4" /> Orqaga
+              <DialogFooter>
+                <Button type="button" variant="ghost" size="sm"  onClick={() => setStep('day')}>
+                  <ArrowLeft /> Orqaga
                 </Button>
-                <div className="flex gap-2">
+                <div>
                   <Button type="button" variant="outline" disabled={starting} onClick={() => start([])}>
                     Testsiz boshlash
                   </Button>
-                  <Button type="submit" disabled={testIds.length === 0 || starting} className="gap-1.5">
-                    <Play className="size-4" /> Boshlash
+                  <Button type="submit" disabled={testIds.length === 0 || starting}>
+                    <Play /> Boshlash
                   </Button>
                 </div>
               </DialogFooter>

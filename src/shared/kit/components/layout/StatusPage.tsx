@@ -21,16 +21,16 @@ export function StatusPage({
   reference?: string;
 }) {
   return (
-    <div className="flex min-h-[70dvh] flex-col items-center justify-center gap-5 px-6 py-16 text-center">
-      <p aria-hidden="true" className="num text-[5.5rem] leading-none font-semibold tracking-[-0.04em] text-line-strong">
+    <div>
+      <p aria-hidden="true">
         {code}
       </p>
-      <div className="flex max-w-md flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em]">{title}</h1>
-        {children !== undefined && <p className="text-base text-muted">{children}</p>}
+      <div>
+        <h1>{title}</h1>
+        {children !== undefined && <p>{children}</p>}
       </div>
-      {actions !== undefined && <div className="flex flex-wrap justify-center gap-2">{actions}</div>}
-      {reference !== undefined && <code className="rounded-md bg-control px-2 py-1 font-mono text-xs text-faint">{reference}</code>}
+      {actions !== undefined && <div>{actions}</div>}
+      {reference !== undefined && <code>{reference}</code>}
     </div>
   );
 }

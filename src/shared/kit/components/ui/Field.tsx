@@ -19,16 +19,16 @@ interface FieldProps {
  * A form field: the label over the control, and under it the hint or the
  * error, tied to the control by id so a screen reader says them with it.
  */
-export function Field({ label, hint, error, required = false, children, className }: FieldProps) {
+export function Field({ label, hint, error, required = false, children }: FieldProps) {
   const id = useId();
   const note = `${id}-note`;
   const said = error ?? hint;
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium text-fg">
+    <div>
+      <label htmlFor={id}>
         {label}
         {required && (
-          <span aria-hidden="true" className="ml-0.5 text-danger">
+          <span aria-hidden="true">
             *
           </span>
         )}
@@ -40,7 +40,7 @@ export function Field({ label, hint, error, required = false, children, classNam
         "aria-describedby": said === undefined ? undefined : note,
       })}
       {said !== undefined && (
-        <p id={note} className={cn("text-xs", error === undefined ? "text-faint" : "font-medium text-danger")}>
+        <p id={note}>
           {said}
         </p>
       )}

@@ -46,10 +46,9 @@ export function DeleteGroupDialog({ group, redirectAfter = false, trigger }) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 text-muted hover:text-danger"
             aria-label="Guruhni o'chirish"
           >
-            <Trash2 className="size-4" />
+            <Trash2 />
           </Button>
         )}
       </AlertDialogTrigger>
@@ -57,7 +56,7 @@ export function DeleteGroupDialog({ group, redirectAfter = false, trigger }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Guruhni o'chirish</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong className="text-fg">{group.name}</strong> butunlay o'chiriladi.
+            <strong>{group.name}</strong> butunlay o'chiriladi.
             {activeStudents.length > 0 && (
               <> Bu guruhdagi {activeStudents.length} ta o'quvchi ham faolsizlantiriladi (tarixi saqlanadi).</>
             )}{' '}

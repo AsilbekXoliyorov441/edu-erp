@@ -66,8 +66,7 @@ export function Sidebar({
   onSignOut,
   collapsed = false,
   words,
-  className,
-}: SidebarProps) {
+  }: SidebarProps) {
   const [tip, setTip] = useState<{ text: string; top: number; left: number } | null>(null);
   const point = (text: string) =>
     collapsed
@@ -92,45 +91,36 @@ export function Sidebar({
   return (
     <aside
       data-collapsed={collapsed || undefined}
-      className={cn(
-        "flex h-dvh shrink-0 flex-col border-r border-line bg-surface text-fg transition-[width] duration-200",
-        collapsed ? "w-14" : "w-64",
-        className,
-      )}
     >
       {/* The product. */}
-      <div className={cn("flex h-14 shrink-0 items-center gap-2.5", collapsed ? "justify-center" : "px-4")}>
-        <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brand to-chart-3 text-white shadow-soft">
+      <div>
+        <span>
           {brand.mark}
         </span>
         {!collapsed && (
-          <span className="flex min-w-0 items-baseline gap-2">
-            <span className="shrink-0 text-base font-semibold tracking-[-0.01em]">{brand.name}</span>
+          <span>
+            <span>{brand.name}</span>
             {brand.caption !== undefined && (
-              <span className="truncate text-sm text-faint">{brand.caption}</span>
+              <span>{brand.caption}</span>
             )}
           </span>
         )}
       </div>
 
       {/* The search: the command palette's door. */}
-      <div className={cn("shrink-0 pb-2", collapsed ? "px-2" : "px-3")}>
+      <div>
         <button
           type="button"
           onClick={onSearch}
           aria-label={collapsed ? words.search : undefined}
           aria-keyshortcuts="Control+K"
-          className={cn(
-            "flex h-8 w-full items-center gap-2 rounded-xl bg-control text-sm text-muted transition-colors hover:bg-raised hover:text-fg",
-            collapsed ? "justify-center" : "px-2.5",
-          )}
           {...point(words.search)}
         >
-          <Search size={15} aria-hidden="true" className="shrink-0" />
+          <Search size={15} aria-hidden="true" />
           {!collapsed && (
             <>
-              <span className="grow text-left">{words.search}</span>
-              <span className="flex gap-0.5" aria-hidden="true">
+              <span>{words.search}</span>
+              <span  aria-hidden="true">
                 <Kbd>Ctrl</Kbd>
                 <Kbd>K</Kbd>
               </span>
@@ -145,16 +135,15 @@ export function Sidebar({
         onScroll={() => {
           setTip(null);
         }}
-        className={cn("scrollbar-thin min-h-0 grow overflow-y-auto pt-3 pb-3", collapsed ? "px-2" : "px-3")}
       >
         {groups.map((group, index) => (
-          <section key={group.id} aria-label={group.label} className={cn(index > 0 && "mt-4")}>
+          <section key={group.id} aria-label={group.label}>
             {collapsed ? (
-              index > 0 && <div aria-hidden="true" className="mx-2 mb-3 border-t border-line" />
+              index > 0 && <div aria-hidden="true" />
             ) : (
-              <h2 className="mb-1 px-2 text-2xs font-semibold tracking-[0.06em] text-faint uppercase">{group.label}</h2>
+              <h2>{group.label}</h2>
             )}
-            <ul className="flex flex-col gap-px">
+            <ul>
               {group.items.map((item) => (
                 <li key={item.id}>
                   <Entry
@@ -172,9 +161,9 @@ export function Sidebar({
       </nav>
 
       {/* Theme, language, who is signed in. */}
-      <div className={cn("flex shrink-0 flex-col gap-3 border-t border-line", collapsed ? "items-center px-2 py-3" : "p-3")}>
+      <div>
         {!collapsed && (
-          <div className="flex items-center justify-between gap-2">
+          <div>
             <Segmented
               label={words.theme}
               size="sm"
@@ -195,13 +184,13 @@ export function Sidebar({
             />}
           </div>
         )}
-        <div className={cn("flex items-center gap-2.5", collapsed && "flex-col")}>
+        <div>
           <Avatar name={user.name} src={user.avatar ?? null} size={collapsed ? 28 : 32} />
           {!collapsed && (
-            <span className="flex min-w-0 grow flex-col">
-              <span className="num truncate text-sm font-semibold">{user.name}</span>
+            <span>
+              <span>{user.name}</span>
               {user.caption !== undefined && (
-                <span className="truncate text-xs text-faint">{user.caption}</span>
+                <span>{user.caption}</span>
               )}
             </span>
           )}
@@ -209,7 +198,6 @@ export function Sidebar({
             type="button"
             onClick={onSignOut}
             aria-label={words.signOut}
-            className="flex size-7 shrink-0 items-center justify-center rounded-lg text-faint transition-colors hover:bg-danger-soft hover:text-danger"
             {...point(words.signOut)}
           >
             <LogOut size={15} aria-hidden="true" />
@@ -221,7 +209,6 @@ export function Sidebar({
         <span
           aria-hidden="true"
           style={{ top: tip.top, left: tip.left }}
-          className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-md border border-line bg-raised px-2 py-1 text-xs font-medium whitespace-nowrap text-fg shadow-pop"
         >
           {tip.text}
         </span>
@@ -256,35 +243,25 @@ function Entry({
         event.preventDefault();
         navigate(item.href);
       }}
-      className={cn(
-        "relative flex h-10 items-center gap-3 rounded-xl text-sm transition-colors duration-150",
-        collapsed ? "justify-center" : "px-2",
-        current ? "bg-brand font-semibold text-on-brand shadow-[0_6px_16px_-6px_var(--brand)]" : "font-medium text-muted hover:bg-raised hover:text-fg",
-      )}
       {...point}
     >
       <Icon
         size={16}
         strokeWidth={1.75}
         aria-hidden="true"
-        className={cn("shrink-0", current ? "text-on-brand" : "text-faint")}
       />
       {collapsed ? (
-        <span className="sr-only">{item.label}</span>
+        <span>{item.label}</span>
       ) : (
-        <span className="grow truncate">{item.label}</span>
+        <span>{item.label}</span>
       )}
       {waiting &&
         (collapsed ? (
           <span
             aria-hidden="true"
-            className={cn(
-              "absolute top-1 right-1 size-1.5 rounded-full",
-              "bg-danger",
-            )}
           />
         ) : (
-          <Count tone={item.badge?.tone ?? "accent"} className={current ? "bg-white text-brand-deep" : item.badge?.tone === "danger" ? "bg-danger text-white" : "bg-accent-soft text-accent"}>{item.badge?.count}</Count>
+          <Count tone={item.badge?.tone ?? "accent"}>{item.badge?.count}</Count>
         ))}
     </a>
   );

@@ -11,8 +11,7 @@ export function Steps({
   current,
   onStep,
   label,
-  className,
-}: {
+  }: {
   steps: readonly { id: string; label: string }[];
   /** The index of the step on the screen. */
   current: number;
@@ -22,8 +21,8 @@ export function Steps({
   className?: string;
 }) {
   return (
-    <nav aria-label={label} className={className}>
-      <ol className="flex items-center gap-2">
+    <nav aria-label={label}>
+      <ol>
         {steps.map((step, index) => {
           const done = index < current;
           const here = index === current;
@@ -31,26 +30,22 @@ export function Steps({
             <>
               <span
                 aria-hidden="true"
-                className={cn(
-                  "num flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                  done ? "bg-accent text-on-accent" : here ? "border-2 border-accent text-accent" : "border border-line-strong text-faint",
-                )}
               >
                 {done ? <Check size={13} strokeWidth={3} /> : index + 1}
               </span>
-              <span className={cn("text-sm whitespace-nowrap max-md:sr-only", here ? "font-semibold text-fg" : done ? "text-muted" : "text-faint")}>{step.label}</span>
+              <span>{step.label}</span>
             </>
           );
           return (
-            <li key={step.id} aria-current={here ? "step" : undefined} className="flex min-w-0 items-center gap-2">
+            <li key={step.id} aria-current={here ? "step" : undefined}>
               {done && onStep !== undefined ? (
-                <button type="button" onClick={() => { onStep(index); }} className="flex items-center gap-2 rounded-md transition-opacity hover:opacity-80">
+                <button type="button" onClick={() => { onStep(index); }}>
                   {mark}
                 </button>
               ) : (
-                <span className="flex items-center gap-2">{mark}</span>
+                <span>{mark}</span>
               )}
-              {index < steps.length - 1 && <span aria-hidden="true" className={cn("h-px w-8 shrink-0 sm:w-12", done ? "bg-accent" : "bg-line-strong")} />}
+              {index < steps.length - 1 && <span aria-hidden="true" />}
             </li>
           );
         })}

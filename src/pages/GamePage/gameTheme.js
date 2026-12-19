@@ -4,10 +4,10 @@ import { GAME_HEROES, GAME_TEAMS, PHOTO_HERO_ID } from '@/shared/config/constant
 /** One color + shape + letter per answer slot, so options are recognisable at a glance (and
  * without relying on color alone). */
 export const OPTION_STYLES = [
-  { letter: 'A', icon: Triangle, bg: 'bg-blue-500', hover: 'hover:bg-blue-600', shadow: 'shadow-blue-700/40', ring: 'ring-blue-300' },
-  { letter: 'B', icon: Diamond, bg: 'bg-rose-500', hover: 'hover:bg-rose-600', shadow: 'shadow-rose-700/40', ring: 'ring-rose-300' },
-  { letter: 'C', icon: Circle, bg: 'bg-amber-500', hover: 'hover:bg-amber-600', shadow: 'shadow-amber-700/40', ring: 'ring-amber-200' },
-  { letter: 'D', icon: Square, bg: 'bg-emerald-500', hover: 'hover:bg-emerald-600', shadow: 'shadow-emerald-700/40', ring: 'ring-emerald-200' },
+  { letter: 'A', icon: Triangle },
+  { letter: 'B', icon: Diamond },
+  { letter: 'C', icon: Circle },
+  { letter: 'D', icon: Square },
 ]
 
 export function teamOf(index) {

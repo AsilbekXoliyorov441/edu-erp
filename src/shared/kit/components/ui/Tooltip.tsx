@@ -48,7 +48,6 @@ export function Tooltip({
             id={id}
             role="tooltip"
             style={{ top: place?.top ?? -9999, left: place?.left ?? -9999 }}
-            className="ui-float pointer-events-none fixed z-50 max-w-64 rounded-md border border-line-strong bg-raised px-2 py-1 text-xs font-medium text-fg shadow-pop"
           >
             {text}
           </span>,

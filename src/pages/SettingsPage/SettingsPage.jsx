@@ -14,14 +14,14 @@ export function SettingsPage() {
   const teacher = username ? { username, fullName } : null
 
   return (
-    <div className="space-y-5">
+    <div>
       {teacher && (
         <Card>
           <CardHeader>
             <CardTitle>O'qituvchi profili</CardTitle>
             <CardDescription>Shaxsiy ma'lumotlaringiz</CardDescription>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent>
             <TeacherProfileForm teacher={teacher} />
           </CardContent>
         </Card>
@@ -33,7 +33,7 @@ export function SettingsPage() {
             <CardTitle>Coin narxi{centerName ? ` — ${centerName}` : ''}</CardTitle>
             <CardDescription>1 coin necha so'mga teng — moliyaviy statistikada shu qiymat ishlatiladi</CardDescription>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent>
             <CoinPriceForm />
           </CardContent>
         </Card>
@@ -44,7 +44,7 @@ export function SettingsPage() {
           <CardTitle>Ma'lumotlar</CardTitle>
           <CardDescription>Zaxira nusxa oling, tiklang yoki tizimni qayta boshlang</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-3 pt-0">
+        <CardContent>
           <ExportDataButton />
           <ImportDataButton />
           <ResetDataDialog />

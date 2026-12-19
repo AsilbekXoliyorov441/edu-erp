@@ -29,25 +29,24 @@ export function InsuranceBox({ plotId, owned, money }) {
   }
 
   return (
-    <div className="space-y-2 rounded-xl bg-indigo-50 p-3 dark:bg-indigo-500/10">
-      <p className="flex items-center gap-1.5 text-xs font-black text-indigo-900 dark:text-indigo-200">
-        <ShieldCheck className="size-3.5" />
+    <div>
+      <p>
+        <ShieldCheck />
         {insured ? `Sug'urtalangan: ${formatMoney(insured)}` : "Mulk sug'urtasi"}
       </p>
-      <p className="text-[11px] text-indigo-900/75 dark:text-indigo-100/75">
+      <p>
         Hovli sug'urta qiymatidan arzonga sotilsa, farqini sug'urta kompaniyasi to'laydi — da'voni admin tasdiqlaydi. Badal bir
         martalik {Math.round(INSURANCE.RATE * 100)}%.
       </p>
       {full ? (
-        <p className="text-[11px] font-bold text-indigo-900 dark:text-indigo-200">✅ Joriy qiymati ({formatMoney(value)}) to'liq qoplangan.</p>
+        <p>✅ Joriy qiymati ({formatMoney(value)}) to'liq qoplangan.</p>
       ) : (
         <button
           type="button"
           onClick={insure}
           disabled={busy || owned.inDeal || money < premium}
-          className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-600 text-sm font-black text-white shadow disabled:opacity-50"
         >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : '🛡️'}
+          {busy ? <Loader2 /> : '🛡️'}
           {insured ? `Qoplamani ${formatMoney(value)} gacha oshirish` : `${formatMoney(value)} ga sug'urtalash`} • {formatMoney(premium)}
         </button>
       )}

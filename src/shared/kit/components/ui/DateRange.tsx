@@ -24,8 +24,7 @@ function Trigger({
   clear,
   controls,
   triggerRef,
-  className,
-}: {
+  }: {
   label: string;
   text: string | null;
   open: boolean;
@@ -37,7 +36,7 @@ function Trigger({
   className: string | undefined;
 }) {
   return (
-    <span className={cn("relative flex h-8 items-center rounded-lg border border-line bg-surface text-sm transition-colors hover:border-line-strong has-focus-visible:border-accent", open && "border-accent", className)}>
+    <span>
       <button
         ref={triggerRef}
         type="button"
@@ -46,13 +45,12 @@ function Trigger({
         aria-expanded={open}
         aria-controls={controls}
         onClick={onOpen}
-        className="flex h-full min-w-0 grow items-center gap-2 rounded-lg px-2.5 text-left outline-none"
       >
-        <CalendarDays size={15} aria-hidden="true" className="shrink-0 text-faint" />
-        <span className={cn("num truncate", text === null ? "text-faint" : "text-fg")}>{text ?? label}</span>
+        <CalendarDays size={15} aria-hidden="true" />
+        <span>{text ?? label}</span>
       </button>
       {onClear !== undefined && text !== null && (
-        <button type="button" onClick={onClear} aria-label={clear} className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-faint hover:bg-control hover:text-fg">
+        <button type="button" onClick={onClear} aria-label={clear}>
           <X size={13} aria-hidden="true" />
         </button>
       )}
@@ -98,8 +96,7 @@ export function DatePicker({
   min,
   max,
   clearable = false,
-  className,
-}: {
+  }: {
   value: Day | null;
   onChange: (day: Day | null) => void;
   label: string;
@@ -123,11 +120,10 @@ export function DatePicker({
         clear={words.clear}
         controls={id}
         triggerRef={button}
-        className={className}
       />
       {present &&
         createPortal(
-          <div ref={panel} id={id} data-state={state} role="dialog" aria-label={label} style={{ top: place?.top ?? -9999, left: place?.left ?? -9999 }} className="ui-float fixed z-50 rounded-xl border border-line-strong bg-raised p-3 shadow-pop">
+          <div ref={panel} id={id} data-state={state} role="dialog" aria-label={label} style={{ top: place?.top ?? -9999, left: place?.left ?? -9999 }}>
             <Calendar
               value={{ from: value, to: null }}
               words={words}
@@ -176,8 +172,7 @@ export function DateRange({
   presets = [],
   max,
   clearable = true,
-  className,
-}: {
+  }: {
   from: Day | null;
   to: Day | null;
   onChange: (next: { from: Day | null; to: Day | null }) => void;
@@ -213,16 +208,15 @@ export function DateRange({
         clear={words.clear}
         controls={id}
         triggerRef={button}
-        className={className}
       />
       {present &&
         createPortal(
-          <div ref={panel} id={id} data-state={state} role="dialog" aria-label={label} style={{ top: place?.top ?? -9999, left: place?.left ?? -9999 }} className="ui-float fixed z-50 flex gap-3 rounded-xl border border-line-strong bg-raised p-3 shadow-pop">
+          <div ref={panel} id={id} data-state={state} role="dialog" aria-label={label} style={{ top: place?.top ?? -9999, left: place?.left ?? -9999 }}>
             {presets.length > 0 && (
-              <ul className="flex w-32 flex-col gap-0.5 border-r border-line pr-3">
+              <ul>
                 {presets.map((preset) => (
                   <li key={preset.label}>
-                    <button type="button" onClick={() => { finish(preset.range()); }} className="flex h-8 w-full items-center rounded-md px-2 text-left text-sm text-muted transition-colors hover:bg-control hover:text-fg">
+                    <button type="button" onClick={() => { finish(preset.range()); }}>
                       {preset.label}
                     </button>
                   </li>

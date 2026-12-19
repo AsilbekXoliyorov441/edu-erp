@@ -25,7 +25,7 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, confirmVaria
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription asChild>
@@ -33,7 +33,7 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, confirmVaria
           </DialogDescription>
         </DialogHeader>
         {children}
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
             Bekor qilish
           </Button>
@@ -66,25 +66,25 @@ export function OrderActions({ order }) {
 
   if (order.status === ORDER_STATUS.PENDING) {
     return (
-      <div className="flex flex-wrap gap-2">
+      <div>
         <ConfirmDialog
           title="Buyurtma berdingizmi?"
           confirmLabel="Ha, buyurtma berdim"
           description={
-            <div className="space-y-2 text-sm">
+            <div>
               <p>
-                <b className="text-fg">{order.studentName}</b> uchun{' '}
-                <b className="text-fg">{order.giftName}</b> buyurtma qilinganini tasdiqlaysiz.
+                <b>{order.studentName}</b> uchun{' '}
+                <b>{order.giftName}</b> buyurtma qilinganini tasdiqlaysiz.
               </p>
               <p>
-                O'quvchi balansidan <b className="text-fg">{order.giftPrice} coin</b> yechiladi va unga xabar
+                O'quvchi balansidan <b>{order.giftPrice} coin</b> yechiladi va unga xabar
                 boradi.
               </p>
             </div>
           }
           onConfirm={() => run(() => markOrdered(order.id), 'Tasdiqlandi — coin yechildi', 'Tasdiqlab bo\'lmadi')}
           trigger={
-            <Button size="sm" className="gap-1.5" disabled={short}>
+            <Button size="sm"  disabled={short}>
               <CheckCircle2 /> Buyurtma berdim
             </Button>
           }
@@ -94,8 +94,8 @@ export function OrderActions({ order }) {
           confirmLabel="Rad etish"
           confirmVariant="destructive"
           description={
-            <p className="text-sm">
-              <b className="text-fg">{order.giftName}</b> rad etiladi. O'quvchining coinlari yechilmaydi, unga
+            <p>
+              <b>{order.giftName}</b> rad etiladi. O'quvchining coinlari yechilmaydi, unga
               sababi bilan xabar boradi.
             </p>
           }
@@ -105,12 +105,12 @@ export function OrderActions({ order }) {
             return ok
           }}
           trigger={
-            <Button size="sm" variant="outline" className="gap-1.5 text-danger hover:text-danger">
+            <Button size="sm" variant="outline">
               <XCircle /> Rad etish
             </Button>
           }
         >
-          <div className="space-y-1.5">
+          <div>
             <Label htmlFor={`reject-${order.id}`}>Sabab (ixtiyoriy)</Label>
             <Textarea
               id={`reject-${order.id}`}
@@ -132,14 +132,14 @@ export function OrderActions({ order }) {
         title="Sovg'a topshirildimi?"
         confirmLabel="Ha, topshirildi"
         description={
-          <p className="text-sm">
-            <b className="text-fg">{order.giftName}</b> <b className="text-fg">{order.studentName}</b>ga
+          <p>
+            <b>{order.giftName}</b> <b>{order.studentName}</b>ga
             qo'liga berilganini tasdiqlang.
           </p>
         }
         onConfirm={() => run(() => markDelivered(order.id), 'Topshirildi deb belgilandi', "Belgilab bo'lmadi")}
         trigger={
-          <Button size="sm" variant="secondary" className="gap-1.5">
+          <Button size="sm" variant="secondary">
             <PackageCheck /> Topshirildi
           </Button>
         }

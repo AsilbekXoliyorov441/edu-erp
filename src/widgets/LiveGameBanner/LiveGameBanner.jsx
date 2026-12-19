@@ -38,14 +38,14 @@ export function LiveGameBanner() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.div key="game" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="mb-4">
-          <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+        <motion.div key="game" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+          <div role="status">
             <Badge variant="destructive">
-              <span className="size-1.5 animate-pulse rounded-full bg-danger" aria-hidden="true" /> Jonli
+              <span  aria-hidden="true" /> Jonli
             </Badge>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-fg">{game.title}</p>
-              <p className="text-xs text-muted">
+            <div>
+              <p>{game.title}</p>
+              <p>
                 {game.status === 'lobby' ? "Ustoz o'yin xonasini ochdi." : "O'yin davom etmoqda."}
               </p>
             </div>

@@ -57,8 +57,8 @@ export function CreateCenterDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="gap-1.5">
-          <Plus className="size-4" /> Markaz qo'shish
+        <Button>
+          <Plus /> Markaz qo'shish
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -69,8 +69,8 @@ export function CreateCenterDialog() {
               Markaz yaratilgach, unga direktor tayinlang — direktor o'z markazi uchun EduSuperAdmin qo'sha oladi.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 py-4">
-            <div className="space-y-1.5">
+          <div>
+            <div>
               <Label htmlFor="center-name">Markaz nomi</Label>
               <Input
                 id="center-name"
@@ -81,8 +81,8 @@ export function CreateCenterDialog() {
                 required
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+            <div>
+              <div>
                 <Label htmlFor="center-price">Obuna narxi (so'm)</Label>
                 <Input
                   id="center-price"
@@ -94,7 +94,7 @@ export function CreateCenterDialog() {
                   required
                 />
               </div>
-              <div className="space-y-1.5">
+              <div>
                 <Label htmlFor="center-period">Muddat (kun)</Label>
                 <Input
                   id="center-period"

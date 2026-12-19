@@ -33,10 +33,10 @@ export function TeachersManagementPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{teachers.length} ta xodim</p>
-        <div className="flex items-center gap-2">
+    <div>
+      <div>
+        <p>{teachers.length} ta xodim</p>
+        <div>
           {isDirector && <CreateEduAdminDialog />}
           <CreateTeacherDialog />
         </div>
@@ -50,15 +50,15 @@ export function TeachersManagementPage() {
           action={<CreateTeacherDialog />}
         />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
+        <div>
+          <table>
             <thead>
-              <tr className="border-b border-line/60 text-left text-xs text-muted">
-                <th className="py-2.5 font-medium">Ustoz</th>
-                <th className="py-2.5 font-medium">Username</th>
-                <th className="py-2.5 font-medium">Guruhlar</th>
-                <th className="py-2.5 font-medium">Superadmin</th>
-                <th className="py-2.5" />
+              <tr>
+                <th>Ustoz</th>
+                <th>Username</th>
+                <th>Guruhlar</th>
+                <th>Superadmin</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -68,32 +68,31 @@ export function TeachersManagementPage() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: index * 0.03 }}
-                  className="border-b border-line/40 last:border-0"
                 >
-                  <td className="py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-fg">{teacher.fullName}</span>
+                  <td>
+                    <div>
+                      <span>{teacher.fullName}</span>
                       {teacher.tenantRole === TENANT_ROLES.DIRECTOR && (
-                        <Badge variant="coin" className="gap-1">
-                          <Crown className="size-3" /> Direktor
+                        <Badge variant="coin">
+                          <Crown /> Direktor
                         </Badge>
                       )}
                       {teacher.tenantRole === TENANT_ROLES.EDU_ADMIN && (
-                        <Badge variant="secondary" className="gap-1">
-                          <ShieldCheck className="size-3" /> EduSuperAdmin
+                        <Badge variant="secondary">
+                          <ShieldCheck /> EduSuperAdmin
                         </Badge>
                       )}
                     </div>
                   </td>
-                  <td className="py-3">
-                    <span className="inline-flex items-center rounded-lg bg-raised px-2 py-1 font-mono text-xs text-muted">
+                  <td>
+                    <span>
                       {teacher.username}
                     </span>
                   </td>
-                  <td className="py-3 text-muted">{teacher.groupCount} ta guruh</td>
-                  <td className="py-3">
+                  <td>{teacher.groupCount} ta guruh</td>
+                  <td>
                     {teacher.tenantRole === TENANT_ROLES.DIRECTOR ? (
-                      <span className="text-xs text-muted">—</span>
+                      <span>—</span>
                     ) : (
                       <Switch
                         checked={teacher.isSuperAdmin}
@@ -102,8 +101,8 @@ export function TeachersManagementPage() {
                       />
                     )}
                   </td>
-                  <td className="py-3">
-                    <div className="flex items-center justify-end gap-1">
+                  <td>
+                    <div>
                       {teacher.tenantRole !== TENANT_ROLES.DIRECTOR && <ResetTeacherPasswordDialog teacher={teacher} />}
                     </div>
                   </td>

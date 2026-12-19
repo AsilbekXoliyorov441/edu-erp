@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Highlight, themes } from 'prism-react-renderer'
 import { Check, Copy } from 'lucide-react'
-import { cn } from '@/shared/lib/utils'
 import { useThemeStore } from '@/shared/lib/store/themeStore'
 
 /** Syntax-highlighted code display for "kod formatida" questions — used in the question
  * editor preview, the teacher's question list, and the student quiz view alike. */
-function CodeBlock({ code, className, language = 'jsx' }) {
+function CodeBlock({ code, language = 'jsx' }) {
   const theme = useThemeStore((s) => s.theme)
   const [copied, setCopied] = useState(false)
 
@@ -17,18 +16,17 @@ function CodeBlock({ code, className, language = 'jsx' }) {
   }
 
   return (
-    <div className={cn('group relative overflow-hidden rounded-xl border border-line/60', className)}>
+    <div>
       <button
         type="button"
         onClick={handleCopy}
-        className="absolute right-2 top-2 z-10 flex size-7 items-center justify-center rounded-lg bg-control text-muted opacity-0 transition-opacity hover:text-fg group-hover:opacity-100"
         aria-label="Nusxalash"
       >
-        {copied ? <Check className="size-3.5 text-ok" /> : <Copy className="size-3.5" />}
+        {copied ? <Check /> : <Copy />}
       </button>
       <Highlight theme={theme === 'dark' ? themes.oneDark : themes.oneLight} code={code.trim()} language={language}>
-        {({ className: highlightClassName, style, tokens, getLineProps, getTokenProps }) => (
-          <pre className={cn(highlightClassName, 'overflow-x-auto px-4 py-3 text-sm')} style={style}>
+        {({ style, tokens, getLineProps, getTokenProps }) => (
+          <pre  style={style}>
             {tokens.map((line, i) => {
               const lineProps = getLineProps({ line })
               return (

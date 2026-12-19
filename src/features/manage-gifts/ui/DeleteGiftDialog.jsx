@@ -31,17 +31,16 @@ export function DeleteGiftDialog({ gift }) {
         <Button
           size="icon"
           variant="ghost"
-          className="size-8 text-muted hover:text-danger"
           aria-label="O'chirish"
         >
-          <Trash2 className="size-4" />
+          <Trash2 />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Sovg'ani o'chirish</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong className="text-fg">{gift.name}</strong> katalogdan butunlay o'chiriladi. Bu amalni
+            <strong>{gift.name}</strong> katalogdan butunlay o'chiriladi. Bu amalni
             ortga qaytarib bo'lmaydi.
           </AlertDialogDescription>
         </AlertDialogHeader>

@@ -29,13 +29,13 @@ export function CoinPriceForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:flex-row sm:items-end">
-      <div className="flex-1 space-y-1.5">
+    <form onSubmit={handleSubmit}>
+      <div>
         <Label htmlFor="coin-price">1 coin narxi (so'm)</Label>
         <Input id="coin-price" type="number" min="0" value={value} onChange={(e) => setValue(e.target.value)} placeholder="130" />
       </div>
-      <Button type="submit" disabled={submitting} className="gap-1.5">
-        <Save className="size-4" /> Saqlash
+      <Button type="submit" disabled={submitting}>
+        <Save /> Saqlash
       </Button>
     </form>
   )

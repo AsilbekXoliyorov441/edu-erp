@@ -59,8 +59,8 @@ export function CreateTeacherDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="gap-1.5">
-          <UserPlus className="size-4" /> Ustoz qo'shish
+        <Button>
+          <UserPlus /> Ustoz qo'shish
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -69,8 +69,8 @@ export function CreateTeacherDialog() {
             <DialogTitle>Yangi ustoz qo'shish</DialogTitle>
             <DialogDescription>Yaratilgan ustoz o'zi uchun guruh va o'quvchilarni mustaqil boshqaradi.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 py-4">
-            <div className="space-y-1.5">
+          <div>
+            <div>
               <Label htmlFor="teacher-fullname">To'liq ism</Label>
               <Input
                 id="teacher-fullname"
@@ -81,7 +81,7 @@ export function CreateTeacherDialog() {
                 required
               />
             </div>
-            <div className="space-y-1.5">
+            <div>
               <Label htmlFor="teacher-username">Username</Label>
               <Input
                 id="teacher-username"
@@ -91,12 +91,12 @@ export function CreateTeacherDialog() {
                 required
               />
             </div>
-            <div className="space-y-1.5">
+            <div>
               <Label htmlFor="teacher-password">Parol</Label>
-              <div className="flex gap-2">
+              <div>
                 <Input id="teacher-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <Button type="button" variant="outline" size="icon" onClick={() => setPassword(generateStudentPassword())}>
-                  <RefreshCw className="size-4" />
+                  <RefreshCw />
                 </Button>
               </div>
             </div>

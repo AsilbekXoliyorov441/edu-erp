@@ -24,22 +24,22 @@ export function RevealPasswordButton({ student }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-1.5 sm:items-end">
-      <Button size="sm" variant="outline" className="gap-1.5" onClick={handleClick} disabled={loading}>
-        {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+    <div>
+      <Button size="sm" variant="outline"  onClick={handleClick} disabled={loading}>
+        {revealed ? <EyeOff /> : <Eye />}
         {revealed ? 'Yashirish' : "Parolni ko'rish"}
       </Button>
       {revealed && (
-        <div className="rounded-lg bg-raised px-3 py-2 text-left text-xs">
+        <div>
           <p>
-            <span className="text-muted">Login: </span>
-            <span className="font-mono font-semibold text-fg">{student.login}</span>
+            <span>Login: </span>
+            <span>{student.login}</span>
           </p>
           <p>
-            <span className="text-muted">Parol: </span>
-            <span className="font-mono font-semibold text-fg">{revealed.password ?? "noma'lum"}</span>
+            <span>Parol: </span>
+            <span>{revealed.password ?? "noma'lum"}</span>
           </p>
-          <p className="mt-0.5 text-muted">
+          <p>
             {revealed.initial
               ? "Boshlang'ich parol — o'quvchi hali almashtirmagan"
               : revealed.changedAt
@@ -71,10 +71,9 @@ export function InlinePasswordReveal({ student }) {
   }
 
   return (
-    <span className="inline-flex items-center gap-1">
+    <span>
       {revealed && (
         <span
-          className="rounded-lg bg-raised px-2 py-1 font-mono text-xs font-semibold text-fg"
           title={revealed.initial ? "Boshlang'ich parol" : "O'quvchi almashtirgan parol"}
         >
           {revealed.password ?? "noma'lum"}
@@ -83,13 +82,12 @@ export function InlinePasswordReveal({ student }) {
       <Button
         variant="ghost"
         size="icon"
-        className="size-7"
         onClick={handleClick}
         disabled={loading}
         aria-label={revealed ? 'Parolni yashirish' : "Parolni ko'rish"}
         title={revealed ? 'Parolni yashirish' : "Parolni ko'rish"}
       >
-        {revealed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+        {revealed ? <EyeOff /> : <Eye />}
       </Button>
     </span>
   )

@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Meter } from '@/shared/ui/meter'
 import { CodeBlock } from '@/shared/ui/code-block'
-import { cn } from '@/shared/lib/utils'
 import { useQuizForTest, useCheckAnswer, useSubmitAttempt } from '@/entities/quiz/model/store'
 import { ROUTES } from '@/shared/config/constants'
 
@@ -91,7 +90,7 @@ export function TakeTestPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div>
       <Meter tone="progress" percent={(currentIndex / questions.length) * 100} label={`${currentIndex + 1}/${questions.length}-savol`} />
 
       <AnimatePresence mode="wait">
@@ -102,22 +101,21 @@ export function TakeTestPage() {
           exit={{ opacity: 0, x: -24 }}
           transition={{ duration: 0.25 }}
         >
-          <Card className="relative overflow-hidden">
-            <CardContent className="space-y-4 p-6">
+          <Card>
+            <CardContent>
               {currentQuestion.isCode ? (
                 <CodeBlock code={currentQuestion.text} />
               ) : (
-                <p className="text-lg font-semibold text-fg">{currentQuestion.text}</p>
+                <p>{currentQuestion.text}</p>
               )}
               {currentQuestion.imageUrl && (
                 <img
                   src={currentQuestion.imageUrl}
                   alt="Savol rasmi"
-                  className="max-h-64 w-full rounded-xl border border-line/60 object-contain"
                 />
               )}
 
-              <div className="space-y-2">
+              <div>
                 {currentQuestion.options.map((option, index) => {
                   const isSelected = selected?.index === index
                   const isCorrectOption = selected && selected.correctIndex === index
@@ -127,21 +125,13 @@ export function TakeTestPage() {
                       type="button"
                       onClick={() => handleSelect(index)}
                       disabled={Boolean(selected) || busy}
-                      className={cn(
-                        'flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed',
-                        !selected && 'border-line hover:border-accent/40 hover:bg-accent-soft',
-                        isSelected && selected.correct && 'border-ok bg-ok-soft text-ok',
-                        isSelected && !selected.correct && 'border-danger bg-danger-soft text-danger',
-                        !isSelected && isCorrectOption && 'border-ok bg-ok-soft text-ok',
-                        selected && !isSelected && !isCorrectOption && 'border-line opacity-50',
-                      )}
                     >
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-raised text-xs font-semibold">
+                      <span>
                         {OPTION_LETTERS[index]}
                       </span>
-                      <span className="min-w-0 flex-1">{option}</span>
-                      {isSelected && (selected.correct ? <CheckCircle2 className="size-5 shrink-0" /> : <XCircle className="size-5 shrink-0" />)}
-                      {!isSelected && isCorrectOption && <CheckCircle2 className="size-5 shrink-0" />}
+                      <span>{option}</span>
+                      {isSelected && (selected.correct ? <CheckCircle2 /> : <XCircle />)}
+                      {!isSelected && isCorrectOption && <CheckCircle2 />}
                     </button>
                   )
                 })}
@@ -155,12 +145,8 @@ export function TakeTestPage() {
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0, opacity: 0 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                  className={cn(
-                    'pointer-events-none absolute right-4 top-4 flex size-12 items-center justify-center rounded-full ',
-                    selected.correct ? 'bg-ok text-on-accent' : 'bg-danger text-on-accent',
-                  )}
                 >
-                  {selected.correct ? <CheckCircle2 className="size-7" /> : <XCircle className="size-7" />}
+                  {selected.correct ? <CheckCircle2 /> : <XCircle />}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -169,29 +155,25 @@ export function TakeTestPage() {
       </AnimatePresence>
 
       <Dialog open={Boolean(result)} onOpenChange={(open) => !open && navigate(ROUTES.TESTS)}>
-        <DialogContent className="text-center">
+        <DialogContent>
           {result && (
             <>
-              <DialogHeader className="items-center text-center">
+              <DialogHeader>
                 <div
-                  className={cn(
-                    'mb-2 flex size-16 items-center justify-center rounded-full',
-                    result.percent >= 50 ? 'bg-ok-soft text-ok' : 'bg-danger-soft text-danger',
-                  )}
                 >
-                  {result.percent >= 50 ? <CheckCircle2 className="size-8" /> : <XCircle className="size-8" />}
+                  {result.percent >= 50 ? <CheckCircle2 /> : <XCircle />}
                 </div>
-                <DialogTitle className="text-2xl">Test yakunlandi!</DialogTitle>
+                <DialogTitle>Test yakunlandi!</DialogTitle>
                 <DialogDescription>
                   {result.score} / {result.totalQuestions} ta savolga to'g'ri javob berdingiz
                 </DialogDescription>
               </DialogHeader>
-              <Badge variant={scoreBadgeVariant(result.percent)} className="mx-auto px-4 py-1.5 text-base">
+              <Badge variant={scoreBadgeVariant(result.percent)}>
                 {result.percent}%
               </Badge>
-              <DialogFooter className="sm:justify-center">
-                <Button variant="outline" onClick={restart} className="gap-1.5">
-                  <RotateCcw className="size-4" /> Qayta urinish
+              <DialogFooter>
+                <Button variant="outline" onClick={restart}>
+                  <RotateCcw /> Qayta urinish
                 </Button>
                 <Button onClick={() => navigate(ROUTES.TESTS)}>Yopish</Button>
               </DialogFooter>

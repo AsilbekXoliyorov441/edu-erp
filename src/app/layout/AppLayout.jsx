@@ -17,7 +17,6 @@ import { useAuthStore } from '@/entities/session/model/store'
 import { useBreadcrumbStore } from '@/shared/lib/store/breadcrumbStore'
 import { useThemeStore } from '@/shared/lib/store/themeStore'
 import { ROLES, ROUTES, TENANT_ROLES } from '@/shared/config/constants'
-import { cn } from '@/shared/lib/utils'
 
 const ROLE_LABELS = {
   [TENANT_ROLES.DIRECTOR]: 'Direktor',
@@ -71,11 +70,6 @@ const PAGE_META = {
   [ROUTES.INSURANCE]: { title: "Sug'urta da'volari", text: 'Shaharchadagi sug‘urta da’volari: ko‘rib chiqing va qaror bering.' },
   [ROUTES.TEACHERS_MANAGEMENT]: { title: 'Ustozlar', text: 'Markaz ustozlari, ularning kirish ma’lumotlari va huquqlari.' },
   [ROUTES.SETTINGS]: { title: 'Sozlamalar', text: 'Profil, coin narxi va ma’lumotlarni eksport qilish. Mavzu yon panel pastida.' },
-}
-
-/** Full-bleed pages: the 3D town and a live game fill the space under the bar. */
-function isFullBleed(pathname) {
-  return pathname === ROUTES.TOWN || (pathname.startsWith('/oyinlar/') && pathname !== ROUTES.GAMES)
 }
 
 export function AppLayout() {
@@ -132,7 +126,6 @@ export function AppLayout() {
   const roleLabel =
     role === ROLES.PLATFORM_ADMIN ? 'Platforma administratori' : role === ROLES.STUDENT ? "O'quvchi" : (ROLE_LABELS[tenantRole] ?? "O'qituvchi")
 
-  const fullBleed = isFullBleed(pathname)
   const meta = PAGE_META[pathname]
 
   return (
@@ -162,19 +155,19 @@ export function AppLayout() {
       bar={role !== ROLES.PLATFORM_ADMIN ? <NotificationBell /> : undefined}
       words={WORDS}
     >
-      <div className={cn(!fullBleed && 'mx-auto w-full max-w-[1440px] px-6 pt-6 pb-12 max-md:px-4 max-md:pt-4')}>
+      <div>
         <SilentBoundary>
           <LiveGameBanner />
         </SilentBoundary>
         <SilentBoundary>
-          <TownDealBanner className="mb-4" />
+          <TownDealBanner />
         </SilentBoundary>
         <SilentBoundary>
           <LessonQuizBanner />
         </SilentBoundary>
         <PageTransition>
           {meta && (
-            <div className="mb-6">
+            <div>
               <PageHeader title={meta.title} description={role === ROLES.STUDENT && meta.student ? meta.student : meta.text} />
             </div>
           )}

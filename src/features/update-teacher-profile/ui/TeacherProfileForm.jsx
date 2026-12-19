@@ -19,17 +19,17 @@ export function TeacherProfileForm({ teacher }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:flex-row sm:items-end">
-      <div className="flex-1 space-y-1.5">
+    <form onSubmit={handleSubmit}>
+      <div>
         <Label htmlFor="teacher-name">To'liq ism</Label>
         <Input id="teacher-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </div>
-      <div className="flex-1 space-y-1.5">
+      <div>
         <Label htmlFor="teacher-login">Login</Label>
         <Input id="teacher-login" value={teacher.username} disabled />
       </div>
-      <Button type="submit" className="gap-1.5">
-        <Save className="size-4" /> Saqlash
+      <Button type="submit">
+        <Save /> Saqlash
       </Button>
     </form>
   )

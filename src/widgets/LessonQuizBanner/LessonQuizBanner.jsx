@@ -18,12 +18,12 @@ export function LessonQuizBanner() {
   return (
     <AnimatePresence>
       {pending && !onQuizPage && (
-        <motion.div key="lesson-quiz" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="mb-4">
-          <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+        <motion.div key="lesson-quiz" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+          <div role="status">
             <Badge variant="warning">Darsda</Badge>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-fg">Savol-javob: {quiz.title}</p>
-              <p className="truncate text-xs text-muted">
+            <div>
+              <p>Savol-javob: {quiz.title}</p>
+              <p>
                 {isMobileDevice()
                   ? 'Faqat kompyuterda ochiladi — kompyuterdan kiring.'
                   : quiz.myStatus === 'active'

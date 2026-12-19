@@ -14,12 +14,12 @@ export function LessonsList({ lessons, coinEntries }) {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">{sorted.length} ta dars</p>
+    <div>
+      <div>
+        <p>{sorted.length} ta dars</p>
         <DeleteAllLessonsDialog lessons={sorted} />
       </div>
-      <div className="divide-y divide-line/50">
+      <div>
         {sorted.map((lesson, index) => {
           const entries = coinEntries.filter((e) => e.lessonId === lesson.id)
           const total = entries.reduce((sum, e) => sum + e.value, 0)
@@ -31,17 +31,16 @@ export function LessonsList({ lessons, coinEntries }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: Math.min(index * 0.02, 0.4) }}
-              className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-fg">
-                    {lesson.lessonNumber}-dars <span className="text-muted">• {getMonthLabel(lesson.monthIndex)}</span>
+              <div>
+                <div>
+                  <p>
+                    {lesson.lessonNumber}-dars <span>• {getMonthLabel(lesson.monthIndex)}</span>
                   </p>
-                  <p className="text-xs text-muted">{formatUzDate(lesson.date, { withTime: true })}</p>
+                  <p>{formatUzDate(lesson.date, { withTime: true })}</p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 pl-12 sm:pl-0">
+              <div>
                 <Badge variant="secondary">{studentCount} o'quvchi</Badge>
                 <Badge variant="coin">{total} coin</Badge>
                 <DeleteLessonDialog lesson={lesson} />

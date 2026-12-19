@@ -4,7 +4,6 @@ import { Loader2, ShieldAlert } from 'lucide-react'
 import { useMyTownDeals, useTownActions } from '@/entities/town/model/store'
 import { DEAL, dealStep, formatMoney } from '@/shared/config/town'
 import { Badge } from '@/shared/ui/badge'
-import { cn } from '@/shared/lib/utils'
 
 function useNow(ms) {
   const [now, setNow] = useState(() => Date.now())
@@ -41,22 +40,19 @@ function DealRow({ deal, now, compact }) {
 
   return (
     <div
-      className={cn(
-        'rounded-xl border border-line bg-surface px-4 py-3 text-fg',
-      )}
       role="status"
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div>
         <Badge variant={selling ? 'warning' : 'default'}>{selling ? 'Sotuv' : 'Xarid'}</Badge>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">
+        <div>
+          <p>
             {selling
               ? `${deal.label} sotilmoqda — @${deal.other}, ${formatMoney(deal.price)}`
               : `${deal.label} — @${deal.other}dan sotib olyapsiz, ${formatMoney(deal.price)}`}
           </p>
-          {!compact && <p className="text-xs text-muted">{step.title}: {step.desc}</p>}
+          {!compact && <p>{step.title}: {step.desc}</p>}
         </div>
-        <span className="num rounded-md bg-control px-2 py-0.5 text-sm font-medium">
+        <span>
           {clock(deal.closesAt - now)} qoldi
         </span>
         {selling && (
@@ -64,18 +60,17 @@ function DealRow({ deal, now, compact }) {
             type="button"
             onClick={cancel}
             disabled={busy}
-            className="flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-danger-soft px-2.5 text-xs font-medium text-danger transition-colors hover:bg-danger hover:text-on-accent disabled:opacity-60"
           >
-            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldAlert className="size-3.5" />}
+            {busy ? <Loader2 /> : <ShieldAlert />}
             Bu men emasman — bekor qilish
           </button>
         )}
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-control">
-        <div className={cn('h-full rounded-full transition-[width] duration-1000', selling ? 'bg-warn' : 'bg-accent')} style={{ width: `${Math.round(frac * 100)}%` }} />
+      <div>
+        <div  style={{ width: `${Math.round(frac * 100)}%` }} />
       </div>
       {!compact && !selling && (
-        <p className="mt-1.5 text-xs text-faint">Pulingiz bitim tugaguncha bankda saqlanadi. Egasi bekor qilsa, to'liq qaytariladi.</p>
+        <p>Pulingiz bitim tugaguncha bankda saqlanadi. Egasi bekor qilsa, to'liq qaytariladi.</p>
       )}
     </div>
   )
@@ -83,13 +78,13 @@ function DealRow({ deal, now, compact }) {
 
 /** "Your house is being sold — 52:14 left" on every page while a town deal is open, with
  * the seller's "this wasn't me" cancel button. */
-export function TownDealBanner({ compact = false, className }) {
+export function TownDealBanner({ compact = false }) {
   const deals = useMyTownDeals()
   const now = useNow(1000)
   const open = deals.filter((d) => d.closesAt > now - 60_000)
   if (open.length === 0) return null
   return (
-    <div className={cn('space-y-2', className)}>
+    <div>
       {open.map((d) => (
         <DealRow key={d.id} deal={d} now={now} compact={compact} />
       ))}

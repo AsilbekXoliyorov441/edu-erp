@@ -28,8 +28,7 @@ export function Combobox({
   placeholder,
   searchPlaceholder,
   empty,
-  className,
-}: {
+  }: {
   value: string | null;
   onChange: (value: string) => void;
   options: readonly ComboOption[];
@@ -82,16 +81,15 @@ export function Combobox({
         aria-expanded={open}
         aria-label={chosen === undefined ? label : `${label}: ${chosen.label}`}
         onClick={() => { setOpen(!open); }}
-        className={cn("flex h-8 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-left text-sm transition-colors hover:border-line-strong focus-visible:border-accent", open && "border-accent", className)}
       >
-        <span className={cn("min-w-0 grow truncate", chosen === undefined ? "text-faint" : "text-fg")}>{chosen?.label ?? placeholder}</span>
-        <ChevronsUpDown size={14} aria-hidden="true" className="shrink-0 text-faint" />
+        <span>{chosen?.label ?? placeholder}</span>
+        <ChevronsUpDown size={14} aria-hidden="true" />
       </button>
       {present &&
         createPortal(
-          <div ref={panel} data-state={state} style={{ top: place?.top ?? -9999, left: place?.left ?? -9999, width: Math.max(button.current?.offsetWidth ?? 0, 260) }} className="ui-float fixed z-50 overflow-hidden rounded-lg border border-line-strong bg-raised shadow-pop">
-            <div className="flex items-center gap-2 border-b border-line px-2.5">
-              <Search size={14} aria-hidden="true" className="shrink-0 text-faint" />
+          <div ref={panel} data-state={state} style={{ top: place?.top ?? -9999, left: place?.left ?? -9999, width: Math.max(button.current?.offsetWidth ?? 0, 260) }}>
+            <div>
+              <Search size={14} aria-hidden="true" />
               <input
                 ref={field}
                 role="combobox"
@@ -111,11 +109,10 @@ export function Combobox({
                   else if (event.key === "Enter") { event.preventDefault(); pick(found[active]); }
                   else if (event.key === "Escape") { event.preventDefault(); setOpen(false); button.current?.focus(); }
                 }}
-                className="h-9 grow bg-transparent text-sm outline-none placeholder:text-faint"
               />
             </div>
-            <div id={id} role="listbox" aria-label={label} className="scrollbar-thin max-h-64 overflow-y-auto p-1">
-              {found.length === 0 && <p className="px-2 py-6 text-center text-sm text-faint">{empty}</p>}
+            <div id={id} role="listbox" aria-label={label}>
+              {found.length === 0 && <p>{empty}</p>}
               {found.map((option, index) => (
                 <div
                   key={option.value}
@@ -124,13 +121,12 @@ export function Combobox({
                   aria-selected={option.value === value}
                   onMouseMove={() => { setActive(index); }}
                   onClick={() => { pick(option); }}
-                  className={cn("flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5", index === active && "bg-control")}
                 >
-                  <span className="flex min-w-0 grow flex-col">
-                    <span className="truncate text-sm text-fg">{option.label}</span>
-                    {option.caption !== undefined && <span className="num truncate text-xs text-faint">{option.caption}</span>}
+                  <span>
+                    <span>{option.label}</span>
+                    {option.caption !== undefined && <span>{option.caption}</span>}
                   </span>
-                  {option.value === value && <Check size={15} aria-hidden="true" className="shrink-0 text-accent" />}
+                  {option.value === value && <Check size={15} aria-hidden="true" />}
                 </div>
               ))}
             </div>

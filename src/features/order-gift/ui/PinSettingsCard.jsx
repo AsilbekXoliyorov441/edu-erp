@@ -44,24 +44,24 @@ function PinDialog({ hasPin, trigger }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-sm">
+      <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{hasPin ? "PIN-kodni o'zgartirish" : "PIN-kod o'rnatish"}</DialogTitle>
             <DialogDescription>4–6 ta raqam. 1111 yoki 1234 kabi oddiy kodlar qabul qilinmaydi.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 py-4">
+          <div>
             {hasPin && (
-              <div className="space-y-1.5">
+              <div>
                 <Label htmlFor="pin-current">Joriy PIN</Label>
                 <PinInput id="pin-current" value={currentPin} onChange={setCurrentPin} placeholder="••••" autoFocus />
               </div>
             )}
-            <div className="space-y-1.5">
+            <div>
               <Label htmlFor="pin-new">Yangi PIN</Label>
               <PinInput id="pin-new" value={pin} onChange={setPin} placeholder="••••" autoFocus={!hasPin} />
             </div>
-            <div className="space-y-1.5">
+            <div>
               <Label htmlFor="pin-repeat">Yangi PIN-ni takrorlang</Label>
               <PinInput id="pin-repeat" value={repeat} onChange={setRepeat} placeholder="••••" />
             </div>
@@ -85,22 +85,17 @@ export function PinSettingsCard() {
 
   return (
     <Card>
-      <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
+      <CardContent>
+        <div>
           <div
-            className={
-              hasPin
-                ? 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-ok-soft text-ok'
-                : 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-warn-soft text-warn'
-            }
           >
-            {hasPin ? <ShieldCheck className="size-5" /> : <ShieldAlert className="size-5" />}
+            {hasPin ? <ShieldCheck /> : <ShieldAlert />}
           </div>
           <div>
-            <p className="font-semibold text-fg">
+            <p>
               Xarid PIN-kodi {hasPin ? "o'rnatilgan" : "o'rnatilmagan"}
             </p>
-            <p className="text-sm text-muted">
+            <p>
               Har bir buyurtma faqat shu kod bilan tasdiqlanadi. Kodni hech kimga aytmang — hisobingizga kirgan boshqa
               odam ham u bilmasa sovg'a buyurtma qila olmaydi.
             </p>
@@ -109,8 +104,8 @@ export function PinSettingsCard() {
         <PinDialog
           hasPin={hasPin}
           trigger={
-            <Button variant={hasPin ? 'outline' : 'default'} className="shrink-0 gap-1.5">
-              <KeyRound className="size-4" /> {hasPin ? "O'zgartirish" : "O'rnatish"}
+            <Button variant={hasPin ? 'outline' : 'default'}>
+              <KeyRound /> {hasPin ? "O'zgartirish" : "O'rnatish"}
             </Button>
           }
         />

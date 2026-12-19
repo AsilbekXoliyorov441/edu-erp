@@ -10,20 +10,20 @@ export function Crumbs({
   steps: readonly { label: string; href?: string; onOpen?: () => void }[];
 }) {
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+    <nav aria-label="Breadcrumb">
       {icon !== undefined && (
-        <span aria-hidden="true" className="shrink-0 text-faint [&_svg]:size-[15px]">
+        <span aria-hidden="true">
           {icon}
         </span>
       )}
-      <ol className="flex min-w-0 items-center gap-1.5">
+      <ol>
         {steps.map((step, index) => {
           const last = index === steps.length - 1;
           return (
-            <li key={step.label} className="flex min-w-0 items-center gap-1.5">
-              {index > 0 && <ChevronRight size={13} aria-hidden="true" className="shrink-0 text-faint" />}
+            <li key={step.label}>
+              {index > 0 && <ChevronRight size={13} aria-hidden="true" />}
               {last || step.href === undefined ? (
-                <span aria-current={last ? "page" : undefined} className={last ? "truncate font-medium text-fg" : "truncate text-faint"}>
+                <span aria-current={last ? "page" : undefined}>
                   {step.label}
                 </span>
               ) : (
@@ -34,7 +34,6 @@ export function Crumbs({
                     event.preventDefault();
                     step.onOpen();
                   }}
-                  className="truncate text-faint transition-colors hover:text-fg"
                 >
                   {step.label}
                 </a>

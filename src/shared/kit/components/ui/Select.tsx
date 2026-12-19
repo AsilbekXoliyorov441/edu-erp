@@ -17,27 +17,19 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
  * options with typing, use a Combobox.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { options, placeholder, inlineLabel, className, ...rest },
+  { options, placeholder, inlineLabel, ...rest },
   ref,
 ) {
   return (
     <span
-      className={cn(
-        "relative flex h-8 items-center rounded-lg border border-line bg-surface text-sm transition-colors focus-within:border-accent hover:border-line-strong has-aria-invalid:border-danger",
-        className,
-      )}
     >
       {inlineLabel !== undefined && (
-        <span aria-hidden="true" className="pointer-events-none pl-2.5 text-faint">
+        <span aria-hidden="true">
           {inlineLabel}
         </span>
       )}
       <select
         ref={ref}
-        className={cn(
-          "h-full min-w-0 grow cursor-pointer appearance-none bg-transparent pr-8 text-fg outline-none",
-          inlineLabel === undefined ? "pl-2.5" : "pl-1.5 font-medium",
-        )}
         {...rest}
       >
         {placeholder !== undefined && <option value="">{placeholder}</option>}
@@ -47,7 +39,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           </option>
         ))}
       </select>
-      <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-2.5 text-faint" />
+      <ChevronDown size={15} aria-hidden="true" />
     </span>
   );
 });

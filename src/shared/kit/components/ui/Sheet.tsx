@@ -46,25 +46,21 @@ export function Sheet({
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className={cn(
-        "ui-sheet fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh max-w-[calc(100vw-2rem)] border-l border-line-strong bg-surface p-0 text-fg shadow-pop",
-        width === "md" ? "w-[440px]" : "w-[640px]",
-      )}
     >
-      <div className="flex h-full flex-col">
-        <div className="flex items-start gap-3 border-b border-line px-5 py-4">
-          <div className="flex min-w-0 grow flex-col gap-1">
-            <h2 id={titleId} className="text-lg font-semibold">
+      <div>
+        <div>
+          <div>
+            <h2 id={titleId}>
               {title}
             </h2>
-            {description !== undefined && <div className="text-sm text-muted">{description}</div>}
+            {description !== undefined && <div>{description}</div>}
           </div>
-          <button type="button" onClick={onClose} aria-label={closeLabel} className="-mr-1 flex size-7 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-raised hover:text-fg">
+          <button type="button" onClick={onClose} aria-label={closeLabel}>
             <X size={16} aria-hidden="true" />
           </button>
         </div>
-        <div className="scrollbar-thin min-h-0 grow overflow-y-auto px-5 py-4">{children}</div>
-        {footer !== undefined && <div className="flex justify-end gap-2 border-t border-line bg-canvas px-5 py-3">{footer}</div>}
+        <div>{children}</div>
+        {footer !== undefined && <div>{footer}</div>}
       </div>
     </dialog>
   );

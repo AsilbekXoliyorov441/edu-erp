@@ -44,8 +44,8 @@ export function ResetTeacherPasswordDialog({ teacher }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8" aria-label="Parolni tiklash">
-          <KeyRound className="size-4" />
+        <Button variant="ghost" size="icon"  aria-label="Parolni tiklash">
+          <KeyRound />
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -56,12 +56,12 @@ export function ResetTeacherPasswordDialog({ teacher }) {
               {teacher.fullName} ({teacher.username}) uchun yangi parol o'rnatiladi.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5 py-4">
+          <div>
             <Label htmlFor="reset-password">Yangi parol</Label>
-            <div className="flex gap-2">
+            <div>
               <Input id="reset-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
               <Button type="button" variant="outline" size="icon" onClick={() => setPassword(generateStudentPassword())}>
-                <RefreshCw className="size-4" />
+                <RefreshCw />
               </Button>
             </div>
           </div>

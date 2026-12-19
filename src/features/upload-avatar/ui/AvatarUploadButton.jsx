@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Camera, Loader2, Trash2 } from 'lucide-react'
 import { useAvatarUpload } from '@/features/upload-avatar/model/useAvatarUpload'
-import { cn } from '@/shared/lib/utils'
 
 /** Hidden file input + a trigger. `children(open, busy)` renders a custom trigger; without it a
  * small camera badge is shown (meant to sit on the corner of an avatar). */
-export function AvatarUploadButton({ children, onUploaded, className }) {
+export function AvatarUploadButton({ children, onUploaded }) {
   // The input element is kept in state (not a ref) so `open` can be handed to render props.
   const [input, setInput] = useState(null)
   const { upload, busy } = useAvatarUpload()
@@ -17,7 +16,6 @@ export function AvatarUploadButton({ children, onUploaded, className }) {
         ref={setInput}
         type="file"
         accept="image/*"
-        className="hidden"
         onChange={async (e) => {
           const file = e.target.files?.[0]
           e.target.value = ''
@@ -34,31 +32,23 @@ export function AvatarUploadButton({ children, onUploaded, className }) {
           disabled={busy}
           aria-label="Rasm yuklash"
           title="Rasm yuklash"
-          className={cn(
-            'flex size-8 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-canvas transition-transform hover:scale-110 disabled:opacity-60',
-            className,
-          )}
         >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
+          {busy ? <Loader2 /> : <Camera />}
         </button>
       )}
     </>
   )
 }
 
-export function AvatarRemoveButton({ className }) {
+export function AvatarRemoveButton() {
   const { remove, busy } = useAvatarUpload()
   return (
     <button
       type="button"
       onClick={remove}
       disabled={busy}
-      className={cn(
-        'flex cursor-pointer items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-danger disabled:opacity-60',
-        className,
-      )}
     >
-      <Trash2 className="size-3.5" /> Rasmni o'chirish
+      <Trash2 /> Rasmni o'chirish
     </button>
   )
 }

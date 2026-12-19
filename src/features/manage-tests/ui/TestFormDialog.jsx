@@ -7,7 +7,6 @@ import { Label } from '@/shared/ui/label'
 import { useTopics } from '@/entities/test/model/store'
 import { DEFAULT_SECTION, getTestSection, getTestSubject, inferTestSubject } from '@/entities/test/lib/subject'
 import { TEST_SUBJECTS } from '@/shared/config/constants'
-import { cn } from '@/shared/lib/utils'
 
 /** Mounted only while the dialog is open, so its field state always starts fresh from `test`. */
 function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
@@ -52,8 +51,8 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
           Mavzu nomini kiriting, so'ng unga savollar qo'shib, xohlagan guruhlaringizga ulashingiz mumkin.
         </DialogDescription>
       </DialogHeader>
-      <div className="space-y-4 py-4">
-        <div className="space-y-1.5">
+      <div>
+        <div>
         <Label htmlFor="test-title">Mavzu nomi</Label>
         <Input
           id="test-title"
@@ -64,9 +63,9 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
           required
         />
         </div>
-        <div className="space-y-1.5">
+        <div>
           <Label>Fan</Label>
-          <div role="radiogroup" aria-label="Fan" className="flex flex-wrap gap-1.5">
+          <div role="radiogroup" aria-label="Fan">
             {TEST_SUBJECTS.map((s) => {
               const active = subject === s.key
               return (
@@ -76,23 +75,19 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setPicked(s.key)}
-                  className={cn(
-                    'flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors',
-                    active ? 'text-on-accent' : 'border-line bg-canvas text-muted hover:bg-raised',
-                  )}
                   style={active ? { backgroundColor: s.color, borderColor: s.color } : undefined}
                 >
-                  {!active && <span className="size-2 rounded-full" style={{ backgroundColor: s.color }} />}
+                  {!active && <span  style={{ backgroundColor: s.color }} />}
                   {s.label}
                 </button>
               )
             })}
           </div>
-          {!picked && <p className="text-xs text-muted">Nomiga qarab tanlandi — kerak bo'lsa o'zgartiring.</p>}
+          {!picked && <p>Nomiga qarab tanlandi — kerak bo'lsa o'zgartiring.</p>}
         </div>
-        <div className="space-y-1.5">
+        <div>
           <Label htmlFor="test-section">
-            Bo'lim <span className="font-normal text-muted">(ixtiyoriy)</span>
+            Bo'lim <span>(ixtiyoriy)</span>
           </Label>
           <Input
             id="test-section"
@@ -102,25 +97,19 @@ function TestFormBody({ test, defaultSubject, defaultSection, onDone }) {
             maxLength={60}
           />
           {knownSections.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div>
               {knownSections.map((name) => (
                 <button
                   key={name}
                   type="button"
                   onClick={() => setSection(name)}
-                  className={cn(
-                    'h-7 cursor-pointer rounded-full border px-2.5 text-xs font-medium transition-colors',
-                    section.trim() === name
-                      ? 'border-accent bg-primary text-on-primary'
-                      : 'border-line text-muted hover:bg-raised',
-                  )}
                 >
                   {name}
                 </button>
               ))}
             </div>
           )}
-          <p className="text-xs text-muted">Bo'sh qolsa, mavzu “{DEFAULT_SECTION}” bo'limida turadi.</p>
+          <p>Bo'sh qolsa, mavzu “{DEFAULT_SECTION}” bo'limida turadi.</p>
         </div>
       </div>
       <DialogFooter>

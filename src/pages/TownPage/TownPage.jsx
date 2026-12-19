@@ -42,7 +42,6 @@ import {
   stageCost,
   formatMoney,
 } from '@/shared/config/town'
-import { cn } from '@/shared/lib/utils'
 import { SoundToggle } from '@/pages/GamePage/gameUi'
 import { TownScene } from '@/pages/TownPage/scene/TownScene'
 import { CarShop } from '@/pages/TownPage/CarShop'
@@ -120,15 +119,15 @@ function useNow(intervalMs = 15_000) {
   return now
 }
 
-function Glass({ className, children }) {
+function Glass({ children }) {
   return (
-    <div className={cn('rounded-2xl bg-white/85 text-gray-900 shadow-xl ring-1 ring-black/5 backdrop-blur-md dark:bg-gray-900/85 dark:text-gray-100 dark:ring-white/10', className)}>
+    <div>
       {children}
     </div>
   )
 }
 
-function HudButton({ onClick, children, title, active, className, disabled }) {
+function HudButton({ onClick, children, title, disabled }) {
   return (
     <button
       type="button"
@@ -136,11 +135,6 @@ function HudButton({ onClick, children, title, active, className, disabled }) {
       title={title}
       aria-label={title}
       disabled={disabled}
-      className={cn(
-        'flex h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-bold shadow-lg ring-1 ring-black/5 backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-        active ? 'bg-blue-600 text-white' : 'bg-white/85 text-gray-900 hover:bg-white dark:bg-gray-900/85 dark:text-gray-100',
-        className,
-      )}
     >
       {children}
     </button>
@@ -148,20 +142,16 @@ function HudButton({ onClick, children, title, active, className, disabled }) {
 }
 
 /** A big thumb-sized button in the phone dock. */
-function DockButton({ onClick, icon, label, tone = '', disabled = false, badge = null }) {
+function DockButton({ onClick, icon, label, disabled = false, badge = null }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={cn(
-        'relative flex h-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-black tracking-tight tabular-nums transition-transform active:scale-95 disabled:opacity-60',
-        tone || 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100',
-      )}
     >
-      <span className="text-xl leading-none">{icon}</span>
-      <span className="max-w-full truncate px-1">{label}</span>
-      {badge && <span className="absolute -top-1 -right-1 rounded-full bg-yellow-400 px-1.5 text-[10px] font-black text-yellow-950">{badge}</span>}
+      <span>{icon}</span>
+      <span>{label}</span>
+      {badge && <span>{badge}</span>}
     </button>
   )
 }
@@ -183,50 +173,46 @@ function JoinCard() {
       initial={{ opacity: 0, y: 30, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-      className="w-full max-w-md"
     >
-      <Glass className="space-y-5 p-6 sm:p-8">
-        <div className="space-y-1 text-center">
-          <div className="mx-auto mb-3 flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg">
-            <Building2 className="size-8" />
+      <Glass>
+        <div>
+          <div>
+            <Building2 />
           </div>
-          <h2 className="text-2xl font-black">Shaharchaga xush kelibsiz!</h2>
-          <p className="text-sm text-gray-600 dark:text-gray-300">
+          <h2>Shaharchaga xush kelibsiz!</h2>
+          <p>
             Hovli sotib oling, uy quring, mashina oling. Boshlash uchun sizga <b>{formatMoney(TOWN.START_MONEY)}</b> beriladi.
           </p>
         </div>
         <form
-          className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault()
             if (valid) join()
           }}
         >
-          <label className="block space-y-1.5">
-            <span className="text-sm font-semibold">Username</span>
-            <div className="flex h-12 items-center rounded-xl border-2 border-gray-200 bg-white px-3 focus-within:border-blue-500 dark:border-gray-700 dark:bg-gray-950">
-              <span className="text-gray-400">@</span>
+          <label>
+            <span>Username</span>
+            <div>
+              <span>@</span>
               <input
                 autoFocus
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value.replace(/\s/g, ''))}
                 maxLength={16}
                 placeholder="masalan: ali_2010"
-                className="h-full flex-1 bg-transparent px-1 text-base font-semibold outline-none"
               />
             </div>
-            <span className="text-xs text-gray-500">3–16 ta lotin harf, raqam yoki _</span>
+            <span>3–16 ta lotin harf, raqam yoki _</span>
           </label>
-          <div className="space-y-1.5">
-            <span className="text-sm font-semibold">Rangingiz</span>
-            <div className="flex flex-wrap gap-2">
+          <div>
+            <span>Rangingiz</span>
+            <div>
               {PLAYER_COLORS.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
                   aria-label={c}
-                  className={cn('size-9 cursor-pointer rounded-full shadow transition-transform hover:scale-110', color === c && 'ring-4 ring-blue-500/50 ring-offset-2')}
                   style={{ background: c }}
                 />
               ))}
@@ -236,9 +222,8 @@ function JoinCard() {
             type="submit"
             disabled={!valid || joining}
             whileTap={{ scale: 0.97 }}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 text-base font-black text-white shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {joining ? <Loader2 className="size-5 animate-spin" /> : <Home className="size-5" />} Shaharchaga kirish
+            {joining ? <Loader2 /> : <Home />} Shaharchaga kirish
           </motion.button>
         </form>
       </Glass>
@@ -248,7 +233,6 @@ function JoinCard() {
 
 /* ---------------------------------------------------------------- panels -------------- */
 
-const BTN = 'flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl font-black text-white shadow-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50'
 
 function fmtLeft(ms) {
   const min = Math.ceil(ms / 60_000)
@@ -270,16 +254,16 @@ function ShopItems({ place, me }) {
       ? me.builderKits > 0 && `🧰 Sizda ${me.builderKits} ta qurilish to'plami`
       : me.scholarUntil > now && `📚 Kutubxona ×1.5: yana ${fmtLeft(me.scholarUntil - now)}`
   return (
-    <div className="space-y-2">
-      {active && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">{active}</p>}
+    <div>
+      {active && <p>{active}</p>}
       {items.map(([id, it]) => (
-        <div key={id} className="flex items-center gap-3 rounded-xl bg-gray-100 p-2.5 dark:bg-gray-800">
-          <span className="text-3xl">{it.icon}</span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-black">{it.name}</p>
-            <p className="text-[11px] text-gray-500">{it.desc}</p>
+        <div key={id}>
+          <span>{it.icon}</span>
+          <div>
+            <p>{it.name}</p>
+            <p>{it.desc}</p>
           </div>
-          <button type="button" disabled={busy || me.money < it.price} onClick={() => buy(id)} className="h-9 shrink-0 cursor-pointer rounded-lg bg-blue-600 px-3 text-xs font-black text-white disabled:opacity-40">
+          <button type="button" disabled={busy || me.money < it.price} onClick={() => buy(id)}>
             {formatMoney(it.price)}
           </button>
         </div>
@@ -305,9 +289,9 @@ function MyBuilding({ town, owned, plotId, onQuiz, onPlan }) {
 
   if (!planned) {
     return (
-      <div className="space-y-3">
-        <p className="text-sm text-gray-600 dark:text-gray-300">Bu hovli bo'sh. Avval nima qurishni tanlang: uy, do'kon, turar-joy yoki biznes markaz.</p>
-        <button type="button" onClick={onPlan} className={cn(BTN, 'h-12 bg-blue-600 hover:bg-blue-700')}>
+      <div>
+        <p>Bu hovli bo'sh. Avval nima qurishni tanlang: uy, do'kon, turar-joy yoki biznes markaz.</p>
+        <button type="button" onClick={onPlan}>
           🏗️ Nima quramiz? — loyihani tanlash
         </button>
         <InsuranceBox plotId={plotId} owned={owned} money={me.money} />
@@ -324,58 +308,58 @@ function MyBuilding({ town, owned, plotId, onQuiz, onPlan }) {
   const pending = pendingIncome(kind, owned.floors, owned.lastCollectAt, now)
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <span className="text-3xl">{k.icon}</span>
-        <div className="min-w-0 flex-1">
-          <p className="font-black">
+    <div>
+      <div>
+        <span>{k.icon}</span>
+        <div>
+          <p>
             {k.name} • {design?.name ?? 'Klassik'}
           </p>
-          <p className="text-xs text-gray-500">
+          <p>
             {owned.floors} / {k.maxFloors} qavat
           </p>
         </div>
-        <button type="button" onClick={onPlan} className="h-8 cursor-pointer rounded-lg bg-gray-100 px-2.5 text-xs font-bold hover:bg-gray-200 dark:bg-gray-800">
+        <button type="button" onClick={onPlan}>
           🎨 Dizayn
         </button>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-        <motion.div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500" animate={{ width: `${(owned.floors / k.maxFloors) * 100}%` }} />
+      <div>
+        <motion.div  animate={{ width: `${(owned.floors / k.maxFloors) * 100}%` }} />
       </div>
 
       {k.income > 0 && owned.floors > 0 && (
-        <div className="space-y-1.5 rounded-xl bg-emerald-50 p-3 dark:bg-emerald-500/10">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-emerald-800 dark:text-emerald-200">💰 To'plangan daromad</span>
-            <span className="text-emerald-700 dark:text-emerald-300">{formatMoney(k.income * owned.floors)}/soat</span>
+        <div>
+          <div>
+            <span>💰 To'plangan daromad</span>
+            <span>{formatMoney(k.income * owned.floors)}/soat</span>
           </div>
-          <p className="text-xl font-black text-emerald-700 tabular-nums dark:text-emerald-300">{formatMoney(pending)}</p>
-          <button type="button" onClick={collect} disabled={collecting || pending < 100} className={cn(BTN, 'h-10 bg-emerald-600 hover:bg-emerald-700')}>
-            {collecting ? <Loader2 className="size-4 animate-spin" /> : '🧮'} Yig'ish — hisobchi savoli
+          <p>{formatMoney(pending)}</p>
+          <button type="button" onClick={collect} disabled={collecting || pending < 100}>
+            {collecting ? <Loader2 /> : '🧮'} Yig'ish — hisobchi savoli
           </button>
-          <p className="text-[11px] text-emerald-800/80 dark:text-emerald-200/70">To'g'ri javob — hammasi, xato — yarmi. {INCOME_CAP_H} soatdan ortig'i yig'ilmaydi.</p>
+          <p>To'g'ri javob — hammasi, xato — yarmi. {INCOME_CAP_H} soatdan ortig'i yig'ilmaydi.</p>
         </div>
       )}
 
       {maxed && upNext ? (
-        <div className="space-y-2 rounded-xl bg-blue-50 p-3 dark:bg-blue-500/15">
-          <p className="text-xs font-semibold text-blue-800 dark:text-blue-200">
+        <div>
+          <p>
             🏆 {k.name} to'liq qurildi — {owned.floors} qavat! Endi uni {BUILDING_KINDS[upNext.kind].icon} {BUILDING_KINDS[upNext.kind].name.toLowerCase()}ga aylantirib, {BUILDING_KINDS[upNext.kind].maxFloors} qavatgacha davom ettirishingiz mumkin
             {BUILDING_KINDS[upNext.kind].income ? ` (har qavat ${formatMoney(BUILDING_KINDS[upNext.kind].income)}/soat daromad)` : ''}.
           </p>
-          <button type="button" onClick={upgrade} disabled={upgrading} className={cn(BTN, 'h-11 bg-indigo-600 hover:bg-indigo-700')}>
-            {upgrading ? <Loader2 className="size-4 animate-spin" /> : '⬆️'} {BUILDING_KINDS[upNext.kind].name}ga aylantirish
+          <button type="button" onClick={upgrade} disabled={upgrading}>
+            {upgrading ? <Loader2 /> : '⬆️'} {BUILDING_KINDS[upNext.kind].name}ga aylantirish
           </button>
         </div>
       ) : maxed ? (
-        <p className="rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 dark:bg-blue-500/15 dark:text-blue-200">
+        <p>
           🏆 Bino eng baland darajaga yetdi — {k.maxFloors} qavat!
           {UPGRADE_PATH[kind] && " Kichik hovlida bundan baland qurib bo'lmaydi — o'rta yoki katta hovli oling."}
         </p>
       ) : (
-        <div className="space-y-2">
-          <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-500/15 dark:text-amber-100">
-            <p className="font-bold">
+        <div>
+          <div>
+            <p>
               🏗️ {stage}-bosqich: +{Math.min(k.step, k.maxFloors - owned.floors)} qavat
             </p>
             <p>
@@ -383,12 +367,12 @@ function MyBuilding({ town, owned, plotId, onQuiz, onPlan }) {
               {kit && " 🧰 Qurilish to'plami: −25%"}
             </p>
           </div>
-          <button type="button" onClick={build} disabled={me.money < cost || building || cooldownLeft > 0} className={cn(BTN, 'h-12 bg-blue-600 hover:bg-blue-700')}>
-            {building ? <Loader2 className="size-5 animate-spin" /> : <Hammer className="size-5" />}
+          <button type="button" onClick={build} disabled={me.money < cost || building || cooldownLeft > 0}>
+            {building ? <Loader2 /> : <Hammer />}
             {cooldownLeft > 0 ? `Qayta urinish: ${cooldownLeft} s` : `Imtihon • ${formatMoney(cost)}`}
           </button>
           {me.money < cost && (
-            <button type="button" onClick={() => onQuiz('library')} className="w-full cursor-pointer text-center text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-400">
+            <button type="button" onClick={() => onQuiz('library')}>
               Yana {formatMoney(cost - me.money)} kerak — 📚 kutubxonada ishlang
             </button>
           )}
@@ -398,16 +382,15 @@ function MyBuilding({ town, owned, plotId, onQuiz, onPlan }) {
       <InsuranceBox plotId={plotId} owned={owned} money={me.money} />
       <SellPlotBox plotId={plotId} owned={owned} />
       {kind === 'house' && owned.floors > 0 && (owned.design ?? 'classic') !== 'modern' && owned.design !== 'villa' && (
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-gray-500">Rang</p>
-          <div className="flex gap-2">
+        <div>
+          <p>Rang</p>
+          <div>
             {HOUSE_STYLES.map((st) => (
               <button
                 key={st.id}
                 type="button"
                 title={st.name}
                 onClick={() => restyle(st.id)}
-                className={cn('size-8 cursor-pointer overflow-hidden rounded-lg shadow ring-2 transition-transform hover:scale-110', owned.style === st.id ? 'ring-blue-500' : 'ring-transparent')}
                 style={{ background: `linear-gradient(135deg, ${st.wall} 60%, ${st.roof} 60%)` }}
               />
             ))}
@@ -438,14 +421,14 @@ function PlotPanel({ town, plotId, onClose, onQuiz, onPlan }) {
   if (plot.public) {
     const kind = plot.public.kind
     body = (
-      <div className="space-y-2">
-        <p className="text-sm text-gray-600 dark:text-gray-300">{PUBLIC_INFO[kind]}</p>
+      <div>
+        <p>{PUBLIC_INFO[kind]}</p>
         {kind === 'library' && (
           <>
-            <button type="button" onClick={study} disabled={studying} className={cn(BTN, 'h-12 bg-emerald-600 hover:bg-emerald-700')}>
-              {studying ? <Loader2 className="size-5 animate-spin" /> : '📚'} Savol yechib pul ishlash
+            <button type="button" onClick={study} disabled={studying}>
+              {studying ? <Loader2 /> : '📚'} Savol yechib pul ishlash
             </button>
-            <p className="text-xs text-gray-500">
+            <p>
               Yangi savol — {formatMoney(LEARN.NEW_REWARD)}, takror — {formatMoney(LEARN.REPEAT_REWARD)}, ketma-ket to'g'ri javoblarga bonus.
             </p>
           </>
@@ -457,23 +440,23 @@ function PlotPanel({ town, plotId, onClose, onQuiz, onPlan }) {
   } else if (!owned) {
     const enough = money >= plot.price
     body = (
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-2 text-sm">
+      <div>
+        <div>
           <Stat label="Joylashuv" value={plot.row === 'F' ? 'Asosiy ko\'cha' : "Orqa ko'cha"} />
           <Stat label="Maydon" value={`${plot.w}×${plot.d} m`} />
         </div>
-        <p className="text-xs text-gray-500">Bu yerga uy, do'kon, turar-joy yoki 100 qavatli biznes markaz qurish mumkin.</p>
-        <button type="button" onClick={buy} disabled={!enough || buying} className={cn(BTN, 'h-12 bg-emerald-600 hover:bg-emerald-700')}>
-          {buying ? <Loader2 className="size-5 animate-spin" /> : '🏡'} Sotib olish • {formatMoney(plot.price)}
+        <p>Bu yerga uy, do'kon, turar-joy yoki 100 qavatli biznes markaz qurish mumkin.</p>
+        <button type="button" onClick={buy} disabled={!enough || buying}>
+          {buying ? <Loader2 /> : '🏡'} Sotib olish • {formatMoney(plot.price)}
         </button>
-        {!enough && <p className="text-center text-xs font-semibold text-rose-600">Yana {formatMoney(plot.price - money)} kerak</p>}
+        {!enough && <p>Yana {formatMoney(plot.price - money)} kerak</p>}
       </div>
     )
   } else if (!isMine) {
     const k = BUILDING_KINDS[owned.kind ?? 'house']
     body = (
-      <div className="space-y-2">
-        <div className="grid grid-cols-2 gap-2 text-sm">
+      <div>
+        <div>
           <Stat label="Egasi" value={`@${owned.ownerName}`} />
           <Stat label={`${k.icon} ${k.name}`} value={owned.floors ? `${owned.floors} qavatli` : 'Poydevor'} />
         </div>
@@ -491,28 +474,27 @@ function PlotPanel({ town, plotId, onClose, onQuiz, onPlan }) {
       initial={{ opacity: 0, x: 30 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 30 }}
-      className="pointer-events-auto max-h-[70vh] w-full overflow-y-auto rounded-2xl sm:w-80"
     >
-      <Glass className="space-y-3 p-4">
-        <div className="flex items-start justify-between gap-2">
+      <Glass>
+        <div>
           <div>
-            <p className="text-lg font-black">{title}</p>
+            <p>{title}</p>
             {owned && (
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-gray-500">
-                <span className="size-2 rounded-full" style={{ background: owned.ownerColor }} />
+              <p>
+                <span  style={{ background: owned.ownerColor }} />
                 {isMine ? 'Sizning hovlingiz' : `@${owned.ownerName}`}
               </p>
             )}
-            {!owned && !plot.public && <p className="text-xs font-bold text-emerald-600">Sotuvda</p>}
+            {!owned && !plot.public && <p>Sotuvda</p>}
             {!plot.public && (
-              <p className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500">
-                <span className="h-2.5 w-4 rounded-sm" style={{ background: DISTRICTS[plot.district].color }} />
+              <p>
+                <span  style={{ background: DISTRICTS[plot.district].color }} />
                 {DISTRICTS[plot.district].name} • {PLOT_SIZES[plot.size].name} {plot.w}×{plot.d} m
               </p>
             )}
           </div>
-          <button type="button" onClick={onClose} aria-label="Yopish" className="cursor-pointer rounded-lg p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
-            <X className="size-4" />
+          <button type="button" onClick={onClose} aria-label="Yopish">
+            <X />
           </button>
         </div>
         {body}
@@ -523,9 +505,9 @@ function PlotPanel({ town, plotId, onClose, onQuiz, onPlan }) {
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-xl bg-gray-100 px-3 py-2 dark:bg-gray-800">
-      <p className="text-[11px] font-semibold text-gray-500">{label}</p>
-      <p className="truncate font-bold">{value}</p>
+    <div>
+      <p>{label}</p>
+      <p>{value}</p>
     </div>
   )
 }
@@ -533,11 +515,11 @@ function Stat({ label, value }) {
 function Residents({ town, onPick }) {
   const list = [...town.players].sort((a, b) => b.floors - a.floors || b.learnCorrect - a.learnCorrect || b.plots - a.plots)
   return (
-    <Glass className="pointer-events-auto max-h-80 w-64 overflow-y-auto p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-sm font-black">
-        <Users className="size-4" /> Aholi • {town.players.length}
+    <Glass>
+      <p>
+        <Users /> Aholi • {town.players.length}
       </p>
-      <div className="space-y-1">
+      <div>
         {list.map((p, i) => {
           const firstPlot = town.plots
             .filter((x) => x.ownerId === p.id)
@@ -549,12 +531,11 @@ function Residents({ town, onPick }) {
               type="button"
               disabled={!firstPlot}
               onClick={() => firstPlot && onPick(firstPlot.id)}
-              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-gray-100 disabled:cursor-default dark:hover:bg-gray-800"
             >
-              <span className="w-4 text-xs font-bold text-gray-400">{i + 1}</span>
-              <span className="size-3 rounded-full" style={{ background: p.color }} />
-              <span className={cn('min-w-0 flex-1 truncate font-semibold', p.id === town.me.id && 'text-blue-600')}>@{p.nickname}</span>
-              <span className="text-xs text-gray-500">
+              <span>{i + 1}</span>
+              <span  style={{ background: p.color }} />
+              <span>@{p.nickname}</span>
+              <span>
                 🧠{p.learnCorrect} {p.plots}🏡 {p.floors}🧱 {p.car ? '🚗' : ''}
               </span>
             </button>
@@ -750,13 +731,6 @@ export function TownPage() {
   return (
     <div
       ref={rootRef}
-      className={cn(
-        'relative isolate overflow-hidden bg-sky-200 shadow-2xl',
-        fullscreen
-          ? 'h-screen w-screen'
-          : // phones: the game takes the whole screen like an app; desktop: a card in the page
-            'max-sm:fixed max-sm:inset-0 max-sm:z-[60] max-sm:h-[100dvh] max-sm:w-screen sm:h-[calc(100dvh-8.5rem)] sm:min-h-[520px] sm:rounded-3xl',
-      )}
     >
       <Suspense fallback={null}>
         {town !== undefined && (
@@ -775,9 +749,9 @@ export function TownPage() {
       </Suspense>
 
       {town === undefined && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sky-900">
-          <Loader2 className="size-8 animate-spin" />
-          <p className="font-semibold">Shaharcha yuklanmoqda…</p>
+        <div>
+          <Loader2 />
+          <p>Shaharcha yuklanmoqda…</p>
         </div>
       )}
       <AnimatePresence>
@@ -786,34 +760,32 @@ export function TownPage() {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6 }}
-            className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-gradient-to-b from-sky-200 to-emerald-100 text-sky-950"
           >
-            <p className="text-4xl">🏙️</p>
-            <p className="text-xl font-black">Shahar tayyorlanmoqda…</p>
-            <div className="h-2.5 w-64 overflow-hidden rounded-full bg-white/70 shadow-inner">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500" initial={{ width: '4%' }} animate={{ width: '96%' }} transition={{ duration: 6, ease: 'easeOut' }} />
+            <p>🏙️</p>
+            <p>Shahar tayyorlanmoqda…</p>
+            <div>
+              <motion.div  initial={{ width: '4%' }} animate={{ width: '96%' }} transition={{ duration: 6, ease: 'easeOut' }} />
             </div>
-            <p className="max-w-xs text-center text-sm opacity-80">Binolar, yo'llar va chiroqlar oldindan yuklanmoqda — keyin o'yin silliq ishlaydi.</p>
+            <p>Binolar, yo'llar va chiroqlar oldindan yuklanmoqda — keyin o'yin silliq ishlaydi.</p>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* top bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <div className="pointer-events-auto flex items-center gap-2">
+      <div>
+        <div>
           <Link
             to={ROUTES.GAMES}
             aria-label="Orqaga"
-            className="flex size-10 items-center justify-center rounded-xl bg-white/85 text-gray-900 shadow-lg backdrop-blur-md hover:bg-white dark:bg-gray-900/85 dark:text-gray-100"
           >
-            <ArrowLeft className="size-5" />
+            <ArrowLeft />
           </Link>
           {me && (
-            <Glass className="flex h-10 items-center gap-2 px-3">
-              <span className="size-3 rounded-full ring-2 ring-white" style={{ background: me.color }} />
-              <span className="hidden text-sm font-bold sm:inline">@{me.nickname}</span>
-              <span className="mx-1 hidden h-5 w-px bg-gray-300 sm:block dark:bg-gray-700" />
-              <span className="text-base font-black text-emerald-600 tabular-nums">
+            <Glass>
+              <span  style={{ background: me.color }} />
+              <span>@{me.nickname}</span>
+              <span />
+              <span>
                 <AnimatedNumber value={me.money} formatter={formatMoney} />
               </span>
               {me.scholarUntil > now && <span title="Kutubxona ×1.5">🍛</span>}
@@ -822,33 +794,32 @@ export function TownPage() {
           )}
         </div>
         {me && !walking && (
-          <div className="pointer-events-auto flex items-center gap-2 sm:hidden">
+          <div>
             <DayClock staff={!!town.viewer?.staff} />
-            <SoundToggle className="bg-white/85 text-gray-900 shadow-lg hover:bg-white dark:bg-gray-900/85 dark:text-gray-100" />
+            <SoundToggle />
           </div>
         )}
         {me && !walking && (
-          <div className="pointer-events-auto hidden flex-wrap items-center justify-end gap-2 sm:flex">
-            <HudButton onClick={() => setLibraryOpen(true)} title="Kutubxona: savol yechib pul ishlash" className="bg-emerald-500 text-white hover:bg-emerald-600 dark:bg-emerald-500 dark:text-white">
-              📚 <span className="hidden sm:inline">Kutubxona</span>
+          <div>
+            <HudButton onClick={() => setLibraryOpen(true)} title="Kutubxona: savol yechib pul ishlash">
+              📚 <span>Kutubxona</span>
             </HudButton>
             <HudButton
               onClick={onCarClick}
               disabled={collectingCar}
               title={me.car ? "Mashina daromadini yig'ish" : 'Mashina sotib oling — u har soat daromad keltiradi'}
-              className={me.car && carPending >= 100 ? 'bg-yellow-400 text-yellow-950 hover:bg-yellow-300 dark:bg-yellow-400 dark:text-yellow-950' : ''}
             >
-              🚗 <span className="tabular-nums">{carLabel}</span>
+              🚗 <span>{carLabel}</span>
             </HudButton>
             <HudButton onClick={startWalk} title="Piyoda shaharni aylanish">
-              🚶 <span className="hidden sm:inline">Piyoda</span>
+              🚶 <span>Piyoda</span>
             </HudButton>
-            <HudButton onClick={claim} disabled={!bonusReady || claiming} title="Kunlik bonus" className={bonusReady ? 'animate-pulse bg-amber-400 text-amber-950 hover:bg-amber-300 dark:bg-amber-400 dark:text-amber-950' : ''}>
-              <Gift className="size-4" />
+            <HudButton onClick={claim} disabled={!bonusReady || claiming} title="Kunlik bonus">
+              <Gift />
               {bonusReady ? `+${formatMoney(TOWN.DAILY_BONUS)}` : `${Math.ceil(bonusIn / 3_600_000)} soat`}
             </HudButton>
             <HudButton onClick={() => setCarShop(true)} title="Avtosalon">
-              <CarIcon className="size-4" /> <span className="hidden sm:inline">Avtosalon</span>
+              <CarIcon /> <span>Avtosalon</span>
             </HudButton>
             <HudButton
               onClick={() => {
@@ -857,35 +828,34 @@ export function TownPage() {
               }}
               title={myFirstPlot ? 'Mening uyim' : 'Shahar markazi'}
             >
-              <Home className="size-4" /> <span className="hidden sm:inline">{myFirstPlot ? 'Uyim' : 'Markaz'}</span>
+              <Home /> <span>{myFirstPlot ? 'Uyim' : 'Markaz'}</span>
             </HudButton>
             <HudButton onClick={() => sceneRef.current?.tour()} title="Yangi O'zbekiston: bog', monument, stadion, bolalar bog'i, masjid">
-              🏛️ <span className="hidden sm:inline">Yangi O'zbekiston</span>
+              🏛️ <span>Yangi O'zbekiston</span>
             </HudButton>
             <HudButton onClick={() => setMarketOpen(true)} title="Bozor: o'yinchilar sotayotgan hovli va mashinalar">
-              🏷️ <span className="hidden sm:inline">Bozor</span>
-              {listingCount > 0 && <span className="rounded-full bg-yellow-400 px-1.5 text-[11px] font-black text-yellow-950">{listingCount}</span>}
+              🏷️ <span>Bozor</span>
+              {listingCount > 0 && <span>{listingCount}</span>}
             </HudButton>
             <HudButton onClick={() => setShowResidents((v) => !v)} active={showResidents} title="Aholi">
-              <Users className="size-4" />
+              <Users />
             </HudButton>
-            <div className="flex h-10 items-center rounded-xl bg-white/85 p-1 shadow-lg backdrop-blur-md dark:bg-gray-900/85">
+            <div>
               {QUALITIES.map((q) => (
                 <button
                   key={q.id}
                   type="button"
                   onClick={() => changeQuality(q.id)}
                   title={`Grafika: ${q.label}`}
-                  className={cn('h-8 cursor-pointer rounded-lg px-2 text-xs font-bold', quality === q.id ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-300')}
                 >
                   {q.label}
                 </button>
               ))}
             </div>
             <DayClock staff={!!town.viewer?.staff} />
-            <SoundToggle className="bg-white/85 text-gray-900 shadow-lg hover:bg-white dark:bg-gray-900/85 dark:text-gray-100" />
+            <SoundToggle />
             <HudButton onClick={toggleFullscreen} title="To'liq ekran">
-              {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+              {fullscreen ? <Minimize2 /> : <Maximize2 />}
             </HudButton>
           </div>
         )}
@@ -893,7 +863,7 @@ export function TownPage() {
 
       {/* an open sale / purchase — the town covers the page on phones, so show it here too */}
       {me && (
-        <div className="pointer-events-auto absolute inset-x-2 top-16 z-30 mx-auto max-w-xl sm:top-16">
+        <div>
           <TownDealBanner compact />
         </div>
       )}
@@ -901,53 +871,53 @@ export function TownPage() {
       {/* walking HUD */}
       {me && walking && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-end gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-            <div className="pointer-events-auto flex gap-2">
-              <SoundToggle className="bg-white/85 text-gray-900 shadow-lg hover:bg-white" />
+          <div>
+            <div>
+              <SoundToggle />
               <HudButton
                 onClick={() => {
                   setLiftOpen(false)
                   setWalking(null)
                 }}
-                title="Piyoda rejimidan chiqish" className="bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-600">
-                <X className="size-4" /> Chiqish
+                title="Piyoda rejimidan chiqish">
+                <X /> Chiqish
               </HudButton>
             </div>
           </div>
-          <div className="pointer-events-none absolute top-16 right-3 z-20 hidden sm:block">
+          <div>
             <MiniMap trip={null} />
           </div>
           {/* doors, floors and the lift */}
-          <div className="pointer-events-none absolute inset-x-0 top-16 z-20 flex flex-col items-center gap-2 px-3">
+          <div>
             {walkInside && (
-              <Glass className="px-4 py-2 text-sm font-black">
-                🏢 {walkInside.floor === 0 ? 'Birinchi qavat' : `${walkInside.floor + 1}-qavat`} <span className="font-semibold text-gray-500">/ {walkInside.floors}</span>
+              <Glass>
+                🏢 {walkInside.floor === 0 ? 'Birinchi qavat' : `${walkInside.floor + 1}-qavat`} <span>/ {walkInside.floors}</span>
               </Glass>
             )}
-            <div className="pointer-events-auto flex gap-2">
+            <div>
               {walkDoor && !walkInside && (
-                <button type="button" onClick={() => walkAsk({ type: 'enter', id: walkDoor })} className="h-12 cursor-pointer rounded-2xl bg-blue-600 px-5 text-sm font-black text-white shadow-xl active:scale-95">
-                  🚪 Ichkariga kirish {!isTouch && <span className="opacity-70">(E)</span>}
+                <button type="button" onClick={() => walkAsk({ type: 'enter', id: walkDoor })}>
+                  🚪 Ichkariga kirish {!isTouch && <span>(E)</span>}
                 </button>
               )}
               {walkDoor && walkInside && (
-                <button type="button" onClick={() => walkAsk({ type: 'exit' })} className="h-12 cursor-pointer rounded-2xl bg-emerald-600 px-5 text-sm font-black text-white shadow-xl active:scale-95">
-                  🚪 Tashqariga chiqish {!isTouch && <span className="opacity-70">(E)</span>}
+                <button type="button" onClick={() => walkAsk({ type: 'exit' })}>
+                  🚪 Tashqariga chiqish {!isTouch && <span>(E)</span>}
                 </button>
               )}
               {walkInside && walkNearLift && (
-                <button type="button" onClick={() => setLiftOpen(true)} className="h-12 cursor-pointer rounded-2xl bg-slate-800 px-5 text-sm font-black text-white shadow-xl active:scale-95">
-                  🛗 Lift {!isTouch && <span className="opacity-70">(E)</span>}
+                <button type="button" onClick={() => setLiftOpen(true)}>
+                  🛗 Lift {!isTouch && <span>(E)</span>}
                 </button>
               )}
             </div>
           </div>
           <AnimatePresence>
             {liftOpen && walkInside && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-4" onClick={() => setLiftOpen(false)}>
-                <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm space-y-3 rounded-3xl bg-slate-900 p-4 text-white shadow-2xl">
-                  <p className="text-lg font-black">🛗 Qaysi qavatga?</p>
-                  <div className="grid max-h-[50vh] grid-cols-5 gap-2 overflow-y-auto">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}  onClick={() => setLiftOpen(false)}>
+                <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} onClick={(e) => e.stopPropagation()}>
+                  <p>🛗 Qaysi qavatga?</p>
+                  <div>
                     {Array.from({ length: walkInside.floors }, (_, f) => (
                       <button
                         key={f}
@@ -956,13 +926,12 @@ export function TownPage() {
                           setLiftOpen(false)
                           walkAsk({ type: 'floor', floor: f })
                         }}
-                        className={cn('h-12 cursor-pointer rounded-xl text-sm font-black tabular-nums active:scale-95', f === walkInside.floor ? 'bg-amber-400 text-amber-950' : 'bg-slate-700 hover:bg-slate-600')}
                       >
                         {f === 0 ? '1 🚪' : f + 1}
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-slate-400">Derazaga yaqin borib shaharga qarang 🏙️</p>
+                  <p>Derazaga yaqin borib shaharga qarang 🏙️</p>
                 </motion.div>
               </motion.div>
             )}
@@ -970,8 +939,8 @@ export function TownPage() {
           {isTouch ? (
             <WalkTouchControls />
           ) : (
-            <Glass className="pointer-events-none absolute bottom-4 left-4 z-20 space-y-0.5 p-3 text-xs">
-              <p className="font-bold">🚶 Piyoda</p>
+            <Glass>
+              <p>🚶 Piyoda</p>
               <p><b>W / ↑</b> yurish • <b>S / ↓</b> orqaga</p>
               <p><b>A D / ← →</b> burilish • <b>Shift</b> yugurish</p>
               <p><b>E</b> eshik / lift</p>
@@ -982,15 +951,14 @@ export function TownPage() {
 
       {/* phones: the main actions in a dock at the bottom, the rest in a menu */}
       {me && !walking && !selectedId && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:hidden">
-          <div className="pointer-events-auto grid grid-cols-5 gap-1.5 rounded-3xl bg-white/90 p-1.5 shadow-2xl ring-1 ring-black/5 backdrop-blur-md dark:bg-gray-900/90">
-            <DockButton onClick={() => setLibraryOpen(true)} icon="📚" label="Kutubxona" tone="bg-emerald-500 text-white" />
+        <div>
+          <div>
+            <DockButton onClick={() => setLibraryOpen(true)} icon="📚" label="Kutubxona" />
             <DockButton
               onClick={onCarClick}
               disabled={collectingCar}
               icon="🚗"
               label={carLabel}
-              tone={me.car && carPending >= 100 ? 'bg-yellow-400 text-yellow-950' : ''}
             />
             <DockButton onClick={startWalk} icon="🚶" label="Piyoda" />
             <DockButton
@@ -998,7 +966,6 @@ export function TownPage() {
               disabled={!bonusReady || claiming}
               icon="🎁"
               label={bonusReady ? 'Bonus' : `${Math.ceil(bonusIn / 3_600_000)} soat`}
-              tone={bonusReady ? 'animate-pulse bg-amber-400 text-amber-950' : ''}
             />
             <DockButton onClick={() => setMobileMenu(true)} icon="☰" label="Menyu" badge={listingCount > 0 ? listingCount : null} />
           </div>
@@ -1006,20 +973,19 @@ export function TownPage() {
       )}
       <AnimatePresence>
         {me && mobileMenu && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-40 flex items-end bg-black/40 sm:hidden" onClick={() => setMobileMenu(false)}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}  onClick={() => setMobileMenu(false)}>
             <motion.div
               initial={{ y: 40 }}
               animate={{ y: 0 }}
               exit={{ y: 40 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full space-y-3 rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-gray-900 shadow-2xl dark:bg-gray-950 dark:text-gray-100"
             >
-              <div className="mx-auto h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700" />
-              <div className="flex items-center justify-between">
-                <p className="text-lg font-black">@{me.nickname}</p>
-                <p className="text-lg font-black text-emerald-600 tabular-nums">{formatMoney(me.money)}</p>
+              <div />
+              <div>
+                <p>@{me.nickname}</p>
+                <p>{formatMoney(me.money)}</p>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div>
                 {[
                   ['walk', '🚶', 'Piyoda'],
                   ['cars', '🚗', 'Avtosalon'],
@@ -1033,29 +999,27 @@ export function TownPage() {
                     key={key}
                     type="button"
                     onClick={() => runMenu(key)}
-                    className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl bg-gray-100 p-2 text-center text-xs font-bold active:scale-95 dark:bg-gray-800"
                   >
-                    <span className="text-2xl">{icon}</span>
+                    <span>{icon}</span>
                     {label}
                   </button>
                 ))}
               </div>
               <div>
-                <p className="mb-1.5 text-xs font-bold tracking-wider text-gray-500 uppercase">Grafika</p>
-                <div className="grid grid-cols-3 gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-gray-800">
+                <p>Grafika</p>
+                <div>
                   {QUALITIES.map((q) => (
                     <button
                       key={q.id}
                       type="button"
                       onClick={() => changeQuality(q.id)}
-                      className={cn('h-11 cursor-pointer rounded-xl text-sm font-bold', quality === q.id ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-300')}
                     >
                       {q.label}
                     </button>
                   ))}
                 </div>
               </div>
-              <p className="text-center text-xs text-gray-500">Bir barmoq — xaritani surish • Ikki barmoq — yaqinlashtirish va burish</p>
+              <p>Bir barmoq — xaritani surish • Ikki barmoq — yaqinlashtirish va burish</p>
             </motion.div>
           </motion.div>
         )}
@@ -1063,7 +1027,7 @@ export function TownPage() {
 
       {/* right side: residents + selected plot */}
       {me && !walking && (
-        <div className="pointer-events-none absolute right-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-2 z-30 flex flex-col items-end gap-2 sm:right-3 sm:bottom-3 sm:left-auto">
+        <div>
           {showResidents && <Residents town={town} onPick={focus} />}
           <AnimatePresence mode="wait">
             {selectedId && <PlotPanel key={selectedId} town={town} plotId={selectedId} onClose={() => setSelectedId(null)} onQuiz={(kind, plotId) => (kind === 'library' ? setLibraryOpen(true) : startQuiz(kind, plotId))} onPlan={() => setPlanFor(selectedId)} />}
@@ -1073,19 +1037,19 @@ export function TownPage() {
 
       {/* help */}
       {me && !selectedId && !walking && (
-        <Glass className="pointer-events-none absolute bottom-3 left-3 z-10 hidden max-w-xs space-y-1 p-3 text-xs sm:block">
-          <p className="flex items-center gap-1.5 font-bold">
-            <MousePointerClick className="size-4 text-blue-600" /> Qanday o'ynaladi
+        <Glass>
+          <p>
+            <MousePointerClick /> Qanday o'ynaladi
           </p>
-          <p className="text-gray-600 dark:text-gray-300">
+          <p>
             <b>📚 Kutubxona</b>da savol yechib pul ishlang → qizil <b>SOTILADI</b> taxtali hovlini oling → har qavat uchun <b>imtihon</b> topshirib uy quring.
           </p>
-          <p className="font-semibold text-emerald-700 dark:text-emerald-400">Bo'sh hovlilar: {freePlots} ta</p>
+          <p>Bo'sh hovlilar: {freePlots} ta</p>
         </Glass>
       )}
 
       {town && !me && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-gradient-to-b from-sky-900/10 to-sky-900/40 p-4">
+        <div>
           <JoinCard />
         </div>
       )}

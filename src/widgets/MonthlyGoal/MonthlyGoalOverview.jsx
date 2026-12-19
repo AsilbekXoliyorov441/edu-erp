@@ -65,9 +65,9 @@ export function MonthlyGoalOverview() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+      <CardHeader>
         <div>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle>
             Oylik maqsad — {formatMonthKey(monthKey)}
           </CardTitle>
           <CardDescription>
@@ -75,7 +75,7 @@ export function MonthlyGoalOverview() {
           </CardDescription>
         </div>
         <Select value={groupId} onValueChange={setGroupId}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger>
             <SelectValue placeholder="Guruh" />
           </SelectTrigger>
           <SelectContent>
@@ -88,7 +88,7 @@ export function MonthlyGoalOverview() {
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="space-y-4 pt-0">
+      <CardContent>
         <Segmented
           label="Holat bo'yicha"
           value={filter}
@@ -108,29 +108,28 @@ export function MonthlyGoalOverview() {
             description={rows.length === 0 ? "Bu oy hali dars o'tilmagan." : "Bu filtr bo'yicha o'quvchi yo'q."}
           />
         ) : (
-          <div className="max-h-[30rem] divide-y divide-line overflow-y-auto rounded-lg border border-line">
+          <div>
             {visible.map(({ student, group, progress: p }) => {
               const t = TIERS[tierOf(p)]
               return (
                 <Link
                   key={student.id}
                   to={ROUTES.studentProfile(student.id)}
-                  className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-raised sm:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto]"
                 >
                   <StudentAvatar student={student} size="sm" />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-fg">{student.fullName}</p>
-                    <p className="truncate text-xs text-muted">
+                  <div>
+                    <p>{student.fullName}</p>
+                    <p>
                       {group?.name ?? '—'} • {rowHint(p)}
                     </p>
                   </div>
-                  <div className="col-span-3 flex items-center gap-3 sm:col-span-1">
-                    <GoalZoneTrack percent={p.percent} className="flex-1" />
-                    <span className="w-16 shrink-0 text-right text-xs num text-muted">
+                  <div>
+                    <GoalZoneTrack percent={p.percent} />
+                    <span>
                       {p.earned}/{p.possible}
                     </span>
                   </div>
-                  <Badge variant={t.tone} className="num row-start-1 col-start-3 w-12 justify-center sm:col-start-4">
+                  <Badge variant={t.tone}>
                     {Math.round(p.percent)}%
                   </Badge>
                 </Link>

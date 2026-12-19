@@ -22,8 +22,7 @@ export function Avatar({
   name,
   src,
   size = 32,
-  className,
-}: {
+  }: {
   name?: string | null;
   src?: string | null;
   size?: 24 | 28 | 32 | 36;
@@ -34,13 +33,9 @@ export function Avatar({
     <span
       aria-hidden="true"
       style={{ width: size, height: size }}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-person text-xs font-semibold text-on-person",
-        className,
-      )}
     >
       {src != null ? (
-        <img src={src} alt="" className="size-full object-cover" />
+        <img src={src} alt="" />
       ) : initials !== "" ? (
         initials
       ) : (

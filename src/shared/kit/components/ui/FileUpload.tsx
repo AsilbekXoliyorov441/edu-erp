@@ -45,8 +45,7 @@ export function FileUpload({
   maxBytes,
   multiple = true,
   words,
-  className,
-}: {
+  }: {
   items: readonly UploadItem[];
   onFiles: (files: File[]) => void;
   onRemove: (id: string) => void;
@@ -82,7 +81,7 @@ export function FileUpload({
   };
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div>
       <button
         type="button"
         aria-describedby={hint}
@@ -95,18 +94,14 @@ export function FileUpload({
           setOver(false);
         }}
         onDrop={drop}
-        className={cn(
-          "flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-7 text-center transition-colors",
-          over ? "border-accent bg-accent-soft" : "border-line-strong hover:border-faint hover:bg-raised/50",
-        )}
       >
-        <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-lg bg-control text-faint">
+        <span aria-hidden="true">
           <Upload size={17} />
         </span>
-        <span className="text-sm">
-          {words.drop} <span className="font-medium text-accent">{words.browse}</span>
+        <span>
+          {words.drop} <span>{words.browse}</span>
         </span>
-        <span id={hint} className="text-xs text-faint">
+        <span id={hint}>
           {words.rules}
         </span>
       </button>
@@ -119,41 +114,40 @@ export function FileUpload({
           take(event.target.files);
           event.target.value = "";
         }}
-        className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
       />
       {refused.length > 0 && (
-        <ul role="alert" className="flex flex-col gap-0.5 text-xs font-medium text-danger">
+        <ul role="alert">
           {refused.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       )}
       {items.length > 0 && (
-        <ul className="flex flex-col gap-1.5">
+        <ul>
           {items.map((item) => (
-            <li key={item.id} className={cn("flex items-center gap-3 rounded-lg border px-3 py-2", item.error === undefined ? "border-line" : "border-danger/40 bg-danger-soft/40")}>
-              <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-control text-faint">
-                {item.preview !== undefined ? <img src={item.preview} alt="" className="size-full object-cover" /> : /\.(png|jpe?g|webp)$/i.test(item.name) ? <ImageIcon size={16} /> : <FileIcon size={16} />}
+            <li key={item.id}>
+              <span aria-hidden="true">
+                {item.preview !== undefined ? <img src={item.preview} alt="" /> : /\.(png|jpe?g|webp)$/i.test(item.name) ? <ImageIcon size={16} /> : <FileIcon size={16} />}
               </span>
-              <span className="flex min-w-0 grow flex-col gap-1">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-sm font-medium">{item.name}</span>
-                  <span className="num shrink-0 text-xs text-faint">{item.progress < 100 && item.error === undefined ? `${String(item.progress)}%` : kb(item.size)}</span>
+              <span>
+                <span>
+                  <span>{item.name}</span>
+                  <span>{item.progress < 100 && item.error === undefined ? `${String(item.progress)}%` : kb(item.size)}</span>
                 </span>
                 {item.error !== undefined ? (
-                  <span className="text-xs text-danger">{item.error}</span>
+                  <span>{item.error}</span>
                 ) : (
                   item.progress < 100 && <Progress value={item.progress} label={item.name} size="sm" />
                 )}
               </span>
               {item.error !== undefined && onRetry !== undefined && (
-                <button type="button" aria-label={`${words.retry}: ${item.name}`} onClick={() => { onRetry(item.id); }} className="flex size-7 shrink-0 items-center justify-center rounded-md text-faint hover:bg-control hover:text-fg">
+                <button type="button" aria-label={`${words.retry}: ${item.name}`} onClick={() => { onRetry(item.id); }}>
                   <RotateCw size={14} aria-hidden="true" />
                 </button>
               )}
-              <button type="button" aria-label={words.remove(item.name)} onClick={() => { onRemove(item.id); }} className="flex size-7 shrink-0 items-center justify-center rounded-md text-faint hover:bg-control hover:text-fg">
+              <button type="button" aria-label={words.remove(item.name)} onClick={() => { onRemove(item.id); }}>
                 <X size={14} aria-hidden="true" />
               </button>
             </li>

@@ -34,7 +34,7 @@ export function ResetPinButton({ student }) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button size="sm" variant="outline" className="gap-1.5">
+        <Button size="sm" variant="outline">
           <KeyRound /> PIN-ni tiklash
         </Button>
       </AlertDialogTrigger>
@@ -42,7 +42,7 @@ export function ResetPinButton({ student }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Xarid PIN-kodini tiklash</AlertDialogTitle>
           <AlertDialogDescription>
-            <b className="text-fg">{student.fullName}</b>ning PIN-kodi o'chiriladi. Keyingi buyurtmada o'quvchi
+            <b>{student.fullName}</b>ning PIN-kodi o'chiriladi. Keyingi buyurtmada o'quvchi
             yangi PIN o'rnatadi. Buni faqat o'quvchining o'zi so'raganda qiling — ehtimol uning hisobiga boshqa odam kirgan.
           </AlertDialogDescription>
         </AlertDialogHeader>

@@ -52,12 +52,12 @@ export function ChangePasswordDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="gap-1.5">
-          <LockKeyhole className="size-4" /> Parolni almashtirish
+        <Button size="sm" variant="outline">
+          <LockKeyhole /> Parolni almashtirish
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <DialogContent>
+        <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Parolni almashtirish</DialogTitle>
             <DialogDescription>
@@ -66,16 +66,16 @@ export function ChangePasswordDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-1.5">
+          <div>
             <Label htmlFor="pw-current">Joriy parol</Label>
             <Input id="pw-current" type={type} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
           </div>
-          <div className="space-y-1.5">
+          <div>
             <Label htmlFor="pw-new">Yangi parol</Label>
             <Input id="pw-new" type={type} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />
-            <p className="text-xs text-muted">Kamida 6 ta belgi, login bilan bir xil bo'lmasin.</p>
+            <p>Kamida 6 ta belgi, login bilan bir xil bo'lmasin.</p>
           </div>
-          <div className="space-y-1.5">
+          <div>
             <Label htmlFor="pw-repeat">Yangi parolni takrorlang</Label>
             <Input id="pw-repeat" type={type} autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} required />
           </div>
@@ -83,9 +83,8 @@ export function ChangePasswordDialog() {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="flex items-center gap-1.5 text-xs font-medium text-muted hover:text-fg"
           >
-            {show ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+            {show ? <EyeOff /> : <Eye />}
             {show ? 'Parollarni yashirish' : "Parollarni ko'rsatish"}
           </button>
 

@@ -46,19 +46,15 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className={cn(
-        "ui-modal m-auto max-h-[calc(100dvh-4rem)] overflow-hidden rounded-xl border border-line-strong bg-surface p-0 text-fg shadow-pop",
-        WIDTH[size],
-      )}
     >
-      <div className="flex max-h-[calc(100dvh-4rem)] flex-col">
-        <div className="flex items-start gap-3 px-5 pt-5 pb-3">
-          <div className="flex min-w-0 grow flex-col gap-1">
-            <h2 id={titleId} className="text-lg font-semibold">
+      <div>
+        <div>
+          <div>
+            <h2 id={titleId}>
               {title}
             </h2>
             {description !== undefined && (
-              <p id={descriptionId} className="text-sm text-muted">
+              <p id={descriptionId}>
                 {description}
               </p>
             )}
@@ -67,14 +63,13 @@ export function Dialog({ open, onClose, title, description, children, footer, si
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="-mt-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-raised hover:text-fg"
           >
             <X size={16} aria-hidden="true" />
           </button>
         </div>
-        {children !== undefined && <div className="scrollbar-thin min-h-0 overflow-y-auto px-5 pb-4">{children}</div>}
+        {children !== undefined && <div>{children}</div>}
         {footer !== undefined && (
-          <div className="flex justify-end gap-2 border-t border-line bg-canvas px-5 py-3">{footer}</div>
+          <div>{footer}</div>
         )}
       </div>
     </dialog>
@@ -131,10 +126,10 @@ export function Confirm({
       }
     >
       {(children !== undefined || error !== undefined) && (
-        <div className="flex flex-col gap-3">
+        <div>
           {children}
           {error !== undefined && (
-            <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+            <div role="alert">
               {error}
             </div>
           )}

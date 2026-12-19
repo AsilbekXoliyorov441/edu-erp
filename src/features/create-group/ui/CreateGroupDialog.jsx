@@ -50,11 +50,11 @@ export function CreateGroupDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="gap-1.5">
-          <Plus className="size-4" /> Guruh yaratish
+        <Button>
+          <Plus /> Guruh yaratish
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Yangi guruh yaratish</DialogTitle>

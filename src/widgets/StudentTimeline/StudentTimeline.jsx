@@ -51,7 +51,7 @@ export function StudentTimeline({ studentId, transactions, coinEntries, gifts })
   })
 
   return (
-    <div className="space-y-4">
+    <div>
       <Tabs value={filter} onValueChange={setFilter}>
         <TabsList>
           <TabsTrigger value="all">Barchasi</TabsTrigger>
@@ -63,7 +63,7 @@ export function StudentTimeline({ studentId, transactions, coinEntries, gifts })
       {filtered.length === 0 ? (
         <EmptyState icon={History} title="Tarix bo'sh" description="Hali yozuvlar mavjud emas." />
       ) : (
-        <div className="max-h-[26rem] space-y-1 overflow-y-auto pr-1">
+        <div>
           {filtered.map((item, index) => {
             const isCoin = item.type === TRANSACTION_TYPES.COIN_GIVEN
             const isBurn = item.type === TRANSACTION_TYPES.COIN_BURNED
@@ -73,25 +73,16 @@ export function StudentTimeline({ studentId, transactions, coinEntries, gifts })
                 initial={{ opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: Math.min(index * 0.02, 0.4) }}
-                className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-accent-soft"
               >
                 <div
-                  className={
-                    isCoin
-                      ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-ok-soft text-ok'
-                      : isBurn
-                        ? 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-danger-soft text-danger'
-                        : 'flex size-9 shrink-0 items-center justify-center rounded-xl bg-coin-soft text-coin'
-                  }
                 >
-                  {isCoin ? <Coins className="size-4" /> : isBurn ? <Flame className="size-4" /> : <GiftIconLucide className="size-4" />}
+                  {isCoin ? <Coins /> : isBurn ? <Flame /> : <GiftIconLucide />}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-fg">{item.label}</p>
-                  <p className="text-xs text-muted">{formatRelativeUz(item.timestamp)}</p>
+                <div>
+                  <p>{item.label}</p>
+                  <p>{formatRelativeUz(item.timestamp)}</p>
                 </div>
                 <span
-                  className={isCoin ? 'text-sm font-semibold text-ok' : 'text-sm font-semibold text-danger'}
                 >
                   {isCoin ? '+' : '-'}
                   {item.amount}

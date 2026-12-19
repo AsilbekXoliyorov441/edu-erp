@@ -1,14 +1,9 @@
 import * as React from 'react'
 import * as LabelPrimitive from '@radix-ui/react-label'
-import { cn } from '@/shared/lib/utils'
 
-const Label = React.forwardRef(({ className, ...props }, ref) => (
+const Label = React.forwardRef(({ ...props }, ref) => (
   <LabelPrimitive.Root
     ref={ref}
-    className={cn(
-      'text-sm font-medium leading-none text-fg peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
-      className,
-    )}
     {...props}
   />
 ))

@@ -16,7 +16,7 @@ const LANGS = { python, javascript, html, css }
 const IDLE_MS = 60000
 
 const look = EditorView.theme({
-  '&': { fontSize: '14px', borderRadius: '12px', overflow: 'hidden' },
+  '&': { fontSize: '14px', borderRadius: '12px' },
   '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: '1.55' },
   '.cm-content': { padding: '10px 0' },
   '.cm-gutters': { borderRight: 'none' },
@@ -100,5 +100,5 @@ export function CodeEditor({ value = '', language = 'python', readOnly = false, 
     })
   }, [readOnly])
 
-  return <div ref={host} className="overflow-hidden rounded-xl border border-line bg-[#282c34]" />
+  return <div ref={host} />
 }

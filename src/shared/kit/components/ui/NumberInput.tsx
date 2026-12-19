@@ -16,7 +16,7 @@ type Base = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "
  * number. Letters never get in; the phone's keyboard is the digits.
  */
 export const NumberInput = forwardRef<HTMLInputElement, Base & { value: number | null; onChange: (next: number | null) => void; end?: ReactNode; icon?: ReactNode }>(
-  function NumberInput({ value, onChange, className, ...rest }, ref) {
+  function NumberInput({ value, onChange, ...rest }, ref) {
     return (
       <Input
         ref={ref}
@@ -26,7 +26,6 @@ export const NumberInput = forwardRef<HTMLInputElement, Base & { value: number |
           const digits = event.target.value.replace(/\D/g, "").slice(0, 15);
           onChange(digits === "" ? null : Number(digits));
         }}
-        className={["num", className].filter(Boolean).join(" ")}
         {...rest}
       />
     );
@@ -47,7 +46,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, Base & { value: number | 
         onChange={(units) => {
           onChange(units === null ? null : units * minorPerUnit);
         }}
-        end={<span className="shrink-0 text-faint">{currency}</span>}
+        end={<span>{currency}</span>}
         {...rest}
       />
     );
@@ -66,7 +65,7 @@ function groupPhone(digits: string): string {
  * A pasted number with its code or spaces is understood.
  */
 export const PhoneInput = forwardRef<HTMLInputElement, Base & { value: string; onChange: (e164: string) => void; code?: string; length?: number }>(
-  function PhoneInput({ value, onChange, code = "+998", length = 9, className, ...rest }, ref) {
+  function PhoneInput({ value, onChange, code = "+998", length = 9, ...rest }, ref) {
     const local = value.startsWith(code) ? value.slice(code.length) : value.replace(/\D/g, "");
     return (
       <Input
@@ -74,7 +73,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Base & { value: string; o
         type="tel"
         inputMode="tel"
         autoComplete="tel"
-        icon={<span className="text-sm text-faint">{code}</span>}
+        icon={<span>{code}</span>}
         value={groupPhone(local)}
         onChange={(event) => {
           let digits = event.target.value.replace(/\D/g, "");
@@ -83,7 +82,6 @@ export const PhoneInput = forwardRef<HTMLInputElement, Base & { value: string; o
           digits = digits.slice(0, length);
           onChange(digits === "" ? "" : `${code}${digits}`);
         }}
-        className={["num", className].filter(Boolean).join(" ")}
         {...rest}
       />
     );

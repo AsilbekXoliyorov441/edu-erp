@@ -21,27 +21,27 @@ export function StudentLessonProgress({ studentId, group, lessons, coinEntries }
         </CardTitle>
         <CardDescription>Har darsda olingan coin, dars maksimumiga nisbatan foizda</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4 pt-0">
+      <CardContent>
         {progress.totalLessons === 0 ? (
           <EmptyState icon={BookOpen} title="Ma'lumot yo'q" description="Hali dars o'tkazilmagan." />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-raised p-3">
-                <p className="text-xs text-muted">Jami darslar</p>
-                <p className="mt-1 text-lg font-semibold text-fg">{progress.totalLessons}</p>
+            <div>
+              <div>
+                <p>Jami darslar</p>
+                <p>{progress.totalLessons}</p>
               </div>
-              <div className="rounded-xl bg-raised p-3">
-                <p className="flex items-center gap-1 text-xs text-muted">
-                  <CalendarDays className="size-3" /> Oxirgi dars
+              <div>
+                <p>
+                  <CalendarDays /> Oxirgi dars
                 </p>
-                <p className="mt-1 text-lg font-semibold text-fg">
+                <p>
                   {progress.lastLessonDate ? formatUzDate(progress.lastLessonDate) : "Hali yo'q"}
                 </p>
               </div>
             </div>
 
-            <div className="h-56">
+            <div>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={scores} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--line)" />
@@ -82,7 +82,7 @@ export function StudentLessonProgress({ studentId, group, lessons, coinEntries }
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <p className="text-xs text-muted">
+            <p>
               Har bir nuqta shu darsda olingan coinni ko'rsatadi: 0% — 0 coin, 100% — dars maksimumi ({LESSON_MAX_COINS} coin)
             </p>
           </>

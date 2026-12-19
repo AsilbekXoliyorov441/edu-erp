@@ -94,7 +94,7 @@ function TransferFlow({ students, onClose, onDone }) {
   }
 
   return (
-    <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+    <DialogContent>
       <DialogHeader>
         <DialogTitle>
           {students.length === 1
@@ -107,8 +107,8 @@ function TransferFlow({ students, onClose, onDone }) {
       </DialogHeader>
 
       {step === 'group' && (
-        <div className="space-y-4 py-4">
-          <div className="space-y-1.5">
+        <div>
+          <div>
             <Label htmlFor="transfer-target-group">Qaysi guruhga?</Label>
             <Select value={targetGroupId} onValueChange={setTargetGroupId}>
               <SelectTrigger id="transfer-target-group">
@@ -124,14 +124,14 @@ function TransferFlow({ students, onClose, onDone }) {
             </Select>
           </div>
 
-          <div className="rounded-xl border border-line/60 p-3">
-            <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
-              <Users2 className="size-3.5" /> Ko'chiriladigan o'quvchilar
+          <div>
+            <p>
+              <Users2 /> Ko'chiriladigan o'quvchilar
             </p>
-            <div className="max-h-40 space-y-1 overflow-y-auto">
+            <div>
               {students.map((student) => (
-                <div key={student.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate text-fg">{student.fullName}</span>
+                <div key={student.id}>
+                  <span>{student.fullName}</span>
                   <Badge variant="coin">{balanceOf(student.id)} coin</Badge>
                 </div>
               ))}
@@ -141,9 +141,9 @@ function TransferFlow({ students, onClose, onDone }) {
       )}
 
       {step === 'duplicates' && (
-        <div className="space-y-4 py-4">
-          <p className="flex items-start gap-2 rounded-xl bg-raised p-3 text-sm text-muted">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-coin" />
+        <div>
+          <p>
+            <TriangleAlert />
             <span>
               {targetGroup?.name} guruhida bir xil ismli o'quvchi bor. Har biri uchun bu bitta odammi yoki ikkita
               alohida o'quvchimi — belgilang.
@@ -151,31 +151,26 @@ function TransferFlow({ students, onClose, onDone }) {
           </p>
 
           {conflicts.map(({ student, matches }) => (
-            <div key={student.id} className="space-y-2 rounded-xl border border-line/60 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-fg">{student.fullName}</span>
+            <div key={student.id}>
+              <div>
+                <span>{student.fullName}</span>
                 <Badge variant="coin">{balanceOf(student.id)} coin</Badge>
               </div>
-              <div className="space-y-1.5">
+              <div>
                 {matches.map((match) => (
                   <button
                     key={match.id}
                     type="button"
                     onClick={() => setAnswers((prev) => ({ ...prev, [student.id]: match.id }))}
-                    className={
-                      answers[student.id] === match.id
-                        ? 'flex w-full items-center justify-between gap-2 rounded-lg border border-accent bg-accent-soft px-3 py-2 text-left text-sm'
-                        : 'flex w-full items-center justify-between gap-2 rounded-lg border border-line/60 px-3 py-2 text-left text-sm transition-colors hover:bg-accent-soft'
-                    }
                   >
-                    <span className="text-fg">
+                    <span>
                       Ha, bu bitta o'quvchi
-                      <span className="block text-xs text-muted">
+                      <span>
                         {match.login} yozuvi bilan birlashtiriladi — coinlar qo'shiladi
                       </span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-coin">
-                      <Coins className="size-3.5" />
+                    <span>
+                      <Coins />
                       {balanceOf(student.id) + balanceOf(match.id)}
                     </span>
                   </button>
@@ -183,15 +178,10 @@ function TransferFlow({ students, onClose, onDone }) {
                 <button
                   type="button"
                   onClick={() => setAnswers((prev) => ({ ...prev, [student.id]: SEPARATE }))}
-                  className={
-                    answers[student.id] === SEPARATE
-                      ? 'flex w-full items-center rounded-lg border border-accent bg-accent-soft px-3 py-2 text-left text-sm'
-                      : 'flex w-full items-center rounded-lg border border-line/60 px-3 py-2 text-left text-sm transition-colors hover:bg-accent-soft'
-                  }
                 >
-                  <span className="text-fg">
+                  <span>
                     Yo'q, boshqa o'quvchi
-                    <span className="block text-xs text-muted">
+                    <span>
                       Ikkalasi guruhda alohida qoladi, coinlari aralashmaydi
                     </span>
                   </span>
@@ -203,20 +193,20 @@ function TransferFlow({ students, onClose, onDone }) {
       )}
 
       {step === 'confirm' && (
-        <div className="space-y-3 py-4">
-          <div className="rounded-xl border border-line/60 p-3">
-            <p className="text-xs text-muted">Yo'nalish</p>
-            <p className="mt-1 flex items-center gap-2 text-sm font-medium text-fg">
-              {students.length} o'quvchi <ArrowRight className="size-4 text-muted" /> {targetGroup?.name}
+        <div>
+          <div>
+            <p>Yo'nalish</p>
+            <p>
+              {students.length} o'quvchi <ArrowRight /> {targetGroup?.name}
             </p>
           </div>
 
           {merges.length > 0 && (
-            <div className="space-y-1.5 rounded-xl border border-line/60 p-3">
-              <p className="text-xs text-muted">Birlashtiriladi — coinlar qo'shiladi</p>
+            <div>
+              <p>Birlashtiriladi — coinlar qo'shiladi</p>
               {merges.map(({ studentId, duplicateId }) => (
-                <div key={studentId} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate text-fg">
+                <div key={studentId}>
+                  <span>
                     {students.find((s) => s.id === studentId)?.fullName}
                   </span>
                   <Badge variant="coin">
@@ -224,7 +214,7 @@ function TransferFlow({ students, onClose, onDone }) {
                   </Badge>
                 </div>
               ))}
-              <p className="pt-1 text-xs text-muted">
+              <p>
                 Ko'chirilayotgan o'quvchi o'z logini bilan qoladi, takroriy yozuv esa arxivga o'tadi — o'chirilmaydi.
               </p>
             </div>
@@ -273,10 +263,9 @@ export function TransferStudentsDialog({ students, trigger, onDone }) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 text-muted"
             aria-label="Guruhni o'zgartirish"
           >
-            <ArrowRightLeft className="size-4" />
+            <ArrowRightLeft />
           </Button>
         )}
       </DialogTrigger>

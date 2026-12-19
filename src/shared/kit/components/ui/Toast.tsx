@@ -44,7 +44,6 @@ function dismiss(id: number): void {
 }
 
 const ICON = { ok: CircleCheck, danger: CircleAlert, info: Info };
-const INK = { ok: "text-ok", danger: "text-danger", info: "text-info" };
 
 /** Where the toasts appear: once, at the app's root. Polite to a screen reader; a failure is assertive. */
 export function Toaster({ closeLabel }: { closeLabel: string }) {
@@ -56,7 +55,7 @@ export function Toaster({ closeLabel }: { closeLabel: string }) {
     () => items,
   );
   return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
+    <div>
       {list.map((item) => {
         const Icon = ICON[item.tone];
         return (
@@ -64,12 +63,11 @@ export function Toaster({ closeLabel }: { closeLabel: string }) {
             key={item.id}
             role={item.tone === "danger" ? "alert" : "status"}
             data-state={item.leaving === true ? "closed" : "open"}
-            className="ui-toast pointer-events-auto flex items-start gap-3 rounded-lg border border-line-strong bg-raised px-3.5 py-3 shadow-pop"
           >
-            <Icon size={17} aria-hidden="true" className={cn("mt-px shrink-0", INK[item.tone])} />
-            <div className="flex min-w-0 grow flex-col gap-0.5">
-              <p className="text-sm font-medium">{item.title}</p>
-              {item.description !== undefined && <p className="text-xs text-muted">{item.description}</p>}
+            <Icon size={17} aria-hidden="true" />
+            <div>
+              <p>{item.title}</p>
+              {item.description !== undefined && <p>{item.description}</p>}
             </div>
             <button
               type="button"
@@ -77,7 +75,6 @@ export function Toaster({ closeLabel }: { closeLabel: string }) {
                 dismiss(item.id);
               }}
               aria-label={closeLabel}
-              className="-mt-0.5 -mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-faint hover:bg-control hover:text-fg"
             >
               <X size={14} aria-hidden="true" />
             </button>

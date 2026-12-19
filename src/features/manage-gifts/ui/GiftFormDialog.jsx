@@ -4,7 +4,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
-import { cn } from '@/shared/lib/utils'
 import { useGiftStore } from '@/entities/gift/model/store'
 import { GiftIcon } from '@/entities/gift/ui/GiftIcon'
 
@@ -53,8 +52,8 @@ function GiftFormBody({ gift, onDone }) {
         <DialogDescription>Coin Market katalogiga mahsulot ma'lumotlarini kiriting.</DialogDescription>
       </DialogHeader>
 
-      <div className="space-y-4 py-4">
-        <div className="space-y-1.5">
+      <div>
+        <div>
           <Label htmlFor="gift-name">Nomi</Label>
           <Input
             id="gift-name"
@@ -65,11 +64,11 @@ function GiftFormBody({ gift, onDone }) {
             autoFocus
           />
         </div>
-        <div className="space-y-1.5">
+        <div>
           <Label htmlFor="gift-price">Narxi (coin)</Label>
           <Input id="gift-price" type="number" min="1" value={price} onChange={(e) => setPrice(e.target.value)} required />
         </div>
-        <div className="space-y-1.5">
+        <div>
           <Label htmlFor="gift-category">Kategoriya (ixtiyoriy)</Label>
           <Input
             id="gift-category"
@@ -84,7 +83,7 @@ function GiftFormBody({ gift, onDone }) {
             ))}
           </datalist>
         </div>
-        <div className="space-y-1.5">
+        <div>
           <Label htmlFor="gift-image">Rasm URL (ixtiyoriy)</Label>
           <Input
             id="gift-image"
@@ -93,20 +92,16 @@ function GiftFormBody({ gift, onDone }) {
             placeholder="https://..."
           />
         </div>
-        <div className="space-y-1.5">
+        <div>
           <Label>Belgi (rasm bo'lmasa ko'rsatiladi)</Label>
-          <div className="grid grid-cols-8 gap-2">
+          <div>
             {ICON_OPTIONS.map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setIcon(key)}
-                className={cn(
-                  'flex size-9 cursor-pointer items-center justify-center rounded-xl border-2 text-muted outline-none transition-colors',
-                  icon === key ? 'border-accent bg-raised text-accent' : 'border-line hover:border-accent/40',
-                )}
               >
-                <GiftIcon icon={key} className="size-4" />
+                <GiftIcon icon={key} />
               </button>
             ))}
           </div>

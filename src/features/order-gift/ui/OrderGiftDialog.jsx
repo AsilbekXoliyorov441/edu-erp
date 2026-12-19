@@ -17,11 +17,11 @@ function formatLock(lockedUntil) {
   return `${minutes} daqiqa`
 }
 
-function Row({ label, value, strong, tone }) {
+function Row({ label, value }) {
   return (
-    <div className="flex items-center justify-between text-sm">
-      <span className="text-muted">{label}</span>
-      <span className={strong ? `font-semibold num ${tone ?? 'text-fg'}` : 'num text-fg'}>{value}</span>
+    <div>
+      <span>{label}</span>
+      <span>{value}</span>
     </div>
   )
 }
@@ -74,30 +74,29 @@ export function OrderGiftDialog({ gift, available, trigger }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         {done ? (
-          <div className="flex flex-col items-center gap-4 py-4 text-center">
+          <div>
             <motion.div
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-              className="flex size-16 items-center justify-center rounded-full bg-ok-soft text-ok"
             >
-              <CheckCircle2 className="size-9" />
+              <CheckCircle2 />
             </motion.div>
-            <div className="space-y-1.5">
+            <div>
               <DialogTitle>Buyurtma yuborildi!</DialogTitle>
               <DialogDescription>
-                <b className="text-fg">{gift.name}</b> so'rovi ustozingizga yuborildi. Ustoz "Buyurtma berdim" deb
-                tasdiqlagach balansingizdan <b className="text-fg">{gift.price} coin</b> yechiladi. Holatini
+                <b>{gift.name}</b> so'rovi ustozingizga yuborildi. Ustoz "Buyurtma berdim" deb
+                tasdiqlagach balansingizdan <b>{gift.price} coin</b> yechiladi. Holatini
                 bildirishnomalarda kuzatib borasiz.
               </DialogDescription>
             </div>
-            <div className="flex w-full flex-col gap-2 sm:flex-row">
-              <Button asChild variant="outline" className="flex-1">
+            <div>
+              <Button asChild variant="outline">
                 <Link to={ROUTES.ORDERS}>Buyurtmalarim</Link>
               </Button>
-              <Button className="flex-1" onClick={() => setOpen(false)}>
+              <Button  onClick={() => setOpen(false)}>
                 Yopish
               </Button>
             </div>
@@ -109,30 +108,29 @@ export function OrderGiftDialog({ gift, available, trigger }) {
               <DialogDescription>Buyurtmani shaxsiy PIN-kodingiz bilan tasdiqlang.</DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 py-4">
-              <div className="flex items-center gap-3 rounded-xl border border-line/60 p-3">
+            <div>
+              <div>
                 <GiftThumb image={gift.image} icon={gift.icon} name={gift.name} />
-                <div className="min-w-0">
-                  <p className="line-clamp-2 text-sm font-semibold text-fg">{gift.name}</p>
-                  <p className="flex items-center gap-1 text-sm font-semibold text-coin">
-                    <Coins className="size-3.5" /> {gift.price} coin
+                <div>
+                  <p>{gift.name}</p>
+                  <p>
+                    <Coins /> {gift.price} coin
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-1.5 rounded-xl bg-raised p-3">
+              <div>
                 <Row label="Mavjud coin" value={`${available} coin`} />
                 <Row label="Sovg'a narxi" value={`− ${gift.price} coin`} />
-                <div className="border-t border-line/60" />
+                <div />
                 <Row
                   label="Tasdiqlangandan keyin"
                   value={`${after} coin`}
                   strong
-                  tone={after < 0 ? 'text-danger' : 'text-fg'}
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div>
                 <Label htmlFor="order-comment">Izoh (ixtiyoriy)</Label>
                 <Textarea
                   id="order-comment"
@@ -142,46 +140,46 @@ export function OrderGiftDialog({ gift, available, trigger }) {
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Masalan: o'lchami M, qora rangda, juma kuni olaman"
                 />
-                <p className="text-right text-2xs text-faint">{comment.length}/300</p>
+                <p>{comment.length}/300</p>
               </div>
 
               {locked ? (
-                <p className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
-                  <Lock className="mt-0.5 size-4 shrink-0" />
+                <p>
+                  <Lock />
                   PIN ko'p marta noto'g'ri kiritilgani uchun buyurtma {formatLock(locked)}ga bloklandi.
                 </p>
               ) : needsSetup ? (
-                <div className="space-y-3">
-                  <p className="flex items-start gap-2 rounded-xl bg-accent-soft p-3 text-xs leading-relaxed text-fg">
-                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" />
+                <div>
+                  <p>
+                    <ShieldCheck />
                     <span>
                       Birinchi buyurtma: <b>xarid PIN-kodini o'rnating</b>. Bu kodni faqat siz bilasiz — uni hech kimga
                       aytmang. Hisobingizga boshqa birov kirsa ham, PIN-siz sizning coinlaringizga sovg'a ola olmaydi.
                     </span>
                   </p>
-                  <div className="space-y-1.5">
+                  <div>
                     <Label htmlFor="order-pin-new">Yangi PIN (4–6 raqam)</Label>
                     <PinInput id="order-pin-new" value={pin} onChange={setPin} placeholder="••••" autoFocus />
                   </div>
-                  <div className="space-y-1.5">
+                  <div>
                     <Label htmlFor="order-pin-repeat">PIN-ni takrorlang</Label>
                     <PinInput id="order-pin-repeat" value={pinRepeat} onChange={setPinRepeat} placeholder="••••" />
                   </div>
                 </div>
               ) : (
-                <div className="space-y-1.5">
-                  <Label htmlFor="order-pin" className="flex items-center gap-1.5">
-                    <KeyRound className="size-3.5" /> Xarid PIN-kodi
+                <div>
+                  <Label htmlFor="order-pin">
+                    <KeyRound /> Xarid PIN-kodi
                   </Label>
                   <PinInput id="order-pin" value={pin} onChange={setPin} placeholder="PIN-ni kiriting" autoFocus />
-                  <p className="text-xs text-muted">PIN-ni unutgan bo'lsangiz, ustozingizdan tiklashni so'rang.</p>
+                  <p>PIN-ni unutgan bo'lsangiz, ustozingizdan tiklashni so'rang.</p>
                 </div>
               )}
             </div>
 
             <DialogFooter>
-              <Button type="submit" className="w-full gap-1.5 sm:w-auto" disabled={submitting || !pinStatus || Boolean(locked) || after < 0}>
-                <ShieldCheck className="size-4" />
+              <Button type="submit"  disabled={submitting || !pinStatus || Boolean(locked) || after < 0}>
+                <ShieldCheck />
                 {submitting ? 'Yuborilmoqda...' : needsSetup ? "PIN o'rnatish va buyurtma berish" : 'Buyurtma berish'}
               </Button>
             </DialogFooter>

@@ -2,9 +2,9 @@ import { Sticker, NotebookPen, Coffee, Usb, Crown, Mouse, Shirt, Backpack, Gift 
 
 const ICON_MAP = { Sticker, NotebookPen, Coffee, Usb, Crown, Mouse, Shirt, Backpack }
 
-function GiftIcon({ icon, className }) {
+function GiftIcon({ icon }) {
   const Icon = ICON_MAP[icon] || GiftFallback
-  return <Icon className={className} />
+  return <Icon />
 }
 
 export { GiftIcon }

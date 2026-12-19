@@ -103,6 +103,69 @@ export const saveSession = mutation({
   },
 })
 
+/** Second step of a lesson: its coins, saved apart from attendance (which `saveSession`
+ * already wrote and mirrored to PDP). Replaces the teacher-given coins of the lesson, so
+ * saving again never doubles them; AI-given homework coins are left alone when `keep` names
+ * that category. Absent students get nothing. */
+export const saveScores = mutation({
+  args: {
+    token: v.string(),
+    lessonId: v.id('lessons'),
+    scores: v.array(v.object({ studentId: v.id('students'), category: v.string(), value: v.number() })),
+    keep: v.optional(v.string()),
+  },
+  handler: async (ctx, { token, lessonId, scores, keep }) => {
+    await requireLessonOwner(ctx, token, lessonId)
+    const lesson = await ctx.db.get(lessonId)
+    const absent = new Set(
+      (await ctx.db.query('attendance').withIndex('by_lesson', (q) => q.eq('lessonId', lessonId)).collect())
+        .filter((a) => a.status === 'absent')
+        .map((a) => a.studentId),
+    )
+
+    const old = (await ctx.db.query('coinEntries').withIndex('by_lesson', (q) => q.eq('lessonId', lessonId)).collect()).filter(
+      (e) => e.category !== keep,
+    )
+    const touched = new Set(old.map((e) => e.studentId))
+    if (old.length) {
+      const oldIds = new Set(old.map((e) => e._id))
+      const txns = await collectByStudents(ctx, 'transactions', touched)
+      for (const t of txns) if (t.relatedEntryId && oldIds.has(t.relatedEntryId)) await ctx.db.delete(t._id)
+      for (const e of old) await ctx.db.delete(e._id)
+    }
+
+    let entriesCount = 0
+    let coinsGiven = 0
+    for (const score of scores) {
+      const maxValue = CATEGORY_MAX[score.category]
+      if (maxValue === undefined || score.category === keep || absent.has(score.studentId)) continue
+      const value = Math.max(0, Math.min(score.value, maxValue))
+      if (value <= 0) continue
+      const entryId = await ctx.db.insert('coinEntries', {
+        studentId: score.studentId,
+        lessonId,
+        category: score.category,
+        value,
+        maxValue,
+        givenAt: lesson.date,
+      })
+      await ctx.db.insert('transactions', {
+        studentId: score.studentId,
+        type: 'coin_given',
+        amount: value,
+        relatedEntryId: entryId,
+        timestamp: lesson.date,
+      })
+      touched.add(score.studentId)
+      entriesCount += 1
+      coinsGiven += value
+    }
+
+    await refreshStudentStats(ctx, [...touched])
+    return { lessonId, lessonNumber: lesson.lessonNumber, entriesCount, coinsGiven }
+  },
+})
+
 /** Deletes one or many lessons together with their coin entries, transactions, and attendance. */
 export const removeCascade = mutation({
   args: { token: v.string(), ids: v.array(v.id('lessons')) },

@@ -176,8 +176,8 @@ function QuizLivePanel({ quiz, students, onClose }) {
   )
 }
 
-export function LessonSessionPanel({ group, students, stats, nextLessonNumber, monthIndex, date, quizId, aiHomework = false, onDone, onCancel }) {
-  const session = useLessonSession({ group, students, date, aiHomework })
+export function LessonSessionPanel({ group, students, stats, nextLessonNumber, monthIndex, date, quizId, aiHomework = false, existing = null, onDone, onCancel }) {
+  const session = useLessonSession({ group, students, date, aiHomework, existing })
   const quiz = useLessonQuizResults(quizId)
   const quizActions = useLessonQuizActions()
 
@@ -233,24 +233,35 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
     setQuery('')
   }
 
+  const coinStep = Boolean(session.lessonId)
+  // A zero-coin save needs a second click, so a lesson isn't closed without coins by mistake.
+  const [confirmZero, setConfirmZero] = useState(false)
+
   const handleSave = async () => {
+    if (coinStep && session.coinTotal() === 0 && !confirmZero) {
+      setConfirmZero(true)
+      toast.warning("Hech kimga coin qo'yilmagan. Shunday saqlash uchun yana bir marta bosing.")
+      return
+    }
     let result
     try {
-      result = await session.save()
+      result = coinStep ? await session.saveScores() : await session.saveAttendance()
     } catch (err) {
       toast.error(err?.data ?? "Saqlab bo'lmadi. Qaytadan urinib ko'ring.")
       return
     }
+    if (!coinStep) return
     closeQuiz(result?.lessonId)
     onDone()
   }
 
   const handleBack = () => {
+    if (coinStep) toast.warning("Coinlar saqlanmadi — guruh sahifasidan keyin qo'yishingiz mumkin.")
     closeQuiz()
     onCancel()
   }
 
-  const status = session.dirty ? 'dirty' : session.savedOnce ? 'saved' : null
+  const status = session.dirty ? 'dirty' : session.savedOnce || coinStep ? 'saved' : null
 
   return (
     <div className="flex flex-col gap-[16px] text-fg num">
@@ -334,7 +345,7 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
                   style={{ backgroundColor: status === 'dirty' ? 'var(--warn)' : 'var(--ok)' }}
                   aria-hidden="true"
                 />
-                {status === 'dirty' ? "Saqlanmagan o'zgarishlar" : 'Saqlandi'}
+                {status === 'dirty' ? "Saqlanmagan o'zgarishlar" : coinStep ? "Davomat saqlandi — coinlar kutilmoqda" : 'Saqlandi'}
               </span>
             </>
           )}
@@ -363,7 +374,7 @@ export function LessonSessionPanel({ group, students, stats, nextLessonNumber, m
             className="flex h-[44px] cursor-pointer items-center gap-[8px] rounded-xl bg-accent px-[22px] text-base font-semibold text-on-accent shadow-[0_1px_2px_rgba(15,23,42,.2)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Check size={17} strokeWidth={2.6} aria-hidden="true" />
-            Saqlash
+            {coinStep ? (confirmZero ? "Coinsiz saqlash" : 'Coinlarni saqlash') : 'Davomatni saqlash'}
           </button>
         </div>
       </div>

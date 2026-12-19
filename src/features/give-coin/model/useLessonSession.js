@@ -12,10 +12,11 @@ const QA_CATEGORY = COIN_CATEGORY_LIST.find((c) => c.input === 'cells')
 const AI_CATEGORY = 'uy_vazifasi'
 
 /** Nothing is pre-selected: `null` means "not graded yet", which is different from 0. */
-function emptyDraft(students) {
+function emptyDraft(students, saved) {
+  const status = (id) => saved?.find((a) => a.studentId === id)?.status ?? null
   return {
     scores: Object.fromEntries(students.map((s) => [s.id, nullScores()])),
-    attendance: Object.fromEntries(students.map((s) => [s.id, null])),
+    attendance: Object.fromEntries(students.map((s) => [s.id, status(s.id)])),
     // Q&A cells each student has lit, e.g. { [studentId]: [2, 4] } — every lit cell is 1 coin.
     qaSlots: {},
     // Why an absent student missed the lesson; also written to PDP's "Sabab" field.
@@ -23,21 +24,25 @@ function emptyDraft(students) {
   }
 }
 
-/** Owns the in-progress lesson session draft; `save()` submits it as one atomic Convex
- * mutation that creates the Lesson + every non-zero CoinEntry + Transaction + Attendance
- * record together — the server computes the canonical lesson number/month, not this draft. */
-export function useLessonSession({ group, students, date, aiHomework = false }) {
+/** Owns the in-progress lesson session draft. Two separate steps, so a lesson can't be closed
+ * without coins by mistake: `saveAttendance()` creates the Lesson + Attendance (and queues the
+ * PDP mirror), then `saveScores()` writes the coins onto that lesson (replacing, never doubling).
+ * `existing` = { lessonId, attendance } reopens a lesson whose attendance is saved but coins are not. */
+export function useLessonSession({ group, students, date, aiHomework = false, existing = null }) {
   // the column the AI fills (null when the teacher grades everything by hand)
   const locked = aiHomework ? AI_CATEGORY : null
   const pickedCategories = COIN_CATEGORY_LIST.filter((c) => c.input !== 'cells' && c.key !== locked)
   const maxScores = () => Object.fromEntries(COIN_CATEGORY_LIST.map((c) => [c.key, c.key === locked ? null : c.max]))
-  const [draft, setDraft] = useState(() => emptyDraft(students))
+  const [draft, setDraft] = useState(() => emptyDraft(students, existing?.attendance))
   // Last successfully saved draft (or the initial empty one) — what "Bekor qilish" restores.
   const [baseline, setBaseline] = useState(draft)
   const [savedOnce, setSavedOnce] = useState(false)
   const [saving, setSaving] = useState(false)
+  // Set once attendance is saved: from then on only coins can be changed.
+  const [lessonId, setLessonId] = useState(existing?.lessonId ?? null)
 
   const saveSession = useLessonStore((s) => s.saveSession)
+  const saveScoresMutation = useLessonStore((s) => s.saveScores)
   const { scores, attendance } = draft
 
   const qaSlots = draft.qaSlots ?? {}
@@ -75,6 +80,7 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
   // can't have earned homework/classwork/Q&A coins for this session.
   const setAttendance = (studentId, status) =>
     update((next) => {
+      if (lessonId) return next
       next.attendance[studentId] = status
       if (status !== 'absent') delete next.reasons[studentId]
       if (status === 'absent') {
@@ -190,9 +196,7 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline)
 
-  const save = async () => {
-    setSaving(true)
-    const snapshot = draft
+  const scoreListOf = (snapshot) => {
     const scoreList = []
     students.forEach((student) => {
       COIN_CATEGORY_LIST.forEach((category) => {
@@ -202,6 +206,15 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
         scoreList.push({ studentId: student.id, category: category.key, value })
       })
     })
+    return scoreList
+  }
+
+  const coinTotal = () => scoreListOf(draft).reduce((sum, s) => sum + s.value, 0)
+
+  /** Step 1: attendance only — creates the lesson and mirrors it to PDP. */
+  const saveAttendance = async () => {
+    setSaving(true)
+    const snapshot = draft
     const attendanceList = students.map((student) => {
       const status = snapshot.attendance[student.id] ?? 'present'
       const reason = status === 'absent' ? (snapshot.reasons?.[student.id] ?? '').trim() : ''
@@ -209,11 +222,27 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
     })
 
     try {
-      const result = await saveSession(group.id, scoreList, attendanceList, date)
+      const result = await saveSession(group.id, [], attendanceList, date)
+      setLessonId(result.lessonId)
       setBaseline(snapshot)
       setSavedOnce(true)
-      toast.success(`✅ ${result.lessonNumber}-dars saqlandi — ${result.coinsGiven} coin, ${result.entriesCount} ta yozuv qo'shildi`)
+      toast.success(`✅ ${result.lessonNumber}-dars davomati saqlandi. Endi coinlarni qo'ying.`)
       if (result.pdpQueued) watchPdpSync(result.lessonId)
+      return result
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  /** Step 2: coins onto the saved lesson. */
+  const saveScores = async () => {
+    setSaving(true)
+    const snapshot = draft
+    try {
+      const result = await saveScoresMutation(lessonId, scoreListOf(snapshot), locked)
+      setBaseline(snapshot)
+      setSavedOnce(true)
+      toast.success(`✅ ${result.lessonNumber}-dars coinlari saqlandi — ${result.coinsGiven} coin, ${result.entriesCount} ta yozuv`)
       return result
     } finally {
       setSaving(false)
@@ -241,7 +270,10 @@ export function useLessonSession({ group, students, date, aiHomework = false }) 
     isUngraded,
     dirty,
     savedOnce,
-    save,
+    lessonId,
+    coinTotal,
+    saveAttendance,
+    saveScores,
     saving,
   }
 }

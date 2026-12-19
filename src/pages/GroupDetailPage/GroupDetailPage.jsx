@@ -73,6 +73,8 @@ export function GroupDetailPage() {
   const [sessionActive, setSessionActive] = useState(false)
   const [lessonDate, setLessonDate] = useState(null)
   const [quizId, setQuizId] = useState(null)
+  // Reopened lesson whose attendance is saved but coins are not: { lessonId, attendance }.
+  const [existing, setExisting] = useState(null)
   const quizActions = useLessonQuizActions()
 
   const groups = useGroupStore((s) => s.items)
@@ -93,6 +95,14 @@ export function GroupDetailPage() {
   // The AI gives the "Uy vazifasi" coins only when homework was actually set on the previous
   // lesson; if none was (forgotten or not needed), the teacher grades that column by hand.
   const aiHomework = (homeworks ?? []).some((h) => h.lessonNumber === nextLessonNumber - 1)
+
+  // The newest lesson with attendance but no teacher-given coins (class work / Q&A) yet.
+  const lastLesson = groupLessons.reduce((a, l) => (!a || l.lessonNumber > a.lessonNumber ? l : a), null)
+  const lastAttendance = lastLesson ? attendance.filter((a) => a.lessonId === lastLesson.id) : []
+  const coinsPending =
+    lastLesson &&
+    lastAttendance.some((a) => a.status !== 'absent') &&
+    !coinEntries.some((e) => e.lessonId === lastLesson.id && e.category !== 'uy_vazifasi')
 
   const groupName = group?.name
   useEffect(() => {
@@ -125,6 +135,7 @@ export function GroupDetailPage() {
     setSessionActive(false)
     setLessonDate(null)
     setQuizId(null)
+    setExisting(null)
   }
 
   if (sessionActive) {
@@ -133,11 +144,12 @@ export function GroupDetailPage() {
         group={group}
         students={groupStudents}
         stats={stats}
-        nextLessonNumber={nextLessonNumber}
-        monthIndex={monthIndex}
+        nextLessonNumber={existing ? existing.lessonNumber : nextLessonNumber}
+        monthIndex={existing ? getMonthFromLessonNumber(existing.lessonNumber) : monthIndex}
         date={lessonDate}
         quizId={quizId}
-        aiHomework={aiHomework}
+        aiHomework={existing ? existing.aiHomework : aiHomework}
+        existing={existing}
         onDone={closeSession}
         onCancel={closeSession}
       />
@@ -199,6 +211,30 @@ export function GroupDetailPage() {
         </div>
         </div>
       </div>
+
+      {coinsPending && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-warn-soft px-4 py-3">
+          <span className="flex items-center gap-2 text-sm font-semibold text-warn">
+            <AlertTriangle className="size-4" aria-hidden="true" />
+            {lastLesson.lessonNumber}-dars davomati saqlangan, lekin coin qo'yilmagan
+          </span>
+          <Button
+            size="sm"
+            onClick={() => {
+              setExisting({
+                lessonId: lastLesson.id,
+                lessonNumber: lastLesson.lessonNumber,
+                attendance: lastAttendance,
+                aiHomework: (homeworks ?? []).some((h) => h.lessonNumber === lastLesson.lessonNumber - 1),
+              })
+              setLessonDate(lastLesson.date)
+              setSessionActive(true)
+            }}
+          >
+            Coin qo'yish
+          </Button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi label="O'quvchilar" value={stats.studentCount} note={removedCount ? `${removedCount} nafari chiqarilgan` : 'Hammasi faol'} />

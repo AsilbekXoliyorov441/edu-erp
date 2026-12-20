@@ -106,13 +106,13 @@ export function recordResult(score, opponentElo) {
 }
 
 /** How much slower than written the board's move and battle animations play. */
-export const FX_SLOW = 1.7
+export const FX_SLOW = 1
 
 /** How long a move's animation takes on screen (ms), so the computer waits for it to finish. */
 export function moveAnimMs(move) {
   if (!move) return 0
-  if (move.captured) return 1450 * FX_SLOW
-  return 320 * FX_SLOW
+  if (move.captured) return 300
+  return 220
 }
 
 /** Level from XP: each level needs 100 XP more than the one before (100, 200, 300, …). */

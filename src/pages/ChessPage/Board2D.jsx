@@ -10,8 +10,8 @@ import { usePieceTheme } from './pieceTheme'
 
 const FILES = 'abcdefgh'
 // Ivory and ebony, each square softly lit from the top left.
-const SQUARE_LIGHT = 'linear-gradient(135deg, #f7f0dc 0%, #e8dcc0 55%, #d8c9a5 100%)'
-const SQUARE_DARK = 'linear-gradient(135deg, #3a3633 0%, #24211f 50%, #141211 100%)'
+const SQUARE_LIGHT = 'linear-gradient(135deg, #f3e2c3 0%, #eed8b2 100%)'
+const SQUARE_DARK = 'linear-gradient(135deg, #9a6a44 0%, #8a5c38 100%)'
 
 /** Fine marble veining laid over the squares (under the pieces). */
 /* Marble veins over the board. Drawn live, the noise filter was redone on every move and made
@@ -89,7 +89,18 @@ const TONES = {
   logo: { top: '#ffffff', mid: '#dfe2ff', bottom: '#9aa3e6', stroke: '#6c74b8', shine: 0.9, eye: '#4a5199' },
 }
 
+/** Classic Staunton set (cut from the reference photo): public/chess/pieces/{w|b}{type}.webp */
+/* Thin outline + shadow per side, so cream pieces read on light squares and black ones on
+ * dark squares. */
+const PIECE_FILTER = {
+  w: 'brightness(1.08) saturate(.85) drop-shadow(0 0 .6px #3b2414) drop-shadow(0 0 .6px #3b2414) drop-shadow(0 2px 2px rgb(0 0 0 / .45))',
+  b: 'contrast(1.15) drop-shadow(0 0 .6px #f3e6cc) drop-shadow(0 0 .6px rgb(243 230 204 / .8)) drop-shadow(0 2px 2px rgb(0 0 0 / .5))',
+}
+const PIECE_IMG = (type, color) => `${import.meta.env.BASE_URL}chess/pieces/${color}${type}.webp`
+
 export function PieceSvg({ type, color, className, style }) {
+  if (color === 'w' || color === 'b')
+    return <img src={PIECE_IMG(type, color)} alt="" draggable={false} className={cn('object-contain', className)} style={{ ...style, userSelect: 'none', WebkitUserDrag: 'none', filter: style?.filter ?? PIECE_FILTER[color] }} />
   const t = TONES[color]
   const id = `pc-${color}`
   return (
@@ -199,6 +210,10 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
   const ref = useRef(null)
   const [drag, setDrag] = useState(null)
   const [hover, setHover] = useState(null)
+  // The dragged piece follows the pointer through its style, not state, so the 64 squares
+  // are not re-rendered on every pointer move.
+  const ghostRef = useRef(null)
+  const dragPos = useRef({ x: 0, y: 0 })
 
   const files = flipped ? [...FILES].reverse() : [...FILES]
   const ranks = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1]
@@ -248,9 +263,10 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moveKey])
   // Each warrior captures its own way (see ATTACKS); the classic set just lunges.
-  const attack = theme === 'hero' && victim && animated ? ATTACKS[mover.type] : null
+  // Captures stay simple and quick: the mover slides, the taken piece fades.
+  const attack = null
   const shakeKey = victim ? moveKey : null
-  const shakeAnim = victim ? (attack ? `cs-punch 560ms ease-out ${attack.T}ms` : 'cs-shake 380ms ease-out 200ms') : null
+  const shakeAnim = null
   // Shake the board on a capture without remounting its 64 squares (remounting caused jank).
   useEffect(() => {
     const el = ref.current
@@ -271,14 +287,21 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
     if (sq !== selected) onSquare(sq)
     ref.current.setPointerCapture(e.pointerId)
     const r = ref.current.getBoundingClientRect()
-    setDrag({ from: sq, piece, x: e.clientX - r.left, y: e.clientY - r.top, size: r.width / 8, moved: false })
+    dragPos.current = { x: e.clientX - r.left, y: e.clientY - r.top }
+    setDrag({ from: sq, piece, x: dragPos.current.x, y: dragPos.current.y, size: r.width / 8, moved: false })
   }
 
   const onPointerMove = (e) => {
     if (!drag) return
     const r = ref.current.getBoundingClientRect()
-    setDrag((d) => ({ ...d, x: e.clientX - r.left, y: e.clientY - r.top, moved: true }))
-    setHover(squareAt(ref.current, e.clientX, e.clientY, flipped))
+    dragPos.current = { x: e.clientX - r.left, y: e.clientY - r.top }
+    if (ghostRef.current) ghostRef.current.style.transform = `translate(${dragPos.current.x - drag.size * 0.575}px, ${dragPos.current.y - drag.size * 0.6}px)`
+    const over = squareAt(ref.current, e.clientX, e.clientY, flipped)
+    // Re-render only when the drag starts or crosses into another square.
+    if (!drag.moved || over !== hover) {
+      setDrag((d) => (d ? { ...d, ...dragPos.current, moved: true } : d))
+      setHover(over)
+    }
   }
 
   const end = (e) => {
@@ -333,14 +356,13 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
                   <div
                     key={moved ? moveKey : 'still'}
                     className={cn('absolute inset-[2%] z-10 size-[96%] cursor-grab', dragging && 'opacity-25')}
-                    style={moved ? { '--dx': dx, '--dy': dy, animation: attack ? attack.mover : `${victim ? 'cs-lunge 440ms' : 'cs-slide 260ms'} cubic-bezier(.2,.8,.3,1)` } : undefined}
+                    style={moved ? { '--dx': dx, '--dy': dy, animation: 'cs-slide 200ms cubic-bezier(.2,.8,.3,1)', willChange: 'transform' } : undefined}
                   >
                     <Piece
                       type={piece.type}
                       color={piece.color}
                       theme={theme}
-                      className={cn('size-full', theme === 'hero' && !moved && 'cs-bobbing')}
-                      style={theme === 'hero' && !moved ? { '--bob-d': `${2 + ((fi * 7 + ri * 3) % 5) * 0.25}s`, '--bob-delay': `${-(fi + ri) * 0.3}s` } : undefined}
+                      className="size-full"
                     />
                   </div>
                 )
@@ -369,15 +391,6 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
           at={{ x: col(victim.square) * 12.5 + 6.25, y: row(victim.square) * 12.5 + 6.25 }}
         />
       )}
-      {theme === 'hero' && animated && !victim && (
-        <div
-          key={`dust-${moveKey}`}
-          className="pointer-events-none absolute z-[6] size-[12.5%]"
-          style={{ left: `${col(lastMove.to) * 12.5}%`, top: `${row(lastMove.to) * 12.5}%` }}
-        >
-          <div className="absolute inset-x-[8%] bottom-[2%] h-[30%] rounded-[50%] border-2 border-white/70" style={{ opacity: 0, animation: 'cs-dustring 420ms ease-out 230ms forwards' }} />
-        </div>
-      )}
       {attack?.proj && (
         <Projectile
           key={`proj-${moveKey}`}
@@ -405,15 +418,18 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
         (attack ? (
           <VictimFx key={moveKey} dir={Math.sign(col(victim.square) - col(lastMove.from)) || 1} kind={attack.fx} T={attack.T} victim={victim} color={mover.color} theme={theme} left={col(victim.square) * 12.5} top={row(victim.square) * 12.5} />
         ) : (
-          <BattleFx key={moveKey} victim={victim} theme={theme} left={col(victim.square) * 12.5} top={row(victim.square) * 12.5} />
+          <div key={moveKey} className="pointer-events-none absolute z-[5] size-[12.5%] p-[2%]" style={{ left: `${col(victim.square) * 12.5}%`, top: `${row(victim.square) * 12.5}%`, animation: 'cs-hide 200ms ease-out forwards' }}>
+            <Piece type={victim.type} color={victim.color} theme={theme} className="size-full" />
+          </div>
         ))}
       {checkSquare && <CheckBanner key={`check-${moveKey}`} />}
       <MarbleGrain />
       <style>{FX_CSS}</style>
       {drag?.moved && (
         <div
-          className="pointer-events-none absolute z-20"
-          style={{ width: drag.size * 1.15, height: drag.size * 1.15, left: drag.x - drag.size * 0.575, top: drag.y - drag.size * 0.6 }}
+          ref={ghostRef}
+          className="pointer-events-none absolute top-0 left-0 z-20 will-change-transform"
+          style={{ width: drag.size * 1.15, height: drag.size * 1.15, transform: `translate(${drag.x - drag.size * 0.575}px, ${drag.y - drag.size * 0.6}px)` }}
         >
           <Piece type={drag.piece.type} color={drag.piece.color} theme={theme} className="size-full" />
         </div>
@@ -434,43 +450,6 @@ export function BoardArea({ flipped, overlay, top, bottom, reserve = 140, childr
         {overlay}
       </div>
       {bottom}
-    </div>
-  )
-}
-
-/** A capture: the loser flashes and flies off, a sword slash crosses the square, sparks burst
- * out and the piece's value floats up. */
-function BattleFx({ victim, theme, left, top }) {
-  const sparks = Array.from({ length: 10 }, (_, i) => {
-    const a = (i / 10) * Math.PI * 2 + 0.3
-    const d = 60 + (i % 3) * 25
-    return { sx: `${Math.cos(a) * d}%`, sy: `${Math.sin(a) * d}%`, c: i % 2 ? '#ffd257' : '#ff7a3d' }
-  })
-  return (
-    <div className="pointer-events-none absolute z-30 size-[12.5%]" style={{ left: `${left}%`, top: `${top}%` }}>
-      <div className="absolute inset-[2%]" style={{ animation: 'cs-die 620ms ease-in 160ms both' }}>
-        <Piece type={victim.type} color={victim.color} theme={theme} className="size-full" />
-      </div>
-      <div className="absolute -inset-[40%] rounded-full bg-[radial-gradient(circle,rgb(255_230_150/.95),rgb(255_140_60/.5)_40%,transparent_70%)]" style={{ opacity: 0, animation: 'cs-flash 420ms ease-out 180ms forwards' }} />
-      <svg viewBox="0 0 40 40" className="absolute -inset-[30%] overflow-visible">
-        <path d="M4 34 L36 6" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeDasharray="60" style={{ animation: 'cs-slash 360ms ease-out 140ms both', filter: 'drop-shadow(0 0 3px #ffd257)' }} />
-        <path d="M8 6 L34 30" stroke="#ffe7a3" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="60" style={{ animation: 'cs-slash 320ms ease-out 260ms both' }} />
-      </svg>
-      {sparks.map((s, i) => (
-        <span
-          key={i}
-          className="absolute top-1/2 left-1/2 size-[14%] rounded-full"
-          style={{ background: s.c, boxShadow: `0 0 6px ${s.c}`, '--sx': s.sx, '--sy': s.sy, opacity: 0, animation: `cs-spark 560ms ease-out ${200 + (i % 4) * 25}ms forwards` }}
-        />
-      ))}
-      {VALUE[victim.type] > 0 && (
-        <span
-          className="absolute top-0 left-1/2 text-[clamp(14px,4.5vw,22px)] font-black whitespace-nowrap text-[#ffd257] [-webkit-text-stroke:1.5px_#5a2a00] [text-shadow:0_2px_6px_rgb(0_0_0/.6)]"
-          style={{ animation: 'cs-float 1100ms ease-out 220ms both' }}
-        >
-          −{VALUE[victim.type]}
-        </span>
-      )}
     </div>
   )
 }
@@ -535,17 +514,6 @@ function Cinematic({ attack, color, from, at }) {
       </span>
     </>
   )
-}
-
-/* How each warrior captures: how the attacker moves, what it throws, how the victim goes,
- * and T, the moment of impact (ms). */
-const ATTACKS = {
-  p: { mover: 'cs-pawn 1050ms ease-in-out', proj: 'spear', fx: 'shatter', T: 460, title: 'MARD NAYZA!', evilTitle: 'ZAHARLI NAYZA!' },
-  r: { mover: 'cs-pawn 1200ms ease-in-out', proj: 'arrows', fx: 'fall', T: 600, title: 'O‘Q YOMG‘IRI!', evilTitle: 'QORA O‘QLAR!' },
-  b: { mover: 'cs-pawn 1250ms ease-in-out', proj: 'lightning', fx: 'burn', T: 330, title: 'YORUG‘LIK CHAQMOG‘I!', evilTitle: 'QORA SEHR!' },
-  n: { mover: 'cs-leap 620ms cubic-bezier(.3,.6,.4,1)', fx: 'kick', T: 560, title: 'OT ZARBASI!', evilTitle: 'QORA CHAVANDOZ!' },
-  q: { mover: 'cs-pawn 1200ms ease-in-out', proj: 'shuriken', fx: 'shatter', T: 640, title: 'YORUG‘LIK MANBAI!', evilTitle: 'SOYA TIG‘I!' },
-  k: { mover: 'cs-pawn 1300ms ease-in-out', fx: 'excalibur', T: 620, title: 'ADOLAT QILICHI!', evilTitle: 'ZULMAT QILICHI!' },
 }
 
 /** What flies from the attacker to the victim: the pawn's burning spear, the golem's boulder,

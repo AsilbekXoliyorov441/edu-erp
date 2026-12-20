@@ -83,6 +83,22 @@ async function me(ctx, token) {
   return { id: String(user._id), name, avatar: user.avatar ?? null, centerId: String(scope.centerId) }
 }
 
+
+/** A hidden ("ghost") student's name as `viewerId` should see it: their own name to themself,
+ * their alias to everyone else. Ids that are not students (guests, teachers) pass through. */
+function ghostNamer(ctx, viewerId) {
+  const cache = new Map()
+  return async (userId, name) => {
+    if (!userId || userId === viewerId || userId.startsWith('guest:')) return name
+    if (!cache.has(userId)) {
+      const id = ctx.db.normalizeId('students', userId)
+      const s = id ? await ctx.db.get(id) : null
+      cache.set(userId, s?.ghost ? (s.ghostAlias ?? 'asilbek1') : null)
+    }
+    return cache.get(userId) ?? name
+  }
+}
+
 // No 0/O, 1/I/L: a code read aloud or typed from a screenshot should not be mistyped.
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const normalizeCode = (code) => code.toUpperCase().replace(/[^A-Z0-9]/g, '')
@@ -159,11 +175,13 @@ export const leaderboard = query({
   handler: async (ctx, { token }) => {
     const user = await me(ctx, token)
     const rows = await ctx.db.query('chessProfiles').withIndex('by_center', (q) => q.eq('centerId', user.centerId)).collect()
-    return rows
+    const nameOf = ghostNamer(ctx, user.id)
+    const top = rows
       .filter((p) => (p.wins ?? 0) + (p.losses ?? 0) + (p.draws ?? 0) > 0)
       .sort((a, b) => (b.rating ?? 1200) - (a.rating ?? 1200))
       .slice(0, 20)
-      .map((p) => ({ userId: p.userId, username: p.username, rating: p.rating ?? 1200, xp: p.xp ?? 0, wins: p.wins ?? 0, losses: p.losses ?? 0, draws: p.draws ?? 0 }))
+    return await Promise.all(top
+      .map(async (p) => ({ userId: p.userId, username: await nameOf(p.userId, p.username), rating: p.rating ?? 1200, xp: p.xp ?? 0, wins: p.wins ?? 0, losses: p.losses ?? 0, draws: p.draws ?? 0 })))
   },
 })
 
@@ -177,17 +195,18 @@ export const results = query({
       .withIndex('by_center_status', (q) => q.eq('centerId', user.centerId).eq('status', 'finished'))
       .order('desc')
       .take(15)
-    return rows.map((g) => ({
+    const nameOf = ghostNamer(ctx, user.id)
+    return await Promise.all(rows.map(async (g) => ({
       _id: g._id,
-      whiteName: g.whiteName,
-      blackName: g.blackName,
+      whiteName: await nameOf(g.whiteId, g.whiteName),
+      blackName: await nameOf(g.blackId, g.blackName),
       result: g.result,
       reason: g.reason,
       whiteDelta: g.whiteDelta ?? null,
       blackDelta: g.blackDelta ?? null,
       moveCount: g.moves.length,
       updatedAt: g.updatedAt,
-    }))
+    })))
   },
 })
 
@@ -205,10 +224,11 @@ export const myGames = query({
           .take(50),
       ),
     )
-    return lists
+    const nameOf = ghostNamer(ctx, user.id)
+    return await Promise.all(lists
       .flat()
       .filter((g) => isPlayer(g, user.id))
-      .map((g) => ({ _id: g._id, status: g.status, whiteName: g.whiteName, blackName: g.blackName, invitedName: g.invitedName ?? null, baseMin: g.baseMin, incSec: g.incSec, moveCount: g.moves.length }))
+      .map(async (g) => ({ _id: g._id, status: g.status, whiteName: await nameOf(g.whiteId, g.whiteName), blackName: await nameOf(g.blackId, g.blackName), invitedName: g.invitedName ?? null, baseMin: g.baseMin, incSec: g.incSec, moveCount: g.moves.length })))
   },
 })
 
@@ -317,7 +337,8 @@ export const decline = mutation({
 export const lobby = query({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
-    const { centerId } = await me(ctx, token)
+    const { centerId, id: viewerId } = await me(ctx, token)
+    const nameOf = ghostNamer(ctx, viewerId)
     const [waiting, active] = await Promise.all(
       ['waiting', 'active'].map((status) =>
         ctx.db
@@ -327,9 +348,9 @@ export const lobby = query({
           .take(30),
       ),
     )
-    const slim = (g) => ({ _id: g._id, status: g.status, whiteId: g.whiteId, whiteName: g.whiteName, blackId: g.blackId, blackName: g.blackName, whiteAvatar: g.whiteAvatar ?? null, blackAvatar: g.blackAvatar ?? null, moveCount: g.moves.length, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt })
+    const slim = async (g) => ({ _id: g._id, status: g.status, whiteId: g.whiteId, whiteName: await nameOf(g.whiteId, g.whiteName), blackId: g.blackId, blackName: await nameOf(g.blackId, g.blackName), whiteAvatar: (await nameOf(g.whiteId, '')) ? null : g.whiteAvatar ?? null, blackAvatar: (await nameOf(g.blackId, '')) ? null : g.blackAvatar ?? null, moveCount: g.moves.length, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt })
     const open = (g) => !g.private
-    return { waiting: waiting.filter(open).map(slim), activeCount: active.length }
+    return { waiting: await Promise.all(waiting.filter(open).map(slim)), activeCount: active.length }
   },
 })
 
@@ -340,7 +361,14 @@ export const get = query({
     const game = await getGame(ctx, gameId, user.centerId)
     // A closed friendly game: say so instead of an error, so the page can explain it.
     if (!canView(game, user.id)) return { _id: game._id, closed: true }
-    return game
+    const nameOf = ghostNamer(ctx, user.id)
+    const wAlias = await nameOf(game.whiteId, '')
+    const bAlias = await nameOf(game.blackId, '')
+    return {
+      ...game,
+      ...(wAlias ? { whiteName: wAlias, whiteAvatar: null } : {}),
+      ...(bAlias ? { blackName: bAlias, blackAvatar: null } : {}),
+    }
   },
 })
 
@@ -475,7 +503,8 @@ export const messages = query({
     // The chat is between the two players: nobody else reads it, not even in a center game.
     if (!isPlayer(game, user.id)) return []
     const rows = await ctx.db.query('chessMessages').withIndex('by_game', (q) => q.eq('gameId', gameId)).order('desc').take(60)
-    return rows.reverse().map((m) => ({ _id: m._id, userId: m.userId, name: m.name, text: m.text, createdAt: m.createdAt }))
+    const nameOf = ghostNamer(ctx, user.id)
+    return await Promise.all(rows.reverse().map(async (m) => ({ _id: m._id, userId: m.userId, name: await nameOf(m.userId, m.name), text: m.text, createdAt: m.createdAt })))
   },
 })
 

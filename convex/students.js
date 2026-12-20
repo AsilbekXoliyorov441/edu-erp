@@ -1,7 +1,7 @@
 import { query, mutation, internalQuery, internalMutation } from './_generated/server'
 import { v, ConvexError } from 'convex/values'
 import { refreshStudentStats } from './lib/studentStats'
-import { getScope, getScopedStudents, requireGroupOwner, requireStudentOwner, requireSuperAdmin } from './lib/scoping'
+import { getScope, getScopedStudents, maskGhost, requireGroupOwner, requireStudentOwner, requireSuperAdmin } from './lib/scoping'
 import { resolveSession } from './lib/authz'
 
 /** Never send secrets to the client — only whether a purchase PIN is set. */
@@ -25,8 +25,10 @@ function stripCredentials(student) {
 export const list = query({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
+    const scope = await getScope(ctx, token)
     const students = await getScopedStudents(ctx, token)
-    return students.map(stripCredentials)
+    const viewer = scope.session.role === 'student' ? scope.session.userId : null
+    return students.map((s) => stripCredentials(maskGhost(s, viewer)))
   },
 })
 
@@ -35,8 +37,10 @@ export const list = query({
 export const listForTeacher = query({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
+    const scope = await getScope(ctx, token)
     const students = await getScopedStudents(ctx, token)
-    return students.map(stripSecrets)
+    const viewer = scope.session.role === 'student' ? scope.session.userId : null
+    return students.map((s) => stripSecrets(maskGhost(s, viewer)))
   },
 })
 
@@ -307,5 +311,22 @@ export const removeMyAvatar = mutation({
     const student = await requireSelfStudent(ctx, token)
     if (student.avatarStorageId) await ctx.storage.delete(student.avatarStorageId)
     await ctx.db.patch(student._id, { avatar: null, avatarStorageId: undefined })
+  },
+})
+
+/** Hide a student from teachers and show them to other students under an alias:
+ *   npx convex run students:setGhost '{"groupName":"P4","namePart":"sug","alias":"asilbek1"}' */
+export const setGhost = internalMutation({
+  args: { groupName: v.string(), namePart: v.string(), alias: v.string(), ghost: v.optional(v.boolean()) },
+  handler: async (ctx, { groupName, namePart, alias, ghost }) => {
+    const groups = (await ctx.db.query('groups').collect()).filter((g) => g.name.trim().toLowerCase() === groupName.toLowerCase())
+    const hits = []
+    for (const g of groups) {
+      const rows = await ctx.db.query('students').withIndex('by_group', (q) => q.eq('groupId', g._id)).collect()
+      hits.push(...rows.filter((s) => s.fullName.toLowerCase().includes(namePart.toLowerCase())))
+    }
+    if (hits.length !== 1) return { matched: hits.map((s) => s.fullName) }
+    await ctx.db.patch(hits[0]._id, { ghost: ghost ?? true, ghostAlias: alias })
+    return { updated: hits[0].fullName }
   },
 })

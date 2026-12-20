@@ -1,6 +1,6 @@
 import { query } from './_generated/server'
 import { v } from 'convex/values'
-import { getScope, getScopedGroups, getStudentsInGroups } from './lib/scoping'
+import { getScope, getScopedGroups, getStudentsInGroups, maskGhost } from './lib/scoping'
 import { STUDENT_STATUS } from '../src/shared/config/constants'
 
 const TZ_MS = 5 * 3600000
@@ -26,7 +26,10 @@ export const top = query({
     if (scope.platformAdmin) return { period, rows: [], me: null }
     const groups = await getScopedGroups(ctx, token)
     const groupName = new Map(groups.map((g) => [g._id, g.name]))
-    const students = (await getStudentsInGroups(ctx, groups.map((g) => g._id))).filter((s) => s.status === STUDENT_STATUS.ACTIVE)
+    const viewer = scope.session.role === 'student' ? scope.session.userId : null
+    const students = (await getStudentsInGroups(ctx, groups.map((g) => g._id)))
+      .filter((s) => s.status === STUDENT_STATUS.ACTIVE && (!s.ghost || s._id === viewer))
+      .map((s) => maskGhost(s, viewer))
     const byId = new Map(students.map((s) => [s._id, s]))
 
     const entries = await ctx.db
@@ -40,7 +43,7 @@ export const top = query({
       .sort((a, b) => b[1] - a[1])
       .map(([id, total], i) => ({ rank: i + 1, studentId: id, name: byId.get(id).fullName, avatar: byId.get(id).avatar ?? null, groupName: groupName.get(byId.get(id).groupId) ?? '—', coins: total }))
 
-    const selfId = scope.session.role === 'student' ? scope.session.userId : null
+    const selfId = viewer
     const mine = selfId ? ranked.find((r) => r.studentId === selfId) : null
     return { period, rows: ranked.slice(0, TOP), me: mine && mine.rank > TOP ? mine : null }
   },

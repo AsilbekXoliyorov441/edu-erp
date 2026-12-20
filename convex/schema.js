@@ -53,6 +53,10 @@ export default defineSchema({
     login: v.string(),
     passwordHash: v.string(),
     status: v.union(v.literal('active'), v.literal('removed')),
+    /** Hidden student: teachers never see them; other students see them only under
+     * `ghostAlias` (e.g. in ratings). The student themself sees nothing different. */
+    ghost: v.optional(v.boolean()),
+    ghostAlias: v.optional(v.string()),
     /** Set only on the losing row of a `students.transfer` merge, when a teacher confirmed
      * that a duplicate in the target group is the same person. The row itself is kept
      * (status `removed`) so the merge stays auditable and reversible; all of its history has

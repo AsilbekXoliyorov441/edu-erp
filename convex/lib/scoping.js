@@ -99,7 +99,18 @@ export async function getStudentsInGroups(ctx, groupIds) {
 }
 
 export async function getScopedStudents(ctx, token) {
-  return await getStudentsInGroups(ctx, await getScopedGroupIdSet(ctx, token))
+  const scope = await getScope(ctx, token)
+  const students = await getStudentsInGroups(ctx, await getScopedGroupIdSet(ctx, token))
+  // A ghost student is seen only by themself (and, under an alias, in chess).
+  const self = scope.session.role === 'student' ? String(scope.session.userId) : null
+  return students.filter((s) => !s.ghost || String(s._id) === self)
+}
+
+/** How a student appears to `viewerId`: a ghost student is shown to everyone else under
+ * their alias, without a photo. Null `viewerId` = a teacher, who should not see them. */
+export function maskGhost(student, viewerId) {
+  if (!student?.ghost || String(student._id) === String(viewerId)) return student
+  return { ...student, fullName: student.ghostAlias ?? 'asilbek1', login: student.ghostAlias ?? 'asilbek1', avatar: null }
 }
 
 export async function getScopedStudentIdSet(ctx, token) {

@@ -257,8 +257,11 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
   }, [moveKey])
 
   // Sound for the move just made, timed to its animation.
+  // Once per move: effects run twice in dev (StrictMode) and on re-renders with the same move.
+  const playedKey = useRef(null)
   useEffect(() => {
-    if (!sound || !moveKey || !animated) return
+    if (!sound || !moveKey || !animated || playedKey.current === moveKey) return
+    playedKey.current = moveKey
     playMoveSound({ type: mover.type, capture: !!victim, hero: theme === 'hero', check: !!checkSquare })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moveKey])

@@ -384,6 +384,9 @@ function OnlineGame({ gameId, menuSlot, onExit }) {
   }, [running])
 
   // Show our own move at once; the server's answer replaces it a moment later.
+  // Keep our move on the board until the server's game has moved on from the position it was
+  // made in; dropping it earlier showed the old position for a frame and replayed the move.
+  if (pending && game?.fen && game.fen !== pending.base) setPending(null)
   const fen = pending?.fen ?? game?.fen
   const chess = useMemo(() => (fen ? new Chess(fen) : null), [fen])
 
@@ -430,13 +433,12 @@ function OnlineGame({ gameId, menuSlot, onExit }) {
     if (selected && targets.includes(sq)) {
       const local = new Chess(game.fen)
       local.move({ from: selected, to: sq, promotion: 'q' })
-      setPending({ fen: local.fen(), from: selected, to: sq })
+      setPending({ fen: local.fen(), base: game.fen, from: selected, to: sq })
       setSelected(null)
       try {
         await move({ token, gameId, from: selected, to: sq, promotion: 'q' })
       } catch (err) {
         toast.error(errText(err, "Yurishni yuborib bo'lmadi"))
-      } finally {
         setPending(null)
       }
       return

@@ -59,7 +59,7 @@ async function shareText({ text, url }) {
 
 export function OnlineChess({ menuSlot }) {
   const [gameId, setGameId] = useGameParam()
-  return gameId ? <OnlineGame gameId={gameId} menuSlot={menuSlot} onExit={() => setGameId(null)} /> : <Lobby onOpen={setGameId} />
+  return gameId ? <OnlineGame key={gameId} gameId={gameId} menuSlot={menuSlot} onExit={() => setGameId(null)} onOpen={setGameId} /> : <Lobby onOpen={setGameId} />
 }
 
 function Lobby({ onOpen }) {
@@ -353,13 +353,14 @@ function Empty({ children }) {
   return <div className="rounded-[16px] bg-[#0f1322] px-3 py-5 text-center text-sm text-[#9aa3bd]">{children}</div>
 }
 
-function OnlineGame({ gameId, menuSlot, onExit }) {
+function OnlineGame({ gameId, menuSlot, onExit, onOpen }) {
   const token = useAuthStore((s) => s.token)
   const userId = useAuthStore((s) => s.userId)
   const game = useQuery(api.chess.get, token ? { token, gameId } : 'skip')
   const move = useMutation(api.chess.move)
   const leave = useMutation(api.chess.leave)
   const join = useMutation(api.chess.join)
+  const rematch = useMutation(api.chess.rematch)
   const claimTime = useMutation(api.chess.claimTime)
   const [selected, setSelected] = useState(null)
   const [pending, setPending] = useState(null)
@@ -492,7 +493,14 @@ function OnlineGame({ gameId, menuSlot, onExit }) {
         top={card(top)}
         bottom={card(bottom)} flipped={flipped} overlay={
           game.status === 'finished' ? (
-            <ResultOverlay title={status} text={`${history.length} yurish`} action="Lobbyga qaytish" onAction={onExit} />
+            <ResultOverlay
+              title={status}
+              text={game.rematchId && myColor ? 'Raqibingiz yana o‘ynashni taklif qilyapti' : `${history.length} yurish`}
+              action={myColor ? 'Yana o‘ynash' : 'Lobbyga qaytish'}
+              onAction={myColor ? () => rematch({ token, gameId }).then(onOpen).catch((err) => toast.error(errText(err, "Qayta boshlab bo'lmadi"))) : onExit}
+              secondary={myColor ? 'Lobbyga qaytish' : undefined}
+              onSecondary={onExit}
+            />
           ) : game.status === 'waiting' && !myColor ? (
             <ResultOverlay
               title={`@${game.whiteName ?? game.blackName} sizni taklif qilmoqda`}

@@ -424,17 +424,62 @@ export const join = mutation({
   handler: async (ctx, { token, gameId }) => {
     const user = await me(ctx, token)
     const game = await getGame(ctx, gameId, user.centerId)
-    if (game.status !== 'waiting') throw new ConvexError("Bu o'yin allaqachon boshlangan")
-    if (game.whiteId === user.id || game.blackId === user.id) throw new ConvexError("O'z taklifingizga qo'shila olmaysiz")
-    if (game.invitedId && game.invitedId !== user.id) throw new ConvexError('Bu taklif boshqa foydalanuvchiga yuborilgan')
-    const seat = game.whiteId
-      ? { blackId: user.id, blackName: user.name, blackAvatar: user.avatar }
-      : { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar }
-    const now = Date.now()
-    await ctx.db.patch(gameId, { ...seat, status: 'active', turnStartedAt: now, updatedAt: now })
-    if (game.whiteMs) await scheduleFlag(ctx, gameId, game.whiteMs, 0)
+    await takeSeat(ctx, user, gameId, game)
   },
 })
+
+/** Play again with the same opponent, colours swapped, same clock. The first player to ask
+ * opens a private game inviting the other; the second one asking joins it. Returns its id. */
+export const rematch = mutation({
+  args: { token: v.string(), gameId: v.id('chessGames') },
+  handler: async (ctx, { token, gameId }) => {
+    const user = await me(ctx, token)
+    const game = await getGame(ctx, gameId, user.centerId)
+    if (!isPlayer(game, user.id) || game.status !== 'finished') throw new ConvexError("Qayta o'ynab bo'lmaydi")
+    if (game.rematchId) {
+      const next = await ctx.db.get(game.rematchId)
+      if (next && next.status === 'waiting' && !isPlayer(next, user.id)) await takeSeat(ctx, user, next._id, next)
+      if (next) return next._id
+    }
+    const opponentId = game.whiteId === user.id ? game.blackId : game.whiteId
+    const opponentName = game.whiteId === user.id ? game.blackName : game.whiteName
+    const side = game.whiteId === user.id ? 'b' : 'w'
+    const now = Date.now()
+    const id = await ctx.db.insert('chessGames', {
+      centerId: game.centerId,
+      status: 'waiting',
+      private: true,
+      invitedId: opponentId,
+      invitedName: opponentName,
+      ...(side === 'w'
+        ? { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar }
+        : { blackId: user.id, blackName: user.name, blackAvatar: user.avatar }),
+      fen: new Chess().fen(),
+      moves: [],
+      baseMin: game.baseMin,
+      incSec: game.incSec,
+      whiteMs: game.baseMin * 60000,
+      blackMs: game.baseMin * 60000,
+      createdAt: now,
+      updatedAt: now,
+    })
+    await ctx.db.patch(gameId, { rematchId: id })
+    return id
+  },
+})
+
+/** Seat `user` in a waiting game and start it. */
+async function takeSeat(ctx, user, gameId, game) {
+  if (game.status !== 'waiting') throw new ConvexError("Bu o'yin allaqachon boshlangan")
+  if (game.whiteId === user.id || game.blackId === user.id) throw new ConvexError("O'z taklifingizga qo'shila olmaysiz")
+  if (game.invitedId && game.invitedId !== user.id) throw new ConvexError('Bu taklif boshqa foydalanuvchiga yuborilgan')
+  const seat = game.whiteId
+    ? { blackId: user.id, blackName: user.name, blackAvatar: user.avatar }
+    : { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar }
+  const now = Date.now()
+  await ctx.db.patch(gameId, { ...seat, status: 'active', turnStartedAt: now, updatedAt: now })
+  if (game.whiteMs) await scheduleFlag(ctx, gameId, game.whiteMs, 0)
+}
 
 export const move = mutation({
   args: { token: v.string(), gameId: v.id('chessGames'), from: v.string(), to: v.string(), promotion: v.optional(v.string()) },

@@ -764,6 +764,8 @@ export default defineSchema({
     private: v.optional(v.boolean()),
     invitedId: v.optional(v.string()),
     invitedName: v.optional(v.string()),
+    /** The rematch offered after this game finished: a private game inviting the other player. */
+    rematchId: v.optional(v.id('chessGames')),
     /** Rating change each player got from this game, once it ended. */
     whiteDelta: v.optional(v.number()),
     blackDelta: v.optional(v.number()),

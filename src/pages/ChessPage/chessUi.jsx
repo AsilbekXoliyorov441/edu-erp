@@ -258,7 +258,7 @@ export function Label({ children, className }) {
   return <div className={cn('mb-2 text-xs font-semibold tracking-[0.08em] text-[#8a93ad] uppercase', className)}>{children}</div>
 }
 
-export function ResultOverlay({ title, text, action, onAction, icon: Icon = Trophy }) {
+export function ResultOverlay({ title, text, action, onAction, secondary, onSecondary, icon: Icon = Trophy }) {
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center rounded-[18px] bg-[#0b0f1c]/70 p-6 backdrop-blur-[3px]">
       <div className={cn(CARD, 'w-full max-w-[300px] p-6 text-center')}>
@@ -268,6 +268,11 @@ export function ResultOverlay({ title, text, action, onAction, icon: Icon = Trop
         <button type="button" onClick={onAction} className={cn(GOLD, 'mt-5 h-12 w-full rounded-[16px] font-bold')}>
           {action}
         </button>
+        {secondary && (
+          <button type="button" onClick={onSecondary} className="mt-2 h-11 w-full rounded-[16px] border border-white/10 text-sm font-semibold text-[#c9cee0]">
+            {secondary}
+          </button>
+        )}
       </div>
     </div>
   )

@@ -210,6 +210,9 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
   const ref = useRef(null)
   const [drag, setDrag] = useState(null)
   const [hover, setHover] = useState(null)
+  // The last move made by dragging: the piece is already where it was dropped, so it must not
+  // slide in again from its start square.
+  const [dropped, setDropped] = useState(null)
   // The dragged piece follows the pointer through its style, not state, so the 64 squares
   // are not re-rendered on every pointer move.
   const ghostRef = useRef(null)
@@ -284,6 +287,7 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
     if (!sq) return
     const piece = pieceAt[sq]
     if (!piece || targets.includes(sq)) {
+      setDropped(null)
       onSquare(sq)
       return
     }
@@ -310,7 +314,10 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
   const end = (e) => {
     if (drag && e) {
       const sq = squareAt(ref.current, e.clientX, e.clientY, flipped)
-      if (drag.moved && sq && sq !== drag.from) onSquare(sq)
+      if (drag.moved && sq && sq !== drag.from) {
+        setDropped(`${drag.from}${sq}`)
+        onSquare(sq)
+      }
     }
     setDrag(null)
     setHover(null)
@@ -352,7 +359,7 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
               )}
               {hover === sq && drag?.moved && <div className="absolute inset-0 shadow-[inset_0_0_0_3px_rgb(255_255_255/.8)]" />}
               {piece && (() => {
-                const moved = animated && sq === lastMove.to
+                const moved = animated && sq === lastMove.to && dropped !== `${lastMove.from}${lastMove.to}`
                 const dx = moved ? `${((col(lastMove.from) - col(sq)) * 100) / 0.96}%` : 0
                 const dy = moved ? `${((row(lastMove.from) - row(sq)) * 100) / 0.96}%` : 0
                 return (

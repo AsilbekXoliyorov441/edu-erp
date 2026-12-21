@@ -1385,6 +1385,10 @@ var schema_default = defineSchema({
     login: v.string(),
     passwordHash: v.string(),
     status: v.union(v.literal("active"), v.literal("removed")),
+    /** Hidden student: teachers never see them; other students see them only under
+     * `ghostAlias` (e.g. in ratings). The student themself sees nothing different. */
+    ghost: v.optional(v.boolean()),
+    ghostAlias: v.optional(v.string()),
     /** Set only on the losing row of a `students.transfer` merge, when a teacher confirmed
      * that a duplicate in the target group is the same person. The row itself is kept
      * (status `removed`) so the merge stays auditable and reversible; all of its history has
@@ -2005,6 +2009,8 @@ var schema_default = defineSchema({
     private: v.optional(v.boolean()),
     invitedId: v.optional(v.string()),
     invitedName: v.optional(v.string()),
+    /** The rematch offered after this game finished: a private game inviting the other player. */
+    rematchId: v.optional(v.id("chessGames")),
     /** Rating change each player got from this game, once it ended. */
     whiteDelta: v.optional(v.number()),
     blackDelta: v.optional(v.number()),
@@ -2030,7 +2036,10 @@ var schema_default = defineSchema({
     username: v.string(),
     usernameLower: v.string(),
     token: v.string(),
-    createdAt: v.number()
+    createdAt: v.number(),
+    /** Hidden guest: shown to others as `ghostAlias`, like a hidden student. */
+    ghost: v.optional(v.boolean()),
+    ghostAlias: v.optional(v.string())
   }).index("by_token", ["token"]).index("by_username", ["usernameLower"]),
   chessProfiles: defineTable({
     userId: v.string(),
@@ -2475,7 +2484,14 @@ async function getStudentsInGroups(ctx, groupIds) {
   return perGroup.flat();
 }
 async function getScopedStudents(ctx, token2) {
-  return await getStudentsInGroups(ctx, await getScopedGroupIdSet(ctx, token2));
+  const scope = await getScope(ctx, token2);
+  const students = await getStudentsInGroups(ctx, await getScopedGroupIdSet(ctx, token2));
+  const self = scope.session.role === "student" ? String(scope.session.userId) : null;
+  return students.filter((s) => !s.ghost || String(s._id) === self);
+}
+function maskGhost(student, viewerId) {
+  if (!student?.ghost || String(student._id) === String(viewerId)) return student;
+  return { ...student, fullName: student.ghostAlias ?? "asilbek1", login: student.ghostAlias ?? "asilbek1", avatar: null };
 }
 async function getScopedStudentIdSet(ctx, token2) {
   const students = await getScopedStudents(ctx, token2);
@@ -3149,6 +3165,7 @@ __export(chess_exports, {
   myGames: () => myGames,
   myInvites: () => myInvites,
   myProfile: () => myProfile,
+  rematch: () => rematch,
   results: () => results,
   send: () => send,
   whoAmI: () => whoAmI2
@@ -6670,6 +6687,19 @@ async function me(ctx, token2) {
   const name = scope.session.role === "student" ? user.login : user.username ?? user.fullName;
   return { id: String(user._id), name, avatar: user.avatar ?? null, centerId: String(scope.centerId) };
 }
+function ghostNamer(ctx, viewerId) {
+  const cache = /* @__PURE__ */ new Map();
+  return async (userId, name) => {
+    if (!userId || userId === viewerId) return name;
+    if (!cache.has(userId)) {
+      const guest = userId.startsWith("guest:");
+      const id = await ctx.db.normalizeId(guest ? "chessGuests" : "students", guest ? userId.slice(6) : userId);
+      const s = id ? await ctx.db.get(id) : null;
+      cache.set(userId, s?.ghost ? s.ghostAlias ?? "asilbek1" : null);
+    }
+    return cache.get(userId) ?? name;
+  };
+}
 var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var normalizeCode = (code2) => code2.toUpperCase().replace(/[^A-Z0-9]/g, "");
 async function profileOf(ctx, userId) {
@@ -6727,7 +6757,9 @@ var leaderboard = query({
   handler: async (ctx, { token: token2 }) => {
     const user = await me(ctx, token2);
     const rows = await ctx.db.query("chessProfiles").withIndex("by_center", (q2) => q2.eq("centerId", user.centerId)).collect();
-    return rows.filter((p) => (p.wins ?? 0) + (p.losses ?? 0) + (p.draws ?? 0) > 0).sort((a, b) => (b.rating ?? 1200) - (a.rating ?? 1200)).slice(0, 20).map((p) => ({ userId: p.userId, username: p.username, rating: p.rating ?? 1200, xp: p.xp ?? 0, wins: p.wins ?? 0, losses: p.losses ?? 0, draws: p.draws ?? 0 }));
+    const nameOf = ghostNamer(ctx, user.id);
+    const top2 = rows.filter((p) => (p.wins ?? 0) + (p.losses ?? 0) + (p.draws ?? 0) > 0).sort((a, b) => (b.rating ?? 1200) - (a.rating ?? 1200)).slice(0, 20);
+    return await Promise.all(top2.map(async (p) => ({ userId: p.userId, username: await nameOf(p.userId, p.username), rating: p.rating ?? 1200, xp: p.xp ?? 0, wins: p.wins ?? 0, losses: p.losses ?? 0, draws: p.draws ?? 0 })));
   }
 });
 var results = query({
@@ -6735,17 +6767,18 @@ var results = query({
   handler: async (ctx, { token: token2 }) => {
     const user = await me(ctx, token2);
     const rows = await ctx.db.query("chessGames").withIndex("by_center_status", (q2) => q2.eq("centerId", user.centerId).eq("status", "finished")).order("desc").take(15);
-    return rows.map((g) => ({
+    const nameOf = ghostNamer(ctx, user.id);
+    return await Promise.all(rows.map(async (g) => ({
       _id: g._id,
-      whiteName: g.whiteName,
-      blackName: g.blackName,
+      whiteName: await nameOf(g.whiteId, g.whiteName),
+      blackName: await nameOf(g.blackId, g.blackName),
       result: g.result,
       reason: g.reason,
       whiteDelta: g.whiteDelta ?? null,
       blackDelta: g.blackDelta ?? null,
       moveCount: g.moves.length,
       updatedAt: g.updatedAt
-    }));
+    })));
   }
 });
 var myGames = query({
@@ -6757,7 +6790,8 @@ var myGames = query({
         (status) => ctx.db.query("chessGames").withIndex("by_center_status", (q2) => q2.eq("centerId", user.centerId).eq("status", status)).order("desc").take(50)
       )
     );
-    return lists.flat().filter((g) => isPlayer(g, user.id)).map((g) => ({ _id: g._id, status: g.status, whiteName: g.whiteName, blackName: g.blackName, invitedName: g.invitedName ?? null, baseMin: g.baseMin, incSec: g.incSec, moveCount: g.moves.length }));
+    const nameOf = ghostNamer(ctx, user.id);
+    return await Promise.all(lists.flat().filter((g) => isPlayer(g, user.id)).map(async (g) => ({ _id: g._id, status: g.status, whiteName: await nameOf(g.whiteId, g.whiteName), blackName: await nameOf(g.blackId, g.blackName), invitedName: g.invitedName ? await nameOf(g.invitedId, g.invitedName) : null, baseMin: g.baseMin, incSec: g.incSec, moveCount: g.moves.length })));
   }
 });
 var myProfile = query({
@@ -6829,7 +6863,13 @@ var myInvites = query({
   handler: async (ctx, { token: token2 }) => {
     const user = await me(ctx, token2);
     const rows = await ctx.db.query("chessGames").withIndex("by_invited_status", (q2) => q2.eq("invitedId", user.id).eq("status", "waiting")).order("desc").take(20);
-    return rows.map((g) => ({ _id: g._id, from: g.whiteName ?? g.blackName, fromAvatar: g.whiteAvatar ?? g.blackAvatar ?? null, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt }));
+    const nameOf = ghostNamer(ctx, user.id);
+    return await Promise.all(rows.map(async (g) => {
+      const fromId = g.whiteName ? g.whiteId : g.blackId;
+      const raw = g.whiteName ?? g.blackName;
+      const from = await nameOf(fromId, raw);
+      return { _id: g._id, from, fromAvatar: from !== raw ? null : g.whiteAvatar ?? g.blackAvatar ?? null, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt };
+    }));
   }
 });
 var decline = mutation({
@@ -6844,15 +6884,16 @@ var decline = mutation({
 var lobby = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
-    const { centerId } = await me(ctx, token2);
+    const { centerId, id: viewerId } = await me(ctx, token2);
+    const nameOf = ghostNamer(ctx, viewerId);
     const [waiting, active] = await Promise.all(
       ["waiting", "active"].map(
         (status) => ctx.db.query("chessGames").withIndex("by_center_status", (q2) => q2.eq("centerId", centerId).eq("status", status)).order("desc").take(30)
       )
     );
-    const slim = (g) => ({ _id: g._id, status: g.status, whiteId: g.whiteId, whiteName: g.whiteName, blackId: g.blackId, blackName: g.blackName, whiteAvatar: g.whiteAvatar ?? null, blackAvatar: g.blackAvatar ?? null, moveCount: g.moves.length, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt });
+    const slim = async (g) => ({ _id: g._id, status: g.status, whiteId: g.whiteId, whiteName: await nameOf(g.whiteId, g.whiteName), blackId: g.blackId, blackName: await nameOf(g.blackId, g.blackName), whiteAvatar: await nameOf(g.whiteId, "") ? null : g.whiteAvatar ?? null, blackAvatar: await nameOf(g.blackId, "") ? null : g.blackAvatar ?? null, moveCount: g.moves.length, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt });
     const open = (g) => !g.private;
-    return { waiting: waiting.filter(open).map(slim), activeCount: active.length };
+    return { waiting: await Promise.all(waiting.filter(open).map(slim)), activeCount: active.length };
   }
 });
 var get = query({
@@ -6861,7 +6902,14 @@ var get = query({
     const user = await me(ctx, token2);
     const game = await getGame(ctx, gameId, user.centerId);
     if (!canView(game, user.id)) return { _id: game._id, closed: true };
-    return game;
+    const nameOf = ghostNamer(ctx, user.id);
+    const wAlias = await nameOf(game.whiteId, "");
+    const bAlias = await nameOf(game.blackId, "");
+    return {
+      ...game,
+      ...wAlias ? { whiteName: wAlias, whiteAvatar: null } : {},
+      ...bAlias ? { blackName: bAlias, blackAvatar: null } : {}
+    };
   }
 });
 var create2 = mutation({
@@ -6912,15 +6960,53 @@ var join = mutation({
   handler: async (ctx, { token: token2, gameId }) => {
     const user = await me(ctx, token2);
     const game = await getGame(ctx, gameId, user.centerId);
-    if (game.status !== "waiting") throw new ConvexError("Bu o'yin allaqachon boshlangan");
-    if (game.whiteId === user.id || game.blackId === user.id) throw new ConvexError("O'z taklifingizga qo'shila olmaysiz");
-    if (game.invitedId && game.invitedId !== user.id) throw new ConvexError("Bu taklif boshqa foydalanuvchiga yuborilgan");
-    const seat = game.whiteId ? { blackId: user.id, blackName: user.name, blackAvatar: user.avatar } : { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar };
-    const now = Date.now();
-    await ctx.db.patch(gameId, { ...seat, status: "active", turnStartedAt: now, updatedAt: now });
-    if (game.whiteMs) await scheduleFlag(ctx, gameId, game.whiteMs, 0);
+    await takeSeat(ctx, user, gameId, game);
   }
 });
+var rematch = mutation({
+  args: { token: v.string(), gameId: v.id("chessGames") },
+  handler: async (ctx, { token: token2, gameId }) => {
+    const user = await me(ctx, token2);
+    const game = await getGame(ctx, gameId, user.centerId);
+    if (!isPlayer(game, user.id) || game.status !== "finished") throw new ConvexError("Qayta o'ynab bo'lmaydi");
+    if (game.rematchId) {
+      const next2 = await ctx.db.get(game.rematchId);
+      if (next2 && next2.status === "waiting" && !isPlayer(next2, user.id)) await takeSeat(ctx, user, next2._id, next2);
+      if (next2) return next2._id;
+    }
+    const opponentId = game.whiteId === user.id ? game.blackId : game.whiteId;
+    const opponentName = game.whiteId === user.id ? game.blackName : game.whiteName;
+    const side = game.whiteId === user.id ? "b" : "w";
+    const now = Date.now();
+    const id = await ctx.db.insert("chessGames", {
+      centerId: game.centerId,
+      status: "waiting",
+      private: true,
+      invitedId: opponentId,
+      invitedName: opponentName,
+      ...side === "w" ? { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar } : { blackId: user.id, blackName: user.name, blackAvatar: user.avatar },
+      fen: new Chess().fen(),
+      moves: [],
+      baseMin: game.baseMin,
+      incSec: game.incSec,
+      whiteMs: game.baseMin * 6e4,
+      blackMs: game.baseMin * 6e4,
+      createdAt: now,
+      updatedAt: now
+    });
+    await ctx.db.patch(gameId, { rematchId: id });
+    return id;
+  }
+});
+async function takeSeat(ctx, user, gameId, game) {
+  if (game.status !== "waiting") throw new ConvexError("Bu o'yin allaqachon boshlangan");
+  if (game.whiteId === user.id || game.blackId === user.id) throw new ConvexError("O'z taklifingizga qo'shila olmaysiz");
+  if (game.invitedId && game.invitedId !== user.id) throw new ConvexError("Bu taklif boshqa foydalanuvchiga yuborilgan");
+  const seat = game.whiteId ? { blackId: user.id, blackName: user.name, blackAvatar: user.avatar } : { whiteId: user.id, whiteName: user.name, whiteAvatar: user.avatar };
+  const now = Date.now();
+  await ctx.db.patch(gameId, { ...seat, status: "active", turnStartedAt: now, updatedAt: now });
+  if (game.whiteMs) await scheduleFlag(ctx, gameId, game.whiteMs, 0);
+}
 var move = mutation({
   args: { token: v.string(), gameId: v.id("chessGames"), from: v.string(), to: v.string(), promotion: v.optional(v.string()) },
   handler: async (ctx, { token: token2, gameId, from, to, promotion }) => {
@@ -6983,7 +7069,8 @@ var messages = query({
     const game = await getGame(ctx, gameId, user.centerId);
     if (!isPlayer(game, user.id)) return [];
     const rows = await ctx.db.query("chessMessages").withIndex("by_game", (q2) => q2.eq("gameId", gameId)).order("desc").take(60);
-    return rows.reverse().map((m) => ({ _id: m._id, userId: m.userId, name: m.name, text: m.text, createdAt: m.createdAt }));
+    const nameOf = ghostNamer(ctx, user.id);
+    return await Promise.all(rows.reverse().map(async (m) => ({ _id: m._id, userId: m.userId, name: await nameOf(m.userId, m.name), text: m.text, createdAt: m.createdAt })));
   }
 });
 var send = mutation({
@@ -7131,13 +7218,14 @@ var top = query({
     if (scope.platformAdmin) return { period, rows: [], me: null };
     const groups2 = await getScopedGroups(ctx, token2);
     const groupName = new Map(groups2.map((g) => [g._id, g.name]));
-    const students = (await getStudentsInGroups(ctx, groups2.map((g) => g._id))).filter((s) => s.status === STUDENT_STATUS.ACTIVE);
+    const viewer = scope.session.role === "student" ? scope.session.userId : null;
+    const students = (await getStudentsInGroups(ctx, groups2.map((g) => g._id))).filter((s) => s.status === STUDENT_STATUS.ACTIVE && (!s.ghost || s._id === viewer)).map((s) => maskGhost(s, viewer));
     const byId = new Map(students.map((s) => [s._id, s]));
     const entries = await ctx.db.query("coinEntries").withIndex("by_given_at", (q2) => q2.gte("givenAt", periodStart(period))).collect();
     const coins = /* @__PURE__ */ new Map();
     for (const e of entries) if (byId.has(e.studentId)) coins.set(e.studentId, (coins.get(e.studentId) ?? 0) + e.value);
     const ranked = [...coins.entries()].sort((a, b) => b[1] - a[1]).map(([id, total], i) => ({ rank: i + 1, studentId: id, name: byId.get(id).fullName, avatar: byId.get(id).avatar ?? null, groupName: groupName.get(byId.get(id).groupId) ?? "\u2014", coins: total }));
-    const selfId = scope.session.role === "student" ? scope.session.userId : null;
+    const selfId = viewer;
     const mine2 = selfId ? ranked.find((r) => r.studentId === selfId) : null;
     return { period, rows: ranked.slice(0, TOP), me: mine2 && mine2.rank > TOP ? mine2 : null };
   }
@@ -12528,6 +12616,7 @@ __export(students_exports, {
   listLogins: () => listLogins,
   removeMyAvatar: () => removeMyAvatar,
   savePassword: () => savePassword,
+  setGhost: () => setGhost,
   setMyAvatar: () => setMyAvatar,
   transfer: () => transfer,
   updatePasswordHash: () => updatePasswordHash,
@@ -12551,15 +12640,19 @@ function stripCredentials(student) {
 var list11 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     const students = await getScopedStudents(ctx, token2);
-    return students.map(stripCredentials);
+    const viewer = scope.session.role === "student" ? scope.session.userId : null;
+    return students.map((s) => stripCredentials(maskGhost(s, viewer)));
   }
 });
 var listForTeacher2 = query({
   args: { token: v.string() },
   handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
     const students = await getScopedStudents(ctx, token2);
-    return students.map(stripSecrets);
+    const viewer = scope.session.role === "student" ? scope.session.userId : null;
+    return students.map((s) => stripSecrets(maskGhost(s, viewer)));
   }
 });
 var getByLogin = internalQuery({
@@ -12762,6 +12855,20 @@ var removeMyAvatar = mutation({
     const student = await requireSelfStudent(ctx, token2);
     if (student.avatarStorageId) await ctx.storage.delete(student.avatarStorageId);
     await ctx.db.patch(student._id, { avatar: null, avatarStorageId: void 0 });
+  }
+});
+var setGhost = internalMutation({
+  args: { groupName: v.string(), namePart: v.string(), alias: v.string(), ghost: v.optional(v.boolean()) },
+  handler: async (ctx, { groupName, namePart, alias, ghost }) => {
+    const groups2 = (await ctx.db.query("groups").collect()).filter((g) => g.name.trim().toLowerCase() === groupName.toLowerCase());
+    const hits = [];
+    for (const g of groups2) {
+      const rows = await ctx.db.query("students").withIndex("by_group", (q2) => q2.eq("groupId", g._id)).collect();
+      hits.push(...rows.filter((s) => s.fullName.toLowerCase().includes(namePart.toLowerCase())));
+    }
+    if (hits.length !== 1) return { matched: hits.map((s) => s.fullName) };
+    await ctx.db.patch(hits[0]._id, { ghost: ghost ?? true, ghostAlias: alias });
+    return { updated: hits[0].fullName };
   }
 });
 

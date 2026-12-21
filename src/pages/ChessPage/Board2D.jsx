@@ -188,10 +188,21 @@ const FX_CSS = `
 @keyframes cs-half-r { 0% { transform: none; opacity: 1 } 100% { transform: translate(48%, -18%) rotate(24deg); opacity: 0 } }
 @keyframes cs-beam { 0% { opacity: 0; transform: translateX(-50%) scaleX(.15) } 20% { opacity: 1; transform: translateX(-50%) scaleX(1) } 70% { opacity: 1 } 100% { opacity: 0; transform: translateX(-50%) scaleX(1.5) } }
 @keyframes cs-ascend { 0% { opacity: 1; transform: none; filter: none } 35% { opacity: 1; transform: translateY(-4%); filter: sepia(1) saturate(5) brightness(1.5) } 100% { opacity: 0; transform: translateY(-70%) scale(.85); filter: sepia(1) saturate(5) brightness(1.8) } }
+/* legend set: idle breathing (transform only, cheap), and the duel on a capture */
+@keyframes cs-br { from { transform: none } to { transform: translateY(-1.5%) scale(1.015, 1.035) rotate(.6deg) } }
+@media (prefers-reduced-motion: no-preference) { .cs-breathe { transform-origin: 50% 92%; animation: cs-br var(--br-d) ease-in-out var(--br-delay) infinite alternate } }
+.cs-lite .cs-breathe { animation-duration: calc(var(--br-d) * 1.5) }
+@keyframes cs-swing { 0% { transform: none } 35% { transform: translateX(calc(var(--dir) * -6%)) rotate(calc(var(--dir) * -16deg)) scale(1.08) } 60% { transform: translateX(calc(var(--dir) * 10%)) rotate(calc(var(--dir) * 22deg)) scale(1.14) } 80% { transform: rotate(calc(var(--dir) * -4deg)) } 100% { transform: none } }
+@keyframes cs-parry { 0% { transform: none; opacity: 1; filter: none } 15% { transform: rotate(calc(var(--dir) * 12deg)) translateX(calc(var(--dir) * -6%)) } 30% { transform: rotate(calc(var(--dir) * -8deg)) } 48% { transform: none; filter: none } 54% { transform: translateX(calc(var(--dir) * 14%)) rotate(calc(var(--dir) * 18deg)); filter: brightness(2.6) saturate(0) } 100% { transform: translateX(calc(var(--dir) * 42%)) translateY(12%) rotate(calc(var(--dir) * 75deg)) scale(.7); opacity: 0; filter: brightness(.6) } }
 @media (prefers-reduced-motion: reduce) { .cs-anim, .cs-anim * { animation: none !important } }
 `
 
+/** Legend set (Adolat vs Yovuzlar figures): public/chess/legend/{w|b}{type}.webp */
+const LEGEND_IMG = (type, color) => `${import.meta.env.BASE_URL}chess/legend/${color}${type}.webp`
+
 function Piece({ type, color, theme, className, style }) {
+  if (theme === 'legend')
+    return <img src={LEGEND_IMG(type, color)} alt="" draggable={false} className={cn('object-contain', className)} style={{ ...style, userSelect: 'none', WebkitUserDrag: 'none', filter: style?.filter ?? `drop-shadow(0 2px 2px rgb(0 0 0 / .45)) drop-shadow(0 0 3px ${color === 'b' ? 'rgb(255 40 40 / .45)' : 'rgb(255 214 120 / .45)'})` }} />
   return theme === 'hero' ? <HeroPieceImg type={type} color={color} className={className} style={style} /> : <PieceSvg type={type} color={color} className={className} style={style} />
 }
 
@@ -265,7 +276,7 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
   useEffect(() => {
     if (!sound || !moveKey || !animated || playedKey.current === moveKey) return
     playedKey.current = moveKey
-    playMoveSound({ type: mover.type, capture: !!victim, hero: theme === 'hero', check: !!checkSquare })
+    playMoveSound({ type: mover.type, capture: !!victim, hero: theme !== 'classic', check: !!checkSquare })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moveKey])
   // Each warrior captures its own way (see ATTACKS); the classic set just lunges.
@@ -273,6 +284,8 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
   const attack = null
   const shakeKey = victim ? moveKey : null
   const shakeAnim = null
+  const duel = theme === 'legend' && victim && animated
+  const duelDir = duel ? Math.sign(col(victim.square) - col(lastMove.from)) || 1 : 1
   // Shake the board on a capture without remounting its 64 squares (remounting caused jank).
   useEffect(() => {
     const el = ref.current
@@ -366,13 +379,22 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
                   <div
                     key={moved ? moveKey : 'still'}
                     className={cn('absolute inset-[2%] z-10 size-[96%] cursor-grab', dragging && 'opacity-25')}
-                    style={moved ? { '--dx': dx, '--dy': dy, animation: 'cs-slide 200ms cubic-bezier(.2,.8,.3,1)', willChange: 'transform' } : undefined}
+                    style={moved ? { '--dx': dx, '--dy': dy, animation: `cs-slide ${duel ? 320 : 200}ms cubic-bezier(.2,.8,.3,1)`, willChange: 'transform' } : undefined}
                   >
                     <Piece
                       type={piece.type}
                       color={piece.color}
                       theme={theme}
-                      className="size-full"
+                      className={cn('size-full', theme === 'legend' && !moved && 'cs-breathe')}
+                      style={
+                        theme === 'legend'
+                          ? moved && duel
+                            ? { '--dir': duelDir, transformOrigin: '50% 92%', animation: 'cs-swing 420ms cubic-bezier(.3,.1,.3,1) 300ms both' }
+                            : !moved
+                              ? { '--br-d': `${2.6 + ((fi * 5 + ri * 3) % 4) * 0.3}s`, '--br-delay': `${-(fi * 3 + ri) * 0.37}s` }
+                              : undefined
+                          : undefined
+                      }
                     />
                   </div>
                 )
@@ -424,8 +446,23 @@ export function Board2D({ board, flipped, selected, targets, lastMove, checkSqua
             <Piece type="n" color={mover.color} theme={theme} className="size-full" style={{ filter: `sepia(1) saturate(6) hue-rotate(${mover.color === 'b' ? -60 : 10}deg) brightness(${1.6 - i * 0.2}) blur(${i * 0.6}px)` }} />
           </div>
         ))}
+      {duel && (
+        <div key={`duel-${moveKey}`} className="pointer-events-none absolute z-[12] size-[12.5%]" style={{ left: `${col(victim.square) * 12.5}%`, top: `${row(victim.square) * 12.5}%` }}>
+          <svg viewBox="0 0 40 40" className="absolute inset-[-20%] overflow-visible" style={{ transform: duelDir < 0 ? 'scaleX(-1)' : undefined }}>
+            <path d="M6 6 Q22 14 34 34" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeDasharray="60" style={{ animation: 'cs-slash 300ms ease-out 470ms both', filter: `drop-shadow(0 0 4px ${mover.color === 'b' ? '#ff2a3a' : '#ffd257'})` }} />
+            <path d="M12 3 Q26 12 37 28" fill="none" stroke={mover.color === 'b' ? '#ff8a8a' : '#ffe7a3'} strokeWidth="1.8" strokeLinecap="round" strokeDasharray="60" style={{ animation: 'cs-slash 280ms ease-out 540ms both' }} />
+          </svg>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <span key={i} className="absolute top-1/2 left-1/2 size-[9%] rounded-full" style={{ background: mover.color === 'b' ? '#ff4a3a' : '#ffd257', '--sx': `${Math.cos(i * 1.05) * 70}%`, '--sy': `${Math.sin(i * 1.05) * 70}%`, opacity: 0, animation: 'cs-spark 420ms ease-out 500ms both' }} />
+          ))}
+        </div>
+      )}
       {victim &&
-        (attack ? (
+        (duel ? (
+          <div key={moveKey} className="pointer-events-none absolute z-[5] size-[12.5%] p-[2%]" style={{ left: `${col(victim.square) * 12.5}%`, top: `${row(victim.square) * 12.5}%`, '--dir': duelDir, transformOrigin: '50% 92%', animation: 'cs-parry 940ms ease-out forwards' }}>
+            <Piece type={victim.type} color={victim.color} theme={theme} className="size-full" />
+          </div>
+        ) : attack ? (
           <VictimFx key={moveKey} dir={Math.sign(col(victim.square) - col(lastMove.from)) || 1} kind={attack.fx} T={attack.T} victim={victim} color={mover.color} theme={theme} left={col(victim.square) * 12.5} top={row(victim.square) * 12.5} />
         ) : (
           <div key={moveKey} className="pointer-events-none absolute z-[5] size-[12.5%] p-[2%]" style={{ left: `${col(victim.square) * 12.5}%`, top: `${row(victim.square) * 12.5}%`, animation: 'cs-hide 200ms ease-out forwards' }}>

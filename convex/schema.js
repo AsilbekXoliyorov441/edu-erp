@@ -796,6 +796,9 @@ export default defineSchema({
     usernameLower: v.string(),
     token: v.string(),
     createdAt: v.number(),
+    /** Hidden guest: shown to others as `ghostAlias`, like a hidden student. */
+    ghost: v.optional(v.boolean()),
+    ghostAlias: v.optional(v.string()),
   })
     .index('by_token', ['token'])
     .index('by_username', ['usernameLower']),

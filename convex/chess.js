@@ -85,13 +85,14 @@ async function me(ctx, token) {
 
 
 /** A hidden ("ghost") student's name as `viewerId` should see it: their own name to themself,
- * their alias to everyone else. Ids that are not students (guests, teachers) pass through. */
+ * their alias to everyone else. Students and guests can be hidden; teachers pass through. */
 function ghostNamer(ctx, viewerId) {
   const cache = new Map()
   return async (userId, name) => {
-    if (!userId || userId === viewerId || userId.startsWith('guest:')) return name
+    if (!userId || userId === viewerId) return name
     if (!cache.has(userId)) {
-      const id = ctx.db.normalizeId('students', userId)
+      const guest = userId.startsWith('guest:')
+      const id = await ctx.db.normalizeId(guest ? 'chessGuests' : 'students', guest ? userId.slice(6) : userId)
       const s = id ? await ctx.db.get(id) : null
       cache.set(userId, s?.ghost ? (s.ghostAlias ?? 'asilbek1') : null)
     }

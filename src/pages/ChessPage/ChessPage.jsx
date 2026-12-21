@@ -163,7 +163,7 @@ function PieceThemePicker() {
     <>
       <div>
         <Label>Donalar</Label>
-        <Segmented value={theme} options={[{ id: 'hero', label: '⚔️ Jangchilar' }, { id: 'classic', label: '♞ Klassik' }]} onChange={setTheme} />
+        <Segmented value={theme} options={[{ id: 'hero', label: '⚔️ Jangchilar' }, { id: 'legend', label: '🛡️ Afsonaviy' }, { id: 'classic', label: '♞ Klassik' }]} onChange={setTheme} />
       </div>
       <div>
         <Label>Ovoz</Label>

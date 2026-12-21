@@ -228,7 +228,7 @@ export const myGames = query({
     return await Promise.all(lists
       .flat()
       .filter((g) => isPlayer(g, user.id))
-      .map(async (g) => ({ _id: g._id, status: g.status, whiteName: await nameOf(g.whiteId, g.whiteName), blackName: await nameOf(g.blackId, g.blackName), invitedName: g.invitedName ?? null, baseMin: g.baseMin, incSec: g.incSec, moveCount: g.moves.length })))
+      .map(async (g) => ({ _id: g._id, status: g.status, whiteName: await nameOf(g.whiteId, g.whiteName), blackName: await nameOf(g.blackId, g.blackName), invitedName: g.invitedName ? await nameOf(g.invitedId, g.invitedName) : null, baseMin: g.baseMin, incSec: g.incSec, moveCount: g.moves.length })))
   },
 })
 
@@ -319,7 +319,13 @@ export const myInvites = query({
       .withIndex('by_invited_status', (q) => q.eq('invitedId', user.id).eq('status', 'waiting'))
       .order('desc')
       .take(20)
-    return rows.map((g) => ({ _id: g._id, from: g.whiteName ?? g.blackName, fromAvatar: g.whiteAvatar ?? g.blackAvatar ?? null, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt }))
+    const nameOf = ghostNamer(ctx, user.id)
+    return await Promise.all(rows.map(async (g) => {
+      const fromId = g.whiteName ? g.whiteId : g.blackId
+      const raw = g.whiteName ?? g.blackName
+      const from = await nameOf(fromId, raw)
+      return { _id: g._id, from, fromAvatar: from !== raw ? null : g.whiteAvatar ?? g.blackAvatar ?? null, baseMin: g.baseMin, incSec: g.incSec, createdAt: g.createdAt }
+    }))
   },
 })
 

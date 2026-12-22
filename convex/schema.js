@@ -685,6 +685,16 @@ export default defineSchema({
     .index('by_group', ['groupId'])
     .index('by_teacher', ['teacherId']),
 
+  /** Private chats with the homework bot: whoever pressed Start and picked a group gets that
+   * group's homework there too (see `homeworkTelegram`). One group per chat. */
+  homeworkSubscribers: defineTable({
+    chatId: v.string(),
+    groupId: v.id('groups'),
+    createdAt: v.number(),
+  })
+    .index('by_chat', ['chatId'])
+    .index('by_group', ['groupId']),
+
   /** One student's hand-in for a homework and the AI's verdict on it. `entryId` is the coin
    * entry it produced (absent while checking, or when it earned nothing). */
   homeworkSubmissions: defineTable({

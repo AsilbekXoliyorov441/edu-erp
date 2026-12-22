@@ -81,6 +81,18 @@ export async function tg(method, body) {
   }
 }
 
+/** Telegram call as the given bot. Unlike `tg` it returns Telegram's whole answer (`ok`,
+ * `result`, `error_code`, `parameters`), so the caller can tell why it failed. A `FormData`
+ * body is sent as is (files), anything else as JSON. */
+export async function tgAs(bot, method, body) {
+  const form = body instanceof FormData
+  const res = await fetch(`https://api.telegram.org/bot${bot}/${method}`, {
+    method: 'POST',
+    ...(form ? { body } : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  })
+  return await res.json()
+}
+
 /** Inline keyboard from rows of [text, callback_data]. */
 export const keyboard = (rows) => ({
   inline_keyboard: rows.filter((r) => r?.length).map((r) => r.map(([text, data]) => ({ text, callback_data: data }))),

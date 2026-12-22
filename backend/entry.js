@@ -2,6 +2,7 @@
 //   POST /api/query | /api/mutation | /api/action   { path, args } -> { status, value | errorMessage }
 //   POST /upload?e=&s=                                file body -> { storageId }   (ctx.storage upload URLs)
 //   POST /telegram (X-Telegram-Bot-Api-Secret-Token)  Telegram webhook -> pdpBot.handleUpdate
+//   POST /telegram-homework (same header)            homework bot's webhook -> homeworkTelegram.handleUpdate
 //   POST /cron   (x-cron-secret)                      { fn?, args? } -> runs one internal function and due jobs
 import { runFunction, runDueJobs, handleUpload, checkSecret } from './runtime.js'
 
@@ -44,12 +45,16 @@ Deno.serve(async (req) => {
       return result instanceof Response ? new Response(result.body, { status: result.status, headers: CORS }) : json(result)
     }
 
-    if (req.method === 'POST' && route === '/telegram') {
-      const secret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET')
+    const bot = {
+      '/telegram': { secret: 'TELEGRAM_WEBHOOK_SECRET', fn: 'pdpBot:handleUpdate' },
+      '/telegram-homework': { secret: 'HOMEWORK_WEBHOOK_SECRET', fn: 'homeworkTelegram:handleUpdate' },
+    }[route]
+    if (req.method === 'POST' && bot) {
+      const secret = Deno.env.get(bot.secret)
       if (!secret || req.headers.get('x-telegram-bot-api-secret-token') !== secret) return json({ error: 'forbidden' }, 403)
       const update = await req.json()
       try {
-        await runFunction('pdpBot:handleUpdate', { update })
+        await runFunction(bot.fn, { update })
       } catch (err) {
         console.error('telegram', err) // 200 anyway, so Telegram doesn't redeliver forever
       }

@@ -223,7 +223,8 @@ export function cleanHomeworkContent({ title, task, criteria, mode = 'files', la
   }
 }
 
-/** Gives (already cleaned) homework on a lesson and tells every student of the group. */
+/** Gives (already cleaned) homework on a lesson, tells every student of the group
+ * and queues its PDF for the homework Telegram chat. */
 export async function insertHomework(ctx, { groupId, lesson, teacherId, content, dueAt }) {
   if (!(dueAt > Date.now())) throw new ConvexError("Topshirish muddati kelajakda bo'lsin")
   const taken = await ctx.db
@@ -257,6 +258,7 @@ export async function insertHomework(ctx, { groupId, lesson, teacherId, content,
           : `${content.maxCoins} coingacha. AI tekshiradi — o'zingiz bajaring!`,
     },
   )
+  await ctx.scheduler.runAfter(0, internal.homeworkTelegram.send, { homeworkId })
   return homeworkId
 }
 

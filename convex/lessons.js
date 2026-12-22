@@ -7,6 +7,7 @@ import { refreshStudentStats } from './lib/studentStats'
 import { removeHomeworkOfLessons } from './homework'
 import { queuePdpSync } from './pdpSync'
 import { applyHomeworkPlan } from './homeworkBank'
+import { queueHomeworkReminder } from './homeworkTelegram'
 
 const CATEGORY_MAX = Object.fromEntries(COIN_CATEGORY_LIST.map((c) => [c.key, c.max]))
 
@@ -100,6 +101,7 @@ export const saveSession = mutation({
 
     const pdpQueued = await queuePdpSync(ctx, { lessonId, groupId })
     const plannedHomework = await applyHomeworkPlan(ctx, await ctx.db.get(groupId), await ctx.db.get(lessonId))
+    if (!plannedHomework) await queueHomeworkReminder(ctx, await ctx.db.get(groupId), await ctx.db.get(lessonId))
 
     return { lessonId, lessonNumber, monthIndex, entriesCount, coinsGiven, presentCount, lateCount, absentCount, pdpQueued, plannedHomework }
   },

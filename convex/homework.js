@@ -4,6 +4,8 @@ import { v, ConvexError } from 'convex/values'
 import { getScope, requireGroupOwner } from './lib/scoping'
 import { notify } from './lib/notify'
 import { refreshStudentStats } from './lib/studentStats'
+import { isMentorGroup } from './homeworkTelegram'
+import { homeworkOwedUntil, lessonEndOf } from '../src/shared/lib/schedule/index.js'
 import { COIN_CATEGORIES, HOMEWORK, STUDENT_STATUS } from '../src/shared/config/constants'
 
 /** Homework handed in from the student's own account and checked by AI (see
@@ -184,6 +186,44 @@ export const submissions = query({
         ),
       })),
     )
+  },
+})
+
+/** Teacher's home page: own groups whose latest lesson has no homework, with when that lesson
+ * ended and when the next begins (the page ranks them). Null for teachers who aren't the
+ * mentor the homework reminders are for. */
+export const owed = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const scope = await getScope(ctx, token)
+    if (scope.platformAdmin || scope.session.role !== 'teacher') return null
+    const groups = await ctx.db
+      .query('groups')
+      .withIndex('by_teacher', (q) => q.eq('teacherId', scope.session.userId))
+      .collect()
+    if (!groups.length || !(await isMentorGroup(ctx, groups[0]))) return null
+    const rows = []
+    for (const group of groups) {
+      const lesson = await ctx.db
+        .query('lessons')
+        .withIndex('by_group', (q) => q.eq('groupId', group._id))
+        .order('desc')
+        .first()
+      if (!lesson) continue
+      const given = await ctx.db
+        .query('homeworks')
+        .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
+        .first()
+      if (given) continue
+      rows.push({
+        groupId: group._id,
+        groupName: group.name,
+        lessonNumber: lesson.lessonNumber,
+        endedAt: lessonEndOf(group, lesson),
+        until: homeworkOwedUntil(group, lesson),
+      })
+    }
+    return rows
   },
 })
 

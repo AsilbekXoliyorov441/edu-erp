@@ -24,7 +24,7 @@ npx supabase secrets set --project-ref "$REF" --yes \
   PASSWORD_VAULT_KEY="$PASSWORD_VAULT_KEY" PDP_TOKEN="${PDP_TOKEN:-}" \
   TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-}" TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}" \
   HOMEWORK_BOT_TOKEN="${HOMEWORK_BOT_TOKEN:-}" HOMEWORK_CHAT_ID="${HOMEWORK_CHAT_ID:-}" \
-  HOMEWORK_TAG="${HOMEWORK_TAG:-}" HOMEWORK_WEBHOOK_SECRET="${HOMEWORK_WEBHOOK_SECRET:-}"
+  HOMEWORK_OWNER_ID="${HOMEWORK_OWNER_ID:-}" HOMEWORK_WEBHOOK_SECRET="${HOMEWORK_WEBHOOK_SECRET:-}"
 node scripts/build-functions.mjs
 npx supabase functions deploy api --project-ref "$REF" --no-verify-jwt --use-api --yes
 

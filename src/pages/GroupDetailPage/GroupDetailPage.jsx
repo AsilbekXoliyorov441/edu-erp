@@ -268,7 +268,7 @@ export function GroupDetailPage() {
         <Kpi label="Keyingi dars" value={`${nextLessonNumber}`} unit="-dars" note={`${monthIndex}-oy dasturi`} />
       </div>
 
-      <Tabs defaultValue="students">
+      <Tabs defaultValue={params.get('vazifa') === '1' ? 'homework' : 'students'}>
         <TabsList>
           <TabsTrigger value="students">O'quvchilar</TabsTrigger>
           <TabsTrigger value="lessons">Darslar</TabsTrigger>

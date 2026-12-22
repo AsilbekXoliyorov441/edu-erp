@@ -8,6 +8,14 @@ export function useGroupHomeworks(groupId) {
   return useQuery(api.homework.forGroup, token && groupId ? { token, groupId } : 'skip')
 }
 
+/** Teacher: groups whose latest lesson still has no homework (`undefined` while loading, null
+ * when the list isn't for this teacher). */
+export function useOwedHomeworks() {
+  const token = useAuthStore((s) => s.token)
+  const role = useAuthStore((s) => s.role)
+  return useQuery(api.homework.owed, token && role === 'teacher' ? { token } : 'skip')
+}
+
 /** Teacher: every hand-in of one homework. */
 export function useHomeworkSubmissions(homeworkId) {
   const token = useAuthStore((s) => s.token)

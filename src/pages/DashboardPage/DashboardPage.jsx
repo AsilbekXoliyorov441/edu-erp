@@ -21,6 +21,7 @@ import { ORDER_STATUS } from '@/entities/gift-order/model/status'
 import { useAuthStore } from '@/entities/session/model/store'
 import { getAtRiskStudents, getGroupAttendanceOverview, getGroupStats } from '@/shared/lib/stats'
 import { LESSON_WEEKDAYS, getDayKey, getGroupSchedule, getMonthKey, getPreviousMonthKey } from '@/shared/lib/stats/monthlyGoal'
+import { OwedHomework } from './OwedHomework'
 import { formatMonthKey, formatRelativeUz, formatUzDate } from '@/shared/lib/date'
 import { ROUTES, STUDENT_STATUS } from '@/shared/config/constants'
 
@@ -304,6 +305,8 @@ export function DashboardPage() {
           <span className="num">{today.words} · {today.time}{centerName ? ` · ${centerName}` : ''}</span>
         </span>
       </header>
+
+      <OwedHomework />
 
       <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <TodayPanel rows={rows} />

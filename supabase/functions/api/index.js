@@ -21891,15 +21891,15 @@ function deprecate(fn, msg) {
       return deprecate(fn, msg).apply(this, arguments);
     };
   }
-  if (process3.noDeprecation === true) {
+  if (process2.noDeprecation === true) {
     return fn;
   }
   var warned = false;
   function deprecated() {
     if (!warned) {
-      if (process3.throwDeprecation) {
+      if (process2.throwDeprecation) {
         throw new Error(msg);
-      } else if (process3.traceDeprecation) {
+      } else if (process2.traceDeprecation) {
         console.trace(msg);
       } else {
         console.error(msg);
@@ -21911,7 +21911,7 @@ function deprecate(fn, msg) {
   return deprecated;
 }
 function debuglog(set) {
-  if (isUndefined(debugEnviron)) debugEnviron = process3.env.NODE_DEBUG || "";
+  if (isUndefined(debugEnviron)) debugEnviron = process2.env.NODE_DEBUG || "";
   set = set.toUpperCase();
   if (!debugs[set]) {
     if (new RegExp("\\b" + set + "\\b", "i").test(debugEnviron)) {
@@ -26687,7 +26687,7 @@ function _createClass$a(Constructor, protoProps, staticProps) {
   if (staticProps) _defineProperties$a(Constructor, staticProps);
   return Constructor;
 }
-var import_pako5, commonjsGlobal, byteLength_1, toByteArray_1, fromByteArray_1, lookup4, revLookup2, Arr2, code2, i, len2, base64Js, read, write, ieee754, buffer, buffer_1, buffer_2, buffer_3, buffer_4, domain, global$1, cachedSetTimeout, cachedClearTimeout, queue, draining, currentQueue, queueIndex, title, platform, browser, env, argv, version2, versions, release, config, on, addListener2, once2, off, removeListener2, removeAllListeners2, emit2, performance, performanceNow, startTime, process3, inherits, inherits$1, formatRegExp, debugs, debugEnviron, months, require$$3, string_decoder, string_decoder_1, debug, MAX_HWM, keys, method, v2, Buffer4, safer, key, Safer, safer_1, BOMChar, PrependBOM, StripBOM, bomHandling, Buffer$1, internal2, StringDecoder, Buffer$2, utf16be, utf16_1, utf16, Buffer$3, utf7_1, unicode11utf7, nonDirectChars, base64Regex, base64Chars, i$1, plusChar, minusChar, andChar, utf7imap, base64IMAPChars, utf7, Buffer$4, _sbcs, sbcsCodec, sbcsData, sbcsDataGenerated, Buffer$5, _dbcs, UNASSIGNED, GB18030_CODE, SEQ_START, NODE_START, UNASSIGNED_NODE, DEF_CHAR, i$2, dbcsCodec, shiftjis, shiftjis$1, eucjp, eucjp$1, cp936, cp936$1, gbkAdded, gbkAdded$1, uChars, gbChars, gb18030Ranges, gb18030Ranges$1, cp949, cp949$1, cp950, cp950$1, big5Added, big5Added$1, require$$0, require$$1, require$$2, require$$3$1, require$$4, require$$5, require$$6, require$$7, dbcsData, encodings, Buffer$6, Transform$1, streams, Buffer$7, extendNode, lib, DecodeStream2, EncodeStream, _Number, _Number_1, _Number_2, _Number_3, _Number_4, _Number_5, _Number_6, _Number_7, _Number_8, _Number_9, _Number_10, _Number_11, _Number_12, _Number_13, _Number_14, _Number_15, _Number_16, _Number_17, _Number_18, _Number_19, _Number_20, _Number_21, _Number_22, _Number_23, _Number_24, _Number_25, _Number_26, _Number_27, _Number_28, _Number_29, _Number_30, _Number_31, _Number_32, utils, utils_1, utils_2, _Array, LazyArray, Bitfield, _Boolean, Buffer$8, Enum, Optional, Reserved, _String, Struct, VersionedStruct, Pointer, Pointer_1, Pointer_2, restructure, restructure_1, restructure_2, restructure_3, restructure_4, restructure_5, restructure_6, restructure_7, restructure_8, restructure_9, restructure_10, restructure_11, restructure_12, restructure_13, formats, fontkit, SubHeader, CmapGroup, UnicodeValueRange, UVSMapping, DefaultUVS, NonDefaultUVS, VarSelectorRecord, CmapSubtable, CmapEntry, cmap, head, hhea, HmtxEntry, hmtx, maxp, ENCODINGS, MAC_LANGUAGE_ENCODINGS, LANGUAGES, NameRecord, LangTagRecord, NameTable, NAMES, OS2, versions$1, post, cvt, fpgm, loca, prep, glyf, CFFIndex, toStr, isArguments, keysShim, has, toStr$1, isArgs, isEnumerable, hasDontEnumBug, hasProtoEnumBug, dontEnums, equalsConstructorPrototype, excludedKeys, hasAutomationEqualityBug, equalsConstructorPrototypeIfNotBuggy, implementation, slice, origKeys, keysShim$1, originalKeys, objectKeys, hasToStringTag, toStr$2, isStandardArguments, isLegacyArguments, supportsStandardArguments, isArguments$1, hasSymbols, toStr$3, concat, origDefineProperty, isFunction$1, arePropertyDescriptorsSupported, supportsDescriptors, defineProperty, defineProperties, defineProperties_1, ERROR_MESSAGE, slice$1, toStr$4, funcType, implementation$1, functionBind, shams, origSymbol, hasSymbols$1, undefined$1, $TypeError, $gOPD, throwTypeError, ThrowTypeError, hasSymbols$2, getProto, generatorFunction, asyncFunction, asyncGenFunction, TypedArray, INTRINSICS, $replace, rePropName, reEscapeChar, stringToPath, getBaseIntrinsic, GetIntrinsic, $Function, $apply, $call, callBind, apply2, numberIsNaN, implementation$2, polyfill, shim, polyfill$1, objectIs, src, regexExec, gOPD, tryRegexExecCall, toStr$5, regexClass, hasToStringTag$1, isRegex, $Object, $TypeError$1, implementation$3, supportsDescriptors$1, $gOPD$1, $TypeError$2, polyfill$2, supportsDescriptors$2, gOPD$1, defineProperty$1, TypeErr, getProto$1, regex, shim$1, flagsBound, regexp_prototype_flags, getDay, tryDateObject, toStr$6, dateClass, hasToStringTag$2, isDateObject, getTime, deepEqual_1, FLOAT_EOF, FLOAT_LOOKUP, FLOAT_ENCODE_LOOKUP, CFFOperand, CFFDict, CFFPointer, Ptr, CFFBlendOp, CFFPrivateDict, standardStrings, StandardEncoding, ExpertEncoding, ISOAdobeCharset, ExpertCharset, ExpertSubsetCharset, LangSysTable, LangSysRecord, Script, ScriptRecord, ScriptList, Feature, FeatureRecord, FeatureList, LookupFlags, RangeRecord, Coverage, ClassRangeRecord, ClassDef, Device, LookupRecord, Rule, RuleSet, ClassRule, ClassSet, Context, ChainRule, ChainRuleSet, ChainingContext, _, F2DOT14, RegionAxisCoordinates, VariationRegionList, DeltaSet, ItemVariationData, ItemVariationStore, ConditionTable, ConditionSet, FeatureTableSubstitutionRecord, FeatureTableSubstitution, FeatureVariationRecord, FeatureVariations, PredefinedOp, CFFEncodingVersion, Range1, Range2, CFFCustomEncoding, CFFEncoding, RangeArray, CFFCustomCharset, CFFCharset, FDRange3, FDRange4, FDSelect, ptr, CFFPrivateOp, FontDict, CFFTopDict, VariationStore, CFF2TopDict, CFFTop, CFFFont, VerticalOrigin, VORG, BigMetrics, SmallMetrics, EBDTComponent, ByteAligned, BitAligned, glyph, SBitLineMetrics, CodeOffsetPair, IndexSubtable, IndexSubtableArray, BitmapSizeTable, EBLC, ImageTable, sbix, LayerRecord, BaseGlyphRecord, COLR, ColorRecord, CPAL, BaseCoord, BaseValues, FeatMinMaxRecord, MinMax, BaseLangSysRecord, BaseScript, BaseScriptRecord, BaseScriptList, BaseTagList, Axis, BASE, AttachPoint, AttachList, CaretValue, LigGlyph, LigCaretList, MarkGlyphSetsDef, GDEF, ValueFormat, types, ValueRecord, PairValueRecord, PairSet, Class2Record, Anchor, EntryExitRecord, MarkRecord, MarkArray, BaseRecord, BaseArray, ComponentRecord, LigatureAttach, LigatureArray, GPOSLookup, GPOS, Sequence, AlternateSet, Ligature, LigatureSet, GSUBLookup, GSUB, JstfGSUBModList, JstfPriority, JstfLangSys, JstfLangSysRecord, JstfScript, JstfScriptRecord, JSTF, VariableSizeNumber, MapDataEntry, DeltaSetIndexMap, HVAR, Signature, SignatureBlock, DSIG, GaspRange, gasp, DeviceRecord, hdmx, KernPair, ClassTable, Kern2Array, KernSubtable, KernTable, kern, LTSH, PCLT, Ratio, vTable, VdmxGroup, VDMX, vhea, VmtxEntry, vmtx, shortFrac, Correspondence, Segment, avar, UnboundedArrayAccessor, UnboundedArray, LookupTable, BslnSubtable, bsln, Setting, FeatureName, feat, Axis$1, Instance, fvar, shortFrac$1, Offset, gvar, ClassTable$1, WidthDeltaRecord, WidthDeltaCluster, ActionData, Action, PostcompensationAction, PostCompensationTable, JustificationTable, just, LigatureData, ContextualData, InsertionData, SubstitutionTable, SubtableData, Subtable, FeatureEntry, MorxChain, morx, OpticalBounds, opbd, tables, TableEntry, Directory, _class, CmapProcessor, KernProcessor, TINF_OK, TINF_DATA_ERROR, sltree, sdtree, length_bits, length_base, dist_bits, dist_base, clcidx, code_tree, lengths, offs, tinyInflate, UnicodeTrie, inflate, unicodeTrie, base64Arraybuffer, base64Arraybuffer_1, base64Arraybuffer_2, base64DeflatedData, base64DeflatedTrie, data, trieData, trie, log22, bits, CATEGORY_BITS, COMBINING_BITS, SCRIPT_BITS, EAW_BITS, NUMBER_BITS, CATEGORY_SHIFT, COMBINING_SHIFT, SCRIPT_SHIFT, EAW_SHIFT, CATEGORY_MASK, COMBINING_MASK, SCRIPT_MASK, EAW_MASK, NUMBER_MASK, getCategory, getCombiningClass, getScript, getEastAsianWidth, getNumericValue, isAlphabetic, isDigit2, isPunctuation, isLowerCase, isUpperCase, isTitleCase, isWhiteSpace, isBaseForm, isMark, unicode, UnicodeLayoutEngine, BBox, UNICODE_SCRIPTS, OPENTYPE_SCRIPTS, tag2, t, _iterator, _step, script, RTL, GlyphRun, GlyphPosition, features, feature, OTMapping, i$3, AATMapping, aat, ot, _class$1, AATLookupTable, START_OF_TEXT_STATE, END_OF_TEXT_CLASS, OUT_OF_BOUNDS_CLASS, DELETED_GLYPH_CLASS, DONT_ADVANCE, AATStateMachine, _class$2, MARK_FIRST, MARK_LAST, VERB, SET_MARK, SET_COMPONENT, PERFORM_ACTION, LAST_MASK, STORE_MASK, OFFSET_MASK, REVERSE_DIRECTION, CURRENT_INSERT_BEFORE, MARKED_INSERT_BEFORE, CURRENT_INSERT_COUNT, MARKED_INSERT_COUNT, AATMorxProcessor, AATLayoutEngine, ShapingPlan, VARIATION_FEATURES, COMMON_FEATURES, FRACTIONAL_FEATURES, HORIZONTAL_FEATURES, DIRECTIONAL_FEATURES, DefaultShaper, base64DeflatedTrie$1, trieData$1, trie$1, FEATURES, ShapingClasses, ISOL, FINA, FIN2, FIN3, MEDI, MED2, INIT, NONE, STATE_TABLE, ArabicShaper, GlyphIterator, DEFAULT_SCRIPTS, OTProcessor, GlyphInfo, HangulShaper, HANGUL_BASE, HANGUL_END, HANGUL_COUNT, L_BASE, V_BASE, T_BASE, L_COUNT, V_COUNT, T_COUNT, L_END, V_END, T_END, DOTTED_CIRCLE, isL, isV, isT, isTone, isLVT, isLV, isCombiningL, isCombiningV, isCombiningT, X, L, V, T, LV, LVT, M, NO_ACTION, DECOMPOSE, COMPOSE, TONE_MARK, INVALID, STATE_TABLE$1, INITIAL_STATE, FAIL_STATE, StateMachine, dfa, CATEGORIES, POSITIONS, CONSONANT_FLAGS, JOINER_FLAGS, HALANT_OR_COENG_FLAGS, INDIC_CONFIGS, INDIC_DECOMPOSITIONS, base64DeflatedIndicMachine, base64DeflatedUseData, base64DeflatedTrie$2, indicMachine, useData, trieData$2, decompositions, trie$2, stateMachine, IndicShaper, IndicInfo, base64DeflatedTrie$3, useData$1, trieData$3, categories, decompositions$1, trie$3, stateMachine$1, UniversalShaper, USEInfo, SHAPERS, GSUBProcessor, GPOSProcessor, OTLayoutEngine, LayoutEngine, SVG_COMMANDS, Path, _loop, _i, _arr, StandardNames, _class$3, Glyph, GlyfHeader, ON_CURVE, X_SHORT_VECTOR, Y_SHORT_VECTOR, REPEAT, SAME_X, SAME_Y, ARG_1_AND_2_ARE_WORDS, WE_HAVE_A_SCALE, MORE_COMPONENTS, WE_HAVE_AN_X_AND_Y_SCALE, WE_HAVE_A_TWO_BY_TWO, WE_HAVE_INSTRUCTIONS, Point, Component, TTFGlyph, CFFGlyph, SBIXImage, SBIXGlyph, COLRLayer, COLRGlyph, TUPLES_SHARE_POINT_NUMBERS, TUPLE_COUNT_MASK, EMBEDDED_TUPLE_COORD, INTERMEDIATE_TUPLE, PRIVATE_POINT_NUMBERS, TUPLE_INDEX_MASK, POINTS_ARE_WORDS, POINT_RUN_COUNT_MASK, DELTAS_ARE_ZERO, DELTAS_ARE_WORDS, DELTA_RUN_COUNT_MASK, GlyphVariationProcessor, clone_1, Subset, ON_CURVE$1, X_SHORT_VECTOR$1, Y_SHORT_VECTOR$1, REPEAT$1, SAME_X$1, SAME_Y$1, Point$1, Glyf, TTFGlyphEncoder, TTFSubset, CFFSubset, _class$4, TTFFont, WOFFDirectoryEntry, WOFFDirectory, TINF_OK$1, TINF_DATA_ERROR$1, sltree$1, sdtree$1, length_bits$1, length_base$1, dist_bits$1, dist_base$1, clcidx$1, code_tree$1, lengths$1, offs$1, tinyInflate$1, WOFFFont, BrotliInput_1, BrotliOutput_1, streams$1, BROTLI_READ_SIZE, BROTLI_IBUF_SIZE, BROTLI_IBUF_MASK, kBitMask, bit_reader, byteLength_1$1, toByteArray_1$1, fromByteArray_1$1, lookup$1, revLookup$1, Arr$1, code$1, i$4, len$1, base64Js$1, dictionary_bin, init, dictionaryDataCompressed, dictionary, dictionary_1, dictionary_2, dictionary_3, dictionary_4, dictionary_5, dictionary_6, HuffmanCode_1, MAX_LENGTH, BrotliBuildHuffmanTable, huffman, lookup$2, lookupOffsets, context, kBlockLengthPrefixCode, kInsertLengthPrefixCode, kCopyLengthPrefixCode, kInsertRangeLut, kCopyRangeLut, prefix, kIdentity, kOmitLast1, kOmitLast2, kOmitLast3, kOmitLast4, kOmitLast5, kOmitLast6, kOmitLast7, kOmitLast8, kOmitLast9, kUppercaseFirst, kUppercaseAll, kOmitFirst1, kOmitFirst2, kOmitFirst3, kOmitFirst4, kOmitFirst5, kOmitFirst6, kOmitFirst7, kOmitFirst9, kTransforms, kTransforms_1, kNumTransforms, transformDictionaryWord, transform, BrotliInput$1, BrotliOutput$1, HuffmanCode$1, BrotliBuildHuffmanTable$1, kDefaultCodeLength, kCodeLengthRepeatCode, kNumLiteralCodes, kNumInsertAndCopyCodes, kNumBlockLengthCodes, kLiteralContextBits, kDistanceContextBits, HUFFMAN_TABLE_BITS, HUFFMAN_TABLE_MASK, HUFFMAN_MAX_TABLE_SIZE, CODE_LENGTH_CODES, kCodeLengthCodeOrder, NUM_DISTANCE_SHORT_CODES, kDistanceShortCodeIndexOffset, kDistanceShortCodeValueOffset, kMaxHuffmanTableSize, BrotliDecompressedSize_1, BrotliDecompressBuffer_1, BrotliDecompress_1, decode, decompress, WOFF2Glyph, Base128, knownTags, WOFF2DirectoryEntry, WOFF2Directory, WOFF2Font, Substream, GlyfTable, WORD_CODE, ONE_MORE_BYTE_CODE2, ONE_MORE_BYTE_CODE1, LOWEST_U_CODE, TTCHeader, TrueTypeCollection, DFontName, DFontData, Ref, Type, TypeList, DFontMap, DFontHeader, DFont, fontkit_es_default;
+var import_pako5, commonjsGlobal, byteLength_1, toByteArray_1, fromByteArray_1, lookup4, revLookup2, Arr2, code2, i, len2, base64Js, read, write, ieee754, buffer, buffer_1, buffer_2, buffer_3, buffer_4, domain, global$1, cachedSetTimeout, cachedClearTimeout, queue, draining, currentQueue, queueIndex, title, platform, browser, env, argv, version2, versions, release, config, on, addListener2, once2, off, removeListener2, removeAllListeners2, emit2, performance, performanceNow, startTime, process2, inherits, inherits$1, formatRegExp, debugs, debugEnviron, months, require$$3, string_decoder, string_decoder_1, debug, MAX_HWM, keys, method, v2, Buffer3, safer, key, Safer, safer_1, BOMChar, PrependBOM, StripBOM, bomHandling, Buffer$1, internal2, StringDecoder, Buffer$2, utf16be, utf16_1, utf16, Buffer$3, utf7_1, unicode11utf7, nonDirectChars, base64Regex, base64Chars, i$1, plusChar, minusChar, andChar, utf7imap, base64IMAPChars, utf7, Buffer$4, _sbcs, sbcsCodec, sbcsData, sbcsDataGenerated, Buffer$5, _dbcs, UNASSIGNED, GB18030_CODE, SEQ_START, NODE_START, UNASSIGNED_NODE, DEF_CHAR, i$2, dbcsCodec, shiftjis, shiftjis$1, eucjp, eucjp$1, cp936, cp936$1, gbkAdded, gbkAdded$1, uChars, gbChars, gb18030Ranges, gb18030Ranges$1, cp949, cp949$1, cp950, cp950$1, big5Added, big5Added$1, require$$0, require$$1, require$$2, require$$3$1, require$$4, require$$5, require$$6, require$$7, dbcsData, encodings, Buffer$6, Transform$1, streams, Buffer$7, extendNode, lib, DecodeStream2, EncodeStream, _Number, _Number_1, _Number_2, _Number_3, _Number_4, _Number_5, _Number_6, _Number_7, _Number_8, _Number_9, _Number_10, _Number_11, _Number_12, _Number_13, _Number_14, _Number_15, _Number_16, _Number_17, _Number_18, _Number_19, _Number_20, _Number_21, _Number_22, _Number_23, _Number_24, _Number_25, _Number_26, _Number_27, _Number_28, _Number_29, _Number_30, _Number_31, _Number_32, utils, utils_1, utils_2, _Array, LazyArray, Bitfield, _Boolean, Buffer$8, Enum, Optional, Reserved, _String, Struct, VersionedStruct, Pointer, Pointer_1, Pointer_2, restructure, restructure_1, restructure_2, restructure_3, restructure_4, restructure_5, restructure_6, restructure_7, restructure_8, restructure_9, restructure_10, restructure_11, restructure_12, restructure_13, formats, fontkit, SubHeader, CmapGroup, UnicodeValueRange, UVSMapping, DefaultUVS, NonDefaultUVS, VarSelectorRecord, CmapSubtable, CmapEntry, cmap, head, hhea, HmtxEntry, hmtx, maxp, ENCODINGS, MAC_LANGUAGE_ENCODINGS, LANGUAGES, NameRecord, LangTagRecord, NameTable, NAMES, OS2, versions$1, post, cvt, fpgm, loca, prep, glyf, CFFIndex, toStr, isArguments, keysShim, has, toStr$1, isArgs, isEnumerable, hasDontEnumBug, hasProtoEnumBug, dontEnums, equalsConstructorPrototype, excludedKeys, hasAutomationEqualityBug, equalsConstructorPrototypeIfNotBuggy, implementation, slice, origKeys, keysShim$1, originalKeys, objectKeys, hasToStringTag, toStr$2, isStandardArguments, isLegacyArguments, supportsStandardArguments, isArguments$1, hasSymbols, toStr$3, concat, origDefineProperty, isFunction$1, arePropertyDescriptorsSupported, supportsDescriptors, defineProperty, defineProperties, defineProperties_1, ERROR_MESSAGE, slice$1, toStr$4, funcType, implementation$1, functionBind, shams, origSymbol, hasSymbols$1, undefined$1, $TypeError, $gOPD, throwTypeError, ThrowTypeError, hasSymbols$2, getProto, generatorFunction, asyncFunction, asyncGenFunction, TypedArray, INTRINSICS, $replace, rePropName, reEscapeChar, stringToPath, getBaseIntrinsic, GetIntrinsic, $Function, $apply, $call, callBind, apply2, numberIsNaN, implementation$2, polyfill, shim, polyfill$1, objectIs, src, regexExec, gOPD, tryRegexExecCall, toStr$5, regexClass, hasToStringTag$1, isRegex, $Object, $TypeError$1, implementation$3, supportsDescriptors$1, $gOPD$1, $TypeError$2, polyfill$2, supportsDescriptors$2, gOPD$1, defineProperty$1, TypeErr, getProto$1, regex, shim$1, flagsBound, regexp_prototype_flags, getDay, tryDateObject, toStr$6, dateClass, hasToStringTag$2, isDateObject, getTime, deepEqual_1, FLOAT_EOF, FLOAT_LOOKUP, FLOAT_ENCODE_LOOKUP, CFFOperand, CFFDict, CFFPointer, Ptr, CFFBlendOp, CFFPrivateDict, standardStrings, StandardEncoding, ExpertEncoding, ISOAdobeCharset, ExpertCharset, ExpertSubsetCharset, LangSysTable, LangSysRecord, Script, ScriptRecord, ScriptList, Feature, FeatureRecord, FeatureList, LookupFlags, RangeRecord, Coverage, ClassRangeRecord, ClassDef, Device, LookupRecord, Rule, RuleSet, ClassRule, ClassSet, Context, ChainRule, ChainRuleSet, ChainingContext, _, F2DOT14, RegionAxisCoordinates, VariationRegionList, DeltaSet, ItemVariationData, ItemVariationStore, ConditionTable, ConditionSet, FeatureTableSubstitutionRecord, FeatureTableSubstitution, FeatureVariationRecord, FeatureVariations, PredefinedOp, CFFEncodingVersion, Range1, Range2, CFFCustomEncoding, CFFEncoding, RangeArray, CFFCustomCharset, CFFCharset, FDRange3, FDRange4, FDSelect, ptr, CFFPrivateOp, FontDict, CFFTopDict, VariationStore, CFF2TopDict, CFFTop, CFFFont, VerticalOrigin, VORG, BigMetrics, SmallMetrics, EBDTComponent, ByteAligned, BitAligned, glyph, SBitLineMetrics, CodeOffsetPair, IndexSubtable, IndexSubtableArray, BitmapSizeTable, EBLC, ImageTable, sbix, LayerRecord, BaseGlyphRecord, COLR, ColorRecord, CPAL, BaseCoord, BaseValues, FeatMinMaxRecord, MinMax, BaseLangSysRecord, BaseScript, BaseScriptRecord, BaseScriptList, BaseTagList, Axis, BASE, AttachPoint, AttachList, CaretValue, LigGlyph, LigCaretList, MarkGlyphSetsDef, GDEF, ValueFormat, types, ValueRecord, PairValueRecord, PairSet, Class2Record, Anchor, EntryExitRecord, MarkRecord, MarkArray, BaseRecord, BaseArray, ComponentRecord, LigatureAttach, LigatureArray, GPOSLookup, GPOS, Sequence, AlternateSet, Ligature, LigatureSet, GSUBLookup, GSUB, JstfGSUBModList, JstfPriority, JstfLangSys, JstfLangSysRecord, JstfScript, JstfScriptRecord, JSTF, VariableSizeNumber, MapDataEntry, DeltaSetIndexMap, HVAR, Signature, SignatureBlock, DSIG, GaspRange, gasp, DeviceRecord, hdmx, KernPair, ClassTable, Kern2Array, KernSubtable, KernTable, kern, LTSH, PCLT, Ratio, vTable, VdmxGroup, VDMX, vhea, VmtxEntry, vmtx, shortFrac, Correspondence, Segment, avar, UnboundedArrayAccessor, UnboundedArray, LookupTable, BslnSubtable, bsln, Setting, FeatureName, feat, Axis$1, Instance, fvar, shortFrac$1, Offset, gvar, ClassTable$1, WidthDeltaRecord, WidthDeltaCluster, ActionData, Action, PostcompensationAction, PostCompensationTable, JustificationTable, just, LigatureData, ContextualData, InsertionData, SubstitutionTable, SubtableData, Subtable, FeatureEntry, MorxChain, morx, OpticalBounds, opbd, tables, TableEntry, Directory, _class, CmapProcessor, KernProcessor, TINF_OK, TINF_DATA_ERROR, sltree, sdtree, length_bits, length_base, dist_bits, dist_base, clcidx, code_tree, lengths, offs, tinyInflate, UnicodeTrie, inflate, unicodeTrie, base64Arraybuffer, base64Arraybuffer_1, base64Arraybuffer_2, base64DeflatedData, base64DeflatedTrie, data, trieData, trie, log22, bits, CATEGORY_BITS, COMBINING_BITS, SCRIPT_BITS, EAW_BITS, NUMBER_BITS, CATEGORY_SHIFT, COMBINING_SHIFT, SCRIPT_SHIFT, EAW_SHIFT, CATEGORY_MASK, COMBINING_MASK, SCRIPT_MASK, EAW_MASK, NUMBER_MASK, getCategory, getCombiningClass, getScript, getEastAsianWidth, getNumericValue, isAlphabetic, isDigit2, isPunctuation, isLowerCase, isUpperCase, isTitleCase, isWhiteSpace, isBaseForm, isMark, unicode, UnicodeLayoutEngine, BBox, UNICODE_SCRIPTS, OPENTYPE_SCRIPTS, tag2, t, _iterator, _step, script, RTL, GlyphRun, GlyphPosition, features, feature, OTMapping, i$3, AATMapping, aat, ot, _class$1, AATLookupTable, START_OF_TEXT_STATE, END_OF_TEXT_CLASS, OUT_OF_BOUNDS_CLASS, DELETED_GLYPH_CLASS, DONT_ADVANCE, AATStateMachine, _class$2, MARK_FIRST, MARK_LAST, VERB, SET_MARK, SET_COMPONENT, PERFORM_ACTION, LAST_MASK, STORE_MASK, OFFSET_MASK, REVERSE_DIRECTION, CURRENT_INSERT_BEFORE, MARKED_INSERT_BEFORE, CURRENT_INSERT_COUNT, MARKED_INSERT_COUNT, AATMorxProcessor, AATLayoutEngine, ShapingPlan, VARIATION_FEATURES, COMMON_FEATURES, FRACTIONAL_FEATURES, HORIZONTAL_FEATURES, DIRECTIONAL_FEATURES, DefaultShaper, base64DeflatedTrie$1, trieData$1, trie$1, FEATURES, ShapingClasses, ISOL, FINA, FIN2, FIN3, MEDI, MED2, INIT, NONE, STATE_TABLE, ArabicShaper, GlyphIterator, DEFAULT_SCRIPTS, OTProcessor, GlyphInfo, HangulShaper, HANGUL_BASE, HANGUL_END, HANGUL_COUNT, L_BASE, V_BASE, T_BASE, L_COUNT, V_COUNT, T_COUNT, L_END, V_END, T_END, DOTTED_CIRCLE, isL, isV, isT, isTone, isLVT, isLV, isCombiningL, isCombiningV, isCombiningT, X, L, V, T, LV, LVT, M, NO_ACTION, DECOMPOSE, COMPOSE, TONE_MARK, INVALID, STATE_TABLE$1, INITIAL_STATE, FAIL_STATE, StateMachine, dfa, CATEGORIES, POSITIONS, CONSONANT_FLAGS, JOINER_FLAGS, HALANT_OR_COENG_FLAGS, INDIC_CONFIGS, INDIC_DECOMPOSITIONS, base64DeflatedIndicMachine, base64DeflatedUseData, base64DeflatedTrie$2, indicMachine, useData, trieData$2, decompositions, trie$2, stateMachine, IndicShaper, IndicInfo, base64DeflatedTrie$3, useData$1, trieData$3, categories, decompositions$1, trie$3, stateMachine$1, UniversalShaper, USEInfo, SHAPERS, GSUBProcessor, GPOSProcessor, OTLayoutEngine, LayoutEngine, SVG_COMMANDS, Path, _loop, _i, _arr, StandardNames, _class$3, Glyph, GlyfHeader, ON_CURVE, X_SHORT_VECTOR, Y_SHORT_VECTOR, REPEAT, SAME_X, SAME_Y, ARG_1_AND_2_ARE_WORDS, WE_HAVE_A_SCALE, MORE_COMPONENTS, WE_HAVE_AN_X_AND_Y_SCALE, WE_HAVE_A_TWO_BY_TWO, WE_HAVE_INSTRUCTIONS, Point, Component, TTFGlyph, CFFGlyph, SBIXImage, SBIXGlyph, COLRLayer, COLRGlyph, TUPLES_SHARE_POINT_NUMBERS, TUPLE_COUNT_MASK, EMBEDDED_TUPLE_COORD, INTERMEDIATE_TUPLE, PRIVATE_POINT_NUMBERS, TUPLE_INDEX_MASK, POINTS_ARE_WORDS, POINT_RUN_COUNT_MASK, DELTAS_ARE_ZERO, DELTAS_ARE_WORDS, DELTA_RUN_COUNT_MASK, GlyphVariationProcessor, clone_1, Subset, ON_CURVE$1, X_SHORT_VECTOR$1, Y_SHORT_VECTOR$1, REPEAT$1, SAME_X$1, SAME_Y$1, Point$1, Glyf, TTFGlyphEncoder, TTFSubset, CFFSubset, _class$4, TTFFont, WOFFDirectoryEntry, WOFFDirectory, TINF_OK$1, TINF_DATA_ERROR$1, sltree$1, sdtree$1, length_bits$1, length_base$1, dist_bits$1, dist_base$1, clcidx$1, code_tree$1, lengths$1, offs$1, tinyInflate$1, WOFFFont, BrotliInput_1, BrotliOutput_1, streams$1, BROTLI_READ_SIZE, BROTLI_IBUF_SIZE, BROTLI_IBUF_MASK, kBitMask, bit_reader, byteLength_1$1, toByteArray_1$1, fromByteArray_1$1, lookup$1, revLookup$1, Arr$1, code$1, i$4, len$1, base64Js$1, dictionary_bin, init, dictionaryDataCompressed, dictionary, dictionary_1, dictionary_2, dictionary_3, dictionary_4, dictionary_5, dictionary_6, HuffmanCode_1, MAX_LENGTH, BrotliBuildHuffmanTable, huffman, lookup$2, lookupOffsets, context, kBlockLengthPrefixCode, kInsertLengthPrefixCode, kCopyLengthPrefixCode, kInsertRangeLut, kCopyRangeLut, prefix, kIdentity, kOmitLast1, kOmitLast2, kOmitLast3, kOmitLast4, kOmitLast5, kOmitLast6, kOmitLast7, kOmitLast8, kOmitLast9, kUppercaseFirst, kUppercaseAll, kOmitFirst1, kOmitFirst2, kOmitFirst3, kOmitFirst4, kOmitFirst5, kOmitFirst6, kOmitFirst7, kOmitFirst9, kTransforms, kTransforms_1, kNumTransforms, transformDictionaryWord, transform, BrotliInput$1, BrotliOutput$1, HuffmanCode$1, BrotliBuildHuffmanTable$1, kDefaultCodeLength, kCodeLengthRepeatCode, kNumLiteralCodes, kNumInsertAndCopyCodes, kNumBlockLengthCodes, kLiteralContextBits, kDistanceContextBits, HUFFMAN_TABLE_BITS, HUFFMAN_TABLE_MASK, HUFFMAN_MAX_TABLE_SIZE, CODE_LENGTH_CODES, kCodeLengthCodeOrder, NUM_DISTANCE_SHORT_CODES, kDistanceShortCodeIndexOffset, kDistanceShortCodeValueOffset, kMaxHuffmanTableSize, BrotliDecompressedSize_1, BrotliDecompressBuffer_1, BrotliDecompress_1, decode, decompress, WOFF2Glyph, Base128, knownTags, WOFF2DirectoryEntry, WOFF2Directory, WOFF2Font, Substream, GlyfTable, WORD_CODE, ONE_MORE_BYTE_CODE2, ONE_MORE_BYTE_CODE1, LOWEST_U_CODE, TTCHeader, TrueTypeCollection, DFontName, DFontData, Ref, Type, TypeList, DFontMap, DFontHeader, DFont, fontkit_es_default;
 var init_fontkit_es = __esm({
   "node_modules/@pdf-lib/fontkit/dist/fontkit.es.js"() {
     import_pako5 = __toESM(require_pako());
@@ -28342,7 +28342,7 @@ var init_fontkit_es = __esm({
       return (/* @__PURE__ */ new Date()).getTime();
     };
     startTime = /* @__PURE__ */ new Date();
-    process3 = {
+    process2 = {
       nextTick,
       title,
       browser,
@@ -29085,7 +29085,7 @@ var init_fontkit_es = __esm({
       dest.emit("pipe", source);
       return dest;
     };
-    Buffer4 = buffer.Buffer;
+    Buffer3 = buffer.Buffer;
     safer = {};
     for (key in buffer) {
       if (!buffer.hasOwnProperty(key)) continue;
@@ -29093,12 +29093,12 @@ var init_fontkit_es = __esm({
       safer[key] = buffer[key];
     }
     Safer = safer.Buffer = {};
-    for (key in Buffer4) {
-      if (!Buffer4.hasOwnProperty(key)) continue;
+    for (key in Buffer3) {
+      if (!Buffer3.hasOwnProperty(key)) continue;
       if (key === "allocUnsafe" || key === "allocUnsafeSlow") continue;
-      Safer[key] = Buffer4[key];
+      Safer[key] = Buffer3[key];
     }
-    safer.Buffer.prototype = Buffer4.prototype;
+    safer.Buffer.prototype = Buffer3.prototype;
     if (!Safer.from || Safer.from === Uint8Array.from) {
       Safer.from = function(value, encodingOrOffset, length) {
         if (typeof value === "number") {
@@ -29107,7 +29107,7 @@ var init_fontkit_es = __esm({
         if (value && typeof value.length === "undefined") {
           throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value);
         }
-        return Buffer4(value, encodingOrOffset, length);
+        return Buffer3(value, encodingOrOffset, length);
       };
     }
     if (!Safer.alloc) {
@@ -29118,7 +29118,7 @@ var init_fontkit_es = __esm({
         if (size < 0 || size >= 2 * (1 << 30)) {
           throw new RangeError('The value "' + size + '" is invalid for option "size"');
         }
-        var buf = Buffer4(size);
+        var buf = Buffer3(size);
         if (!fill2 || fill2.length === 0) {
           buf.fill(0);
         } else if (typeof encoding === "string") {
@@ -29131,7 +29131,7 @@ var init_fontkit_es = __esm({
     }
     if (!safer.kStringMaxLength) {
       try {
-        safer.kStringMaxLength = process3.binding("buffer").kStringMaxLength;
+        safer.kStringMaxLength = process2.binding("buffer").kStringMaxLength;
       } catch (e) {
       }
     }
@@ -39240,7 +39240,7 @@ var init_fontkit_es = __esm({
         if (codec.bomAware && !(options && options.stripBOM === false)) decoder = new bomHandling.StripBOM(decoder, options);
         return decoder;
       };
-      var nodeVer = typeof process3 !== "undefined" && process3.versions && process3.versions.node;
+      var nodeVer = typeof process2 !== "undefined" && process2.versions && process2.versions.node;
       if (nodeVer) {
         var nodeVerArr = nodeVer.split(".").map(Number);
         if (nodeVerArr[0] > 0 || nodeVerArr[1] >= 10) {
@@ -40566,7 +40566,7 @@ var init_fontkit_es = __esm({
       registerFormat: function registerFormat(format2) {
         formats.push(format2);
       },
-      create: function create7(uint8ArrayFontData, postscriptName) {
+      create: function create6(uint8ArrayFontData, postscriptName) {
         var buffer2 = new buffer_1.from(uint8ArrayFontData);
         for (var i = 0; i < formats.length; i++) {
           var format2 = formats[i];
@@ -62412,7 +62412,7 @@ __export(homework_exports, {
   checkFailed: () => checkFailed,
   checkInput: () => checkInput,
   cleanHomeworkContent: () => cleanHomeworkContent,
-  create: () => create6,
+  create: () => create7,
   finish: () => finish2,
   forGroup: () => forGroup,
   generateScope: () => generateScope,
@@ -62420,6 +62420,7 @@ __export(homework_exports, {
   insertHomework: () => insertHomework,
   mine: () => mine,
   myOpenCount: () => myOpenCount,
+  owed: () => owed,
   recheck: () => recheck,
   recheckUnconfigured: () => recheckUnconfigured,
   remove: () => remove3,
@@ -62430,6 +62431,754 @@ __export(homework_exports, {
   submissions: () => submissions,
   submit: () => submit
 });
+
+// convex/homeworkTelegram.js
+var homeworkTelegram_exports = {};
+__export(homeworkTelegram_exports, {
+  handleUpdate: () => handleUpdate,
+  isMentorGroup: () => isMentorGroup,
+  nextReminder: () => nextReminder,
+  picker: () => picker,
+  queueHomeworkReminder: () => queueHomeworkReminder,
+  remind: () => remind,
+  send: () => send2,
+  sheet: () => sheet,
+  subscribe: () => subscribe,
+  subscribers: () => subscribers,
+  unpin: () => unpin,
+  unsubscribe: () => unsubscribe
+});
+
+// convex/lib/homeworkPdf.js
+var TASHKENT_MS = 5 * 36e5;
+var DAYS = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
+var MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+function whenLabel(ms) {
+  const d = new Date(ms + TASHKENT_MS);
+  return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}, ${DAYS[d.getUTCDay()]}, ${d.toISOString().slice(11, 16)}`;
+}
+var SITE = "https://edu-erp-blush.vercel.app";
+var SITE_LINK = `${SITE}/uy-vazifalari`;
+var PAGE = { w: 595.28, h: 841.89, margin: 48 };
+var WIDTH = PAGE.w - PAGE.margin * 2;
+var BOTTOM = 60;
+function wrapLine(line, font, size, width) {
+  const fits = (s) => font.widthOfTextAtSize(s, size) <= width;
+  const out = [];
+  let current = "";
+  for (const piece of line.match(/\s+|\S+/g) ?? []) {
+    if (fits(current + piece)) {
+      current += piece;
+      continue;
+    }
+    if (current.trim()) out.push(current.trimEnd());
+    current = "";
+    if (!piece.trim()) continue;
+    for (const ch of piece) {
+      if (current && !fits(current + ch)) {
+        out.push(current);
+        current = "";
+      }
+      current += ch;
+    }
+  }
+  if (current.trim() || !out.length) out.push(current.trimEnd());
+  return out;
+}
+function textParts(text) {
+  return text.split(/```[^\n`]*\n?/).map((body, i) => ({ code: i % 2 === 1, body: i % 2 === 1 ? body.trimEnd() : body.trim() })).filter((p) => p.body);
+}
+async function homeworkPdf({ groupName, lessonNumber, title: title2, task, exercises = [], maxCoins, createdAt, dueAt }) {
+  const [{ PDFDocument: PDFDocument2, PDFString: PDFString2, rgb: rgb2 }, fontkitModule, fonts] = await Promise.all([
+    Promise.resolve().then(() => (init_es2(), es_exports)),
+    Promise.resolve().then(() => (init_fontkit_es(), fontkit_es_exports)),
+    Promise.resolve().then(() => (init_pdfFonts(), pdfFonts_exports))
+  ]);
+  const pdf = await PDFDocument2.create();
+  pdf.registerFontkit(fontkitModule.default ?? fontkitModule);
+  const [sans, bold, mono] = await Promise.all([fonts.SANS, fonts.BOLD, fonts.MONO].map((f) => pdf.embedFont(f)));
+  const known = new Set(sans.getCharacterSet());
+  const clean2 = (s) => [...String(s ?? "").normalize("NFC").replace(/\r\n?/g, "\n").replace(/\t/g, "    ")].filter((ch) => ch === "\n" || known.has(ch.codePointAt(0))).join("");
+  const ink = rgb2(0.09, 0.12, 0.2);
+  const muted = rgb2(0.42, 0.46, 0.55);
+  const white = rgb2(1, 1, 1);
+  const blue = rgb2(0.15, 0.39, 0.92);
+  const sky = rgb2(0.8, 0.88, 1);
+  const green = rgb2(0.05, 0.55, 0.35);
+  const red = rgb2(0.86, 0.2, 0.22);
+  const amber = rgb2(0.75, 0.45, 0.02);
+  const line = rgb2(0.89, 0.91, 0.95);
+  const night = rgb2(0.09, 0.12, 0.2);
+  const code3 = rgb2(0.87, 0.91, 0.98);
+  pdf.setTitle(clean2(`${groupName} \u2014 ${title2}`));
+  let page;
+  let y;
+  const newPage = () => {
+    page = pdf.addPage([PAGE.w, PAGE.h]);
+    page.drawRectangle({ x: 0, y: PAGE.h - 6, width: PAGE.w, height: 6, color: blue });
+    y = PAGE.h - PAGE.margin;
+  };
+  const box = (x, top2, w, h, r, options) => page.drawSvgPath(
+    `M${r},0 H${w - r} Q${w},0 ${w},${r} V${h - r} Q${w},${h} ${w - r},${h} H${r} Q0,${h} 0,${h - r} V${r} Q0,0 ${r},0 Z`,
+    { x, y: top2, ...options }
+  );
+  const wrap = (text, font, size, width) => clean2(text).split("\n").flatMap((raw) => wrapLine(raw, font, size, width));
+  const paragraph = (text, indent) => {
+    for (const l of wrap(text, sans, 11, WIDTH - indent)) {
+      if (y - 17 < BOTTOM) newPage();
+      y -= 17;
+      if (l) page.drawText(l, { x: PAGE.margin + indent, y, size: 11, font: sans, color: ink });
+    }
+  };
+  const codeCard = (text, indent) => {
+    const step = 14.5;
+    const pad2 = 11;
+    let rest = wrap(text, mono, 9.5, WIDTH - indent - 28);
+    y -= 8;
+    while (rest.length) {
+      let room = Math.floor((y - BOTTOM - pad2 * 2) / step);
+      if (room < Math.min(2, rest.length)) {
+        newPage();
+        room = Math.floor((y - BOTTOM - pad2 * 2) / step);
+      }
+      const part = rest.slice(0, room);
+      rest = rest.slice(room);
+      const h = part.length * step + pad2 * 2;
+      box(PAGE.margin + indent, y, WIDTH - indent, h, 8, { color: night });
+      part.forEach((l, i) => {
+        if (l) page.drawText(l, { x: PAGE.margin + indent + 14, y: y - pad2 - 10.5 - i * step, size: 9.5, font: mono, color: code3 });
+      });
+      y -= h;
+    }
+    y -= 6;
+  };
+  const body = (text, indent = 0) => {
+    for (const p of textParts(text)) (p.code ? codeCard : paragraph)(p.body, indent);
+  };
+  newPage();
+  const titleLines = wrap(title2, bold, 15, WIDTH - 90);
+  const nameLines = wrap(groupName, bold, 30, WIDTH - 90);
+  const headH = 88 + nameLines.length * 36 + titleLines.length * 21;
+  page.drawRectangle({ x: 0, y: PAGE.h - headH, width: PAGE.w, height: headH, color: blue });
+  page.drawCircle({ x: PAGE.w - 50, y: PAGE.h - 22, size: 62, color: white, opacity: 0.09 });
+  page.drawCircle({ x: PAGE.w - 122, y: PAGE.h - 8, size: 36, color: white, opacity: 0.09 });
+  const tag2 = `UY VAZIFASI  \xB7  ${lessonNumber}-DARS`;
+  box(PAGE.margin, PAGE.h - 34, bold.widthOfTextAtSize(tag2, 9) + 24, 22, 11, { color: white, opacity: 0.18 });
+  page.drawText(tag2, { x: PAGE.margin + 12, y: PAGE.h - 48.5, size: 9, font: bold, color: white });
+  y = PAGE.h - 62;
+  for (const l of nameLines) {
+    y -= 36;
+    page.drawText(l, { x: PAGE.margin, y: y + 5, size: 30, font: bold, color: white });
+  }
+  for (const l of titleLines) {
+    y -= 21;
+    page.drawText(l, { x: PAGE.margin, y, size: 15, font: bold, color: sky });
+  }
+  y = PAGE.h - headH - 20;
+  const card2 = (x, w, color, label, big, small) => {
+    box(x, y, w, 80, 10, { color: white, borderColor: line, borderWidth: 1 });
+    page.drawCircle({ x: x + 18, y: y - 19, size: 3.5, color });
+    page.drawText(label, { x: x + 27, y: y - 22.5, size: 9, font: bold, color });
+    page.drawText(big, { x: x + 14, y: y - 47, size: 19, font: bold, color: ink });
+    page.drawText(small, { x: x + 14, y: y - 65, size: 9, font: sans, color: muted });
+  };
+  const split = (ms) => {
+    const label = whenLabel(ms);
+    return [label.slice(-5), label.slice(0, -7)];
+  };
+  const gap = 10;
+  const cardW = (WIDTH - gap * 2) / 3;
+  card2(PAGE.margin, cardW, green, "BOSHLANISHI", ...split(createdAt));
+  card2(PAGE.margin + cardW + gap, cardW, red, "TUGASHI", ...split(dueAt));
+  card2(PAGE.margin + (cardW + gap) * 2, cardW, amber, "MUKOFOT", `${maxCoins} coin`, "eng ko\u2018pi bilan");
+  y -= 80 + 14;
+  if (task?.trim()) {
+    body(task);
+    y -= 12;
+  }
+  exercises.forEach((e, i) => {
+    if (y - 80 < BOTTOM) newPage();
+    if (i > 0 && y < PAGE.h - PAGE.margin) {
+      page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.w - PAGE.margin, y }, thickness: 1, color: line });
+      y -= 16;
+    } else y -= 4;
+    const n = String(i + 1);
+    box(PAGE.margin, y, 26, 26, 8, { color: blue });
+    page.drawText(n, { x: PAGE.margin + 13 - bold.widthOfTextAtSize(n, 12) / 2, y: y - 17.4, size: 12, font: bold, color: white });
+    body(e.text, 40);
+    y -= 16;
+  });
+  const linkH = 74;
+  if (y - linkH < BOTTOM) newPage();
+  else y = BOTTOM + linkH;
+  box(PAGE.margin, y, WIDTH, linkH, 12, { color: rgb2(0.93, 0.955, 1) });
+  page.drawText("Vazifani saytda topshiring", { x: PAGE.margin + 20, y: y - 32, size: 14, font: bold, color: ink });
+  page.drawText(SITE_LINK.replace("https://", ""), { x: PAGE.margin + 20, y: y - 51, size: 10, font: sans, color: blue });
+  const action2 = "Saytni ochish \u2192";
+  const actionW = bold.widthOfTextAtSize(action2, 11) + 36;
+  const actionX = PAGE.w - PAGE.margin - 20 - actionW;
+  box(actionX, y - 19, actionW, 36, 10, { color: blue });
+  page.drawText(action2, { x: actionX + 18, y: y - 41, size: 11, font: bold, color: white });
+  page.node.addAnnot(
+    pdf.context.register(
+      pdf.context.obj({
+        Type: "Annot",
+        Subtype: "Link",
+        Rect: [PAGE.margin, y - linkH, PAGE.w - PAGE.margin, y],
+        Border: [0, 0, 0],
+        A: { Type: "Action", S: "URI", URI: PDFString2.of(SITE_LINK) }
+      })
+    )
+  );
+  const pages = pdf.getPages();
+  pages.forEach((p, i) => {
+    const label = `${i + 1} / ${pages.length}`;
+    p.drawLine({ start: { x: PAGE.margin, y: 46 }, end: { x: PAGE.w - PAGE.margin, y: 46 }, thickness: 1, color: line });
+    p.drawText(label, { x: PAGE.w - PAGE.margin - sans.widthOfTextAtSize(label, 9), y: 28, size: 9, font: sans, color: muted });
+    p.drawText(clean2(`${groupName} \xB7 ${lessonNumber}-dars uy vazifasi`), { x: PAGE.margin, y: 28, size: 9, font: sans, color: muted });
+  });
+  return await pdf.save();
+}
+
+// convex/lib/pdp.js
+var API = "https://adminapi.pdp.uz/api/";
+var ABSENT_REASON = "sababsiz";
+var PdpError = class extends Error {
+};
+function tokenExpiry(token2) {
+  try {
+    const payload = JSON.parse(atob(token2.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return payload.exp * 1e3;
+  } catch {
+    return 0;
+  }
+}
+function isMine(token2, group) {
+  try {
+    const sub = JSON.parse(atob(token2.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub ?? "";
+    return Boolean(group.mentorId) && sub.includes(group.mentorId);
+  } catch {
+    return false;
+  }
+}
+async function pdp(token2, method, path, body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token2}`,
+      "Content-Type": "application/json",
+      "Accept-Language": "uz"
+    },
+    body: body === void 0 ? void 0 : JSON.stringify(body)
+  });
+  const text = await res.text();
+  let json2 = null;
+  try {
+    json2 = text ? JSON.parse(text) : null;
+  } catch {
+  }
+  if (res.status === 401 || res.status === 403) throw new PdpError("PDP tokeni eskirgan \u2014 qayta kirish kerak");
+  if (!res.ok || json2?.success === false) {
+    const msg = json2?.errors?.map((e) => e.errorMsg).join("; ") || json2?.message || `HTTP ${res.status}`;
+    throw new PdpError(`PDP ${method} ${path.split("?")[0]}: ${msg}`);
+  }
+  return json2?.data;
+}
+var lessonsOf = (dashboard2) => (dashboard2?.lessons?.options ?? []).map((l) => ({ ...l, name: String(l.name ?? "").trim() })).sort((a, b) => a.orderIndex - b.orderIndex);
+var TASHKENT_MS2 = 5 * 36e5;
+var WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+var minuteOfDay = (ms) => Math.floor(((ms + TASHKENT_MS2) % 864e5 + 864e5) % 864e5 / 6e4);
+var isPresent = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
+var hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+var esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function tg(method, body) {
+  const bot = process.env.TELEGRAM_BOT_TOKEN;
+  if (!bot) return null;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${bot}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const json2 = await res.json();
+    if (!json2.ok) console.error("telegram", method, json2.description);
+    return json2.ok ? json2.result : null;
+  } catch (e) {
+    console.error("telegram", method, e);
+    return null;
+  }
+}
+async function tgAs(bot, method, body) {
+  const form = body instanceof FormData;
+  const res = await fetch(`https://api.telegram.org/bot${bot}/${method}`, {
+    method: "POST",
+    ...form ? { body } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+  });
+  return await res.json();
+}
+var keyboard = (rows) => ({
+  inline_keyboard: rows.filter((r) => r?.length).map((r) => r.map(([text, data2]) => ({ text, callback_data: data2 })))
+});
+async function telegram(html2, buttons) {
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!chat) return null;
+  return tg("sendMessage", {
+    chat_id: chat,
+    text: html2,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    ...buttons ? { reply_markup: keyboard(buttons) } : {}
+  });
+}
+var gid = (id) => id.slice(0, 8);
+var DEFAULT_AUTO_GROUPS = ["P-1", "P-3", "F-6", "F-12", "F-15", "F-16"];
+var baseName = (name5) => name5.replace(/\s*\(.*\)$/, "");
+function lessonLabel(lessons, lesson) {
+  if (!lesson) return "\u2014";
+  const n = lessons.findIndex((l) => l.id === lesson.id) + 1;
+  return `${esc(lesson.name)} <i>(${n}/${lessons.length})</i>`;
+}
+function card({ icon, title: title2, group, time, rows = [], footer }) {
+  const lines = [`${icon} <b>${title2}</b>`, "", `\u{1F465} Guruh: <b>${esc(group)}</b>`, `\u{1F552} Vaqt: ${time}`];
+  for (const [k, val] of rows) lines.push(`${k}: ${val}`);
+  if (footer) lines.push("", footer);
+  return lines.join("\n");
+}
+
+// src/shared/lib/stats/monthlyGoal.js
+var HOUR_MS = 36e5;
+var LESSON_MAX_COINS = COIN_CATEGORY_LIST.reduce((sum2, c2) => sum2 + c2.max, 0);
+function toTashkent(value) {
+  return new Date(new Date(value).getTime() + MONTHLY_GOAL.TZ_OFFSET_HOURS * HOUR_MS);
+}
+function getMonthKey(value = /* @__PURE__ */ new Date()) {
+  const d = toTashkent(value);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+function getDayKey(value = /* @__PURE__ */ new Date()) {
+  const d = toTashkent(value);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+function getPreviousMonthKey(monthKey) {
+  const [year, month] = monthKey.split("-").map(Number);
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
+}
+function isGoalMonth(monthKey) {
+  return monthKey >= MONTHLY_GOAL.START_MONTH;
+}
+function isMonthClosable(monthKey, now = /* @__PURE__ */ new Date()) {
+  const current = getMonthKey(now);
+  if (monthKey >= current) return false;
+  if (monthKey < getPreviousMonthKey(current)) return true;
+  return toTashkent(now).getUTCDate() > MONTHLY_GOAL.CLOSE_GRACE_DAYS;
+}
+var LESSON_WEEKDAYS = { odd: [1, 3, 5], even: [2, 4, 6] };
+function tashkentWeekday(value) {
+  return toTashkent(value).getUTCDay();
+}
+function tashkentDayOfMonth(value) {
+  return toTashkent(value).getUTCDate();
+}
+function inferGroupSchedule(groupLessons) {
+  let odd = 0;
+  let even = 0;
+  groupLessons.forEach((l) => {
+    const day = tashkentWeekday(l.date);
+    if (LESSON_WEEKDAYS.odd.includes(day)) odd += 1;
+    else if (LESSON_WEEKDAYS.even.includes(day)) even += 1;
+  });
+  return even > odd ? "even" : "odd";
+}
+function getGroupSchedule(group, groupLessons = []) {
+  return group?.schedule ?? inferGroupSchedule(groupLessons);
+}
+function lastDayOfMonth(monthKey) {
+  const [year, month] = monthKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+function countLessonDays(monthKey, schedule, fromDay = 1, toDay = lastDayOfMonth(monthKey)) {
+  const [year, month] = monthKey.split("-").map(Number);
+  const weekdays = LESSON_WEEKDAYS[schedule];
+  let count = 0;
+  for (let day = fromDay; day <= toDay; day += 1) {
+    if (weekdays.includes(new Date(Date.UTC(year, month - 1, day)).getUTCDay())) count += 1;
+  }
+  return count;
+}
+function computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups: groups2 = [], now = /* @__PURE__ */ new Date() }) {
+  const groupById = new Map(groups2.map((g) => [g.id, g]));
+  const lessonsByGroup = /* @__PURE__ */ new Map();
+  lessons.forEach((l) => {
+    if (!lessonsByGroup.has(l.groupId)) lessonsByGroup.set(l.groupId, []);
+    lessonsByGroup.get(l.groupId).push(l);
+  });
+  const scheduleByGroup = new Map([...lessonsByGroup].map(([groupId, list14]) => [groupId, getGroupSchedule(groupById.get(groupId), list14)]));
+  const groupFirstMonth = new Map(
+    [...lessonsByGroup].map(([groupId, list14]) => [groupId, list14.map((l) => getMonthKey(l.date)).sort()[0]])
+  );
+  const monthLessonById = new Map(lessons.filter((l) => getMonthKey(l.date) === monthKey).map((l) => [l.id, l]));
+  const firstLessonDayByGroup = /* @__PURE__ */ new Map();
+  monthLessonById.forEach((l) => {
+    const day = tashkentDayOfMonth(l.date);
+    if (!firstLessonDayByGroup.has(l.groupId) || day < firstLessonDayByGroup.get(l.groupId)) {
+      firstLessonDayByGroup.set(l.groupId, day);
+    }
+  });
+  const lastDay = lastDayOfMonth(monthKey);
+  const currentMonthKey = getMonthKey(now);
+  const today = monthKey === currentMonthKey ? tashkentDayOfMonth(now) : monthKey < currentMonthKey ? lastDay : 0;
+  const progress = /* @__PURE__ */ new Map();
+  const ensure = (studentId) => {
+    if (!progress.has(studentId)) progress.set(studentId, { earned: 0, heldLessons: 0, lastLesson: null, firstDay: 99 });
+    return progress.get(studentId);
+  };
+  attendance.forEach((record2) => {
+    const lesson = monthLessonById.get(record2.lessonId);
+    if (!lesson) return;
+    const p = ensure(record2.studentId);
+    p.heldLessons += 1;
+    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
+    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
+  });
+  coinEntries.forEach((entry) => {
+    const lesson = monthLessonById.get(entry.lessonId);
+    if (!lesson) return;
+    const p = ensure(entry.studentId);
+    p.earned += entry.value;
+    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
+    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
+  });
+  const result = /* @__PURE__ */ new Map();
+  progress.forEach(({ earned, heldLessons, lastLesson, firstDay }, studentId) => {
+    if (!lastLesson) return;
+    const groupId = lastLesson.groupId;
+    const groupStartedThisMonth = groupFirstMonth.get(groupId) === monthKey;
+    const fromDay = firstDay > firstLessonDayByGroup.get(groupId) || groupStartedThisMonth ? firstDay : 1;
+    const schedule = scheduleByGroup.get(groupId) ?? "odd";
+    const totalLessons = countLessonDays(monthKey, schedule, fromDay);
+    const elapsedLessons = Math.min(totalLessons, Math.max(heldLessons > 0 ? 1 : 0, countLessonDays(monthKey, schedule, fromDay, today)));
+    result.set(studentId, summarizeProgress(earned, totalLessons, elapsedLessons));
+  });
+  return result;
+}
+function summarizeProgress(earned, totalLessons, elapsedLessons = totalLessons) {
+  const possible = totalLessons * LESSON_MAX_COINS;
+  const percent = possible > 0 ? Math.round(earned / possible * 1e3) / 10 : 0;
+  const goalCoins = Math.ceil(possible * MONTHLY_GOAL.PERCENT / 100);
+  const remainingLessons = Math.max(0, totalLessons - elapsedLessons);
+  const elapsedPossible = elapsedLessons * LESSON_MAX_COINS;
+  const reached = possible > 0 && earned >= goalCoins;
+  const halfCoins = Math.ceil(possible * MONTHLY_GOAL.HALF_PERCENT / 100);
+  const halfReached = reached || possible > 0 && earned >= halfCoins;
+  return {
+    earned,
+    possible,
+    percent,
+    goalCoins,
+    coinsToGoal: Math.max(0, goalCoins - earned),
+    reached,
+    /** At or above `HALF_PERCENT` — if the month closed now, half of its coins would be kept. */
+    halfReached,
+    halfCoins,
+    coinsToHalf: Math.max(0, halfCoins - earned),
+    /** Coins that would burn if the month closed with this result. */
+    burnAmount: getBurnAmount({ earned, reached, halfReached }),
+    totalLessons,
+    elapsedLessons,
+    remainingLessons,
+    pacePercent: elapsedPossible > 0 ? Math.round(earned / elapsedPossible * 1e3) / 10 : 0,
+    /** Even full marks in every remaining lesson can't reach the goal any more. */
+    goalUnreachable: !reached && earned + remainingLessons * LESSON_MAX_COINS < goalCoins,
+    /** …nor the half line. */
+    halfUnreachable: !halfReached && earned + remainingLessons * LESSON_MAX_COINS < halfCoins
+  };
+}
+function getBurnAmount({ earned, reached, halfReached }) {
+  if (reached) return 0;
+  if (halfReached) return Math.floor(earned / 2);
+  return earned;
+}
+
+// src/shared/lib/schedule/index.js
+var OFFSET_MS = MONTHLY_GOAL.TZ_OFFSET_HOURS * 36e5;
+var DAY_MS2 = 864e5;
+function parts(ms) {
+  const d = new Date(ms + OFFSET_MS);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() };
+}
+function at(p, time = "14:00") {
+  const [hh, mm] = (time || "14:00").split(":").map(Number);
+  return Date.UTC(p.y, p.m, p.d, hh || 0, mm || 0) - OFFSET_MS;
+}
+function lessonStartOn(group, ms = Date.now()) {
+  return at(parts(ms), group?.startTime);
+}
+function nextLessonStart(group, afterMs = Date.now()) {
+  const days = LESSON_WEEKDAYS[group?.schedule];
+  if (!days) return null;
+  for (let i = 1; i <= 7; i += 1) {
+    const p = parts(afterMs + i * DAY_MS2);
+    if (days.includes(p.wd)) return at(p, group.startTime);
+  }
+  return null;
+}
+function lessonEndOf(group, lesson) {
+  const saved = new Date(lesson.date).getTime();
+  return group.endTime ? lessonStartOn({ startTime: group.endTime }, saved) : saved;
+}
+function homeworkOwedUntil(group, lesson) {
+  return nextLessonStart(group, new Date(lesson.date).getTime()) ?? lessonEndOf(group, lesson) + 2 * DAY_MS2;
+}
+
+// convex/homeworkTelegram.js
+var LINK_BUTTON = { inline_keyboard: [[{ text: "\u{1F680} Vazifani saytda topshirish", url: SITE_LINK }]] };
+async function isMentorGroup(ctx, group) {
+  const groups2 = await ctx.db.query("groups").withIndex("by_teacher", (q2) => q2.eq("teacherId", group.teacherId)).collect();
+  return groups2.some((g) => g.pdpGroupId);
+}
+async function toHomeworkChat(call, chat = process.env.HOMEWORK_CHAT_ID) {
+  const bot = process.env.HOMEWORK_BOT_TOKEN;
+  if (!bot || !chat) throw new Error("HOMEWORK_BOT_TOKEN yoki chat ID serverda yo\u2018q");
+  try {
+    let res = await call(bot, chat);
+    const movedTo = res.parameters?.migrate_to_chat_id;
+    if (!res.ok && movedTo) res = await call(bot, String(movedTo));
+    if (!res.ok) throw new Error(res.description);
+    return res.result;
+  } catch (e) {
+    throw new Error(String(e?.message ?? e).replace(/bot\d+:[\w-]+/g, "bot\u2026"));
+  }
+}
+async function reportFailure(groupName, problem, e) {
+  const reason = String(e?.message ?? e);
+  console.error("homework telegram", reason);
+  await telegram(`\u274C <b>${esc(groupName)}</b>: ${problem}.
+<code>${esc(reason)}</code>`);
+}
+var sheet = internalQuery({
+  args: { homeworkId: v.id("homeworks") },
+  handler: async (ctx, { homeworkId }) => {
+    const h = await ctx.db.get(homeworkId);
+    if (!h) return null;
+    const group = await ctx.db.get(h.groupId);
+    const lesson = await ctx.db.get(h.lessonId);
+    if (!group || !lesson) return null;
+    if (!await isMentorGroup(ctx, group)) return null;
+    return {
+      groupId: group._id,
+      groupName: group.name,
+      lessonNumber: lesson.lessonNumber,
+      title: h.title,
+      task: h.task,
+      exercises: (h.exercises ?? []).map((e) => ({ text: e.text })),
+      maxCoins: h.maxCoins,
+      createdAt: h.createdAt,
+      dueAt: h.dueAt
+    };
+  }
+});
+function documentForm(chatId, file2, filename, caption) {
+  const form = new FormData();
+  form.append("chat_id", chatId);
+  form.append("caption", caption);
+  form.append("parse_mode", "HTML");
+  form.append("reply_markup", JSON.stringify(LINK_BUTTON));
+  if (typeof file2 === "string") form.append("document", file2);
+  else form.append("document", new Blob([file2], { type: "application/pdf" }), filename);
+  return form;
+}
+var send2 = internalAction({
+  args: { homeworkId: v.id("homeworks") },
+  handler: async (ctx, { homeworkId }) => {
+    const s = await ctx.runQuery(internal.homeworkTelegram.sheet, { homeworkId });
+    if (!s) return;
+    const caption = [
+      `\u{1F4DA} <b>${esc(s.groupName)}</b> guruhiga uyga vazifa berildi!`,
+      `${s.lessonNumber}-dars \xB7 ${esc(s.title)}`,
+      "",
+      `\u{1F7E2} Boshlanishi: <b>${whenLabel(s.createdAt)}</b>`,
+      `\u{1F534} Tugashi: <b>${whenLabel(s.dueAt)}</b>`
+    ].join("\n");
+    const filename = `${s.groupName} ${s.lessonNumber}-dars uy vazifasi.pdf`.replace(/[\\/:*?"<>|]/g, "-");
+    let file2;
+    let message2;
+    try {
+      file2 = await homeworkPdf(s);
+      message2 = await toHomeworkChat((bot2, chat) => tgAs(bot2, "sendDocument", documentForm(chat, file2, filename, caption)));
+    } catch (e) {
+      await reportFailure(s.groupName, "uy vazifasi PDF\u2019i guruh chatiga yuborilmadi", e);
+    }
+    if (message2) {
+      try {
+        await toHomeworkChat(
+          (bot2) => tgAs(bot2, "pinChatMessage", { chat_id: message2.chat.id, message_id: message2.message_id, disable_notification: false })
+        );
+        await ctx.scheduler.runAt(s.dueAt, internal.homeworkTelegram.unpin, {
+          chatId: String(message2.chat.id),
+          messageId: message2.message_id,
+          groupName: s.groupName
+        });
+      } catch (e) {
+        await reportFailure(s.groupName, "uy vazifasi yuborildi, lekin qadalmadi (bot guruhda admin va xabar qadash huquqi bormi?)", e);
+      }
+    }
+    const bot = process.env.HOMEWORK_BOT_TOKEN;
+    if (file2 && bot) await sendToSubscribers(ctx, bot, s, message2?.document?.file_id ?? file2, filename, caption);
+  }
+});
+var unpin = internalAction({
+  args: { chatId: v.string(), messageId: v.number(), groupName: v.string() },
+  handler: async (ctx, { chatId, messageId, groupName }) => {
+    try {
+      await toHomeworkChat((bot) => tgAs(bot, "unpinChatMessage", { chat_id: chatId, message_id: messageId }));
+    } catch (e) {
+      if (/not found/i.test(e.message)) return;
+      await reportFailure(groupName, "muddati o\u2018tgan uy vazifasi guruhda qadalganicha qoldi", e);
+    }
+  }
+});
+async function sendToSubscribers(ctx, bot, s, file2, filename, caption) {
+  const gone = [];
+  let failed = 0;
+  for (const chatId of await ctx.runQuery(internal.homeworkTelegram.subscribers, { groupId: s.groupId })) {
+    try {
+      const post2 = () => tgAs(bot, "sendDocument", documentForm(chatId, file2, filename, caption));
+      let res = await post2();
+      if (res.error_code === 429) {
+        await new Promise((r) => setTimeout(r, Math.min(res.parameters?.retry_after ?? 1, 30) * 1e3));
+        res = await post2();
+      }
+      if (res.ok) file2 = res.result.document?.file_id ?? file2;
+      else if (res.error_code === 403) gone.push(chatId);
+      else failed += 1;
+    } catch {
+      failed += 1;
+    }
+  }
+  if (gone.length) await ctx.runMutation(internal.homeworkTelegram.unsubscribe, { chatIds: gone });
+  if (failed) await reportFailure(s.groupName, "uy vazifasi ayrim o\u2018quvchilarning shaxsiy chatiga yuborilmadi", `${failed} ta chat`);
+}
+var subscribers = internalQuery({
+  args: { groupId: v.id("groups") },
+  handler: async (ctx, { groupId }) => (await ctx.db.query("homeworkSubscribers").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect()).map((r) => r.chatId)
+});
+var picker = internalQuery({
+  args: { chatId: v.string() },
+  handler: async (ctx, { chatId }) => {
+    const all = await ctx.db.query("groups").collect();
+    const mentors = new Set(all.filter((g) => g.pdpGroupId && g.teacherId).map((g) => g.teacherId));
+    const row = await ctx.db.query("homeworkSubscribers").withIndex("by_chat", (q2) => q2.eq("chatId", chatId)).first();
+    return all.filter((g) => mentors.has(g.teacherId)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })).map((g) => ({ id: g._id, name: g.name, picked: g._id === row?.groupId }));
+  }
+});
+var subscribe = internalMutation({
+  args: { chatId: v.string(), groupId: v.id("groups") },
+  handler: async (ctx, { chatId, groupId }) => {
+    const row = await ctx.db.query("homeworkSubscribers").withIndex("by_chat", (q2) => q2.eq("chatId", chatId)).first();
+    if (row) await ctx.db.patch(row._id, { groupId });
+    else await ctx.db.insert("homeworkSubscribers", { chatId, groupId, createdAt: Date.now() });
+  }
+});
+var unsubscribe = internalMutation({
+  args: { chatIds: v.array(v.string()) },
+  handler: async (ctx, { chatIds }) => {
+    for (const chatId of chatIds) {
+      const rows = await ctx.db.query("homeworkSubscribers").withIndex("by_chat", (q2) => q2.eq("chatId", chatId)).collect();
+      for (const r of rows) await ctx.db.delete(r._id);
+    }
+  }
+});
+var handleUpdate = internalAction({
+  args: { update: v.any() },
+  handler: async (ctx, { update: update5 }) => {
+    const bot = process.env.HOMEWORK_BOT_TOKEN;
+    const cb = update5.callback_query;
+    const chat = (cb?.message ?? update5.message)?.chat;
+    if (!bot || chat?.type !== "private") return;
+    const chatId = String(chat.id);
+    let groups2 = await ctx.runQuery(internal.homeworkTelegram.picker, { chatId });
+    let toast = "";
+    if (cb?.data === "off") {
+      await ctx.runMutation(internal.homeworkTelegram.unsubscribe, { chatIds: [chatId] });
+      toast = "Xabarlar to\u2018xtatildi";
+    } else if (cb) {
+      const group = groups2.find((g) => `g:${g.id}` === cb.data);
+      if (group) await ctx.runMutation(internal.homeworkTelegram.subscribe, { chatId, groupId: group.id });
+      toast = group ? `${group.name} tanlandi` : "Guruh topilmadi";
+    }
+    if (cb) groups2 = await ctx.runQuery(internal.homeworkTelegram.picker, { chatId });
+    const picked = groups2.find((g) => g.picked);
+    const buttons = groups2.map((g) => [`${g.picked ? "\u2705 " : ""}${g.name}`, `g:${g.id}`]);
+    const rows = [];
+    for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2));
+    if (picked) rows.push([["\u{1F515} Xabarlarni to\u2018xtatish", "off"]]);
+    const screen = {
+      chat_id: chatId,
+      text: picked ? `\u2705 Guruhingiz: <b>${esc(picked.name)}</b>
+
+Yangi uyga vazifa berilganda PDF shu yerga keladi. Guruhingiz boshqa bo\u2018lsa, pastdan tanlang.` : "\u{1F44B} Assalomu alaykum!\n\nQaysi guruhda o\u2018qiysiz? Tanlang \u2014 yangi uyga vazifalar shu yerga keladi.",
+      parse_mode: "HTML",
+      reply_markup: keyboard(rows)
+    };
+    if (cb) {
+      await tgAs(bot, "answerCallbackQuery", { callback_query_id: cb.id, text: toast });
+      await tgAs(bot, "editMessageText", { ...screen, message_id: cb.message.message_id });
+    } else await tgAs(bot, "sendMessage", screen);
+  }
+});
+var HOUR_MS2 = 36e5;
+var TASHKENT_MS3 = 5 * HOUR_MS2;
+var QUIET_FROM = 23;
+var QUIET_UNTIL = 8;
+function outsideQuietHours(ms) {
+  const local = new Date(ms + TASHKENT_MS3);
+  const hour = local.getUTCHours();
+  if (hour < QUIET_FROM && hour >= QUIET_UNTIL) return ms;
+  if (hour >= QUIET_FROM) local.setUTCDate(local.getUTCDate() + 1);
+  return local.setUTCHours(QUIET_UNTIL, 0, 0, 0) - TASHKENT_MS3;
+}
+async function queueHomeworkReminder(ctx, group, lesson) {
+  if (!await isMentorGroup(ctx, group)) return;
+  const at2 = outsideQuietHours(Math.max(lessonEndOf(group, lesson) + HOUR_MS2, Date.now() + 10 * 6e4));
+  if (at2 < homeworkOwedUntil(group, lesson)) await ctx.scheduler.runAt(at2, internal.homeworkTelegram.remind, { lessonId: lesson._id });
+}
+var nextReminder = internalMutation({
+  args: { lessonId: v.id("lessons") },
+  handler: async (ctx, { lessonId }) => {
+    const lesson = await ctx.db.get(lessonId);
+    const group = lesson && await ctx.db.get(lesson.groupId);
+    if (!group || Date.now() >= homeworkOwedUntil(group, lesson)) return null;
+    const given = await ctx.db.query("homeworks").withIndex("by_lesson", (q2) => q2.eq("lessonId", lessonId)).first();
+    if (given) return null;
+    const at2 = outsideQuietHours(Date.now() + HOUR_MS2);
+    if (at2 < homeworkOwedUntil(group, lesson)) await ctx.scheduler.runAt(at2, internal.homeworkTelegram.remind, { lessonId });
+    return { groupId: group._id, groupName: group.name, lessonNumber: lesson.lessonNumber, endedAt: lessonEndOf(group, lesson) };
+  }
+});
+var remind = internalAction({
+  args: { lessonId: v.id("lessons") },
+  handler: async (ctx, { lessonId }) => {
+    const r = await ctx.runMutation(internal.homeworkTelegram.nextReminder, { lessonId });
+    if (!r) return;
+    const text = [
+      `\u26A0\uFE0F <b>${esc(r.groupName)}</b> guruhiga uyga vazifa berilmagan!`,
+      "",
+      `\u{1F4D6} ${r.lessonNumber}-dars \xB7 tugagan: <b>${whenLabel(r.endedAt)}</b>`,
+      "Iltimos, shu guruhga uyga vazifa qo\u2018shing."
+    ].join("\n");
+    const button = { inline_keyboard: [[{ text: "\u2795 Uyga vazifa qo\u2018shish", url: `${SITE}/guruhlar/${r.groupId}?vazifa=1` }]] };
+    try {
+      await toHomeworkChat(
+        (bot, chat) => tgAs(bot, "sendMessage", { chat_id: chat, text, parse_mode: "HTML", reply_markup: button }),
+        process.env.HOMEWORK_OWNER_ID ?? ""
+      );
+    } catch (e) {
+      await reportFailure(r.groupName, "uyga vazifa eslatmasi Telegramga yuborilmadi", e);
+    }
+  }
+});
+
+// convex/homework.js
 var CATEGORY = "uy_vazifasi";
 var CATEGORY_MAX = COIN_CATEGORIES.uy_vazifasi.max;
 var LIST_LIMIT = 30;
@@ -62564,6 +63313,30 @@ var submissions = query({
     );
   }
 });
+var owed = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token: token2 }) => {
+    const scope = await getScope(ctx, token2);
+    if (scope.platformAdmin || scope.session.role !== "teacher") return null;
+    const groups2 = await ctx.db.query("groups").withIndex("by_teacher", (q2) => q2.eq("teacherId", scope.session.userId)).collect();
+    if (!groups2.length || !await isMentorGroup(ctx, groups2[0])) return null;
+    const rows = [];
+    for (const group of groups2) {
+      const lesson = await ctx.db.query("lessons").withIndex("by_group", (q2) => q2.eq("groupId", group._id)).order("desc").first();
+      if (!lesson) continue;
+      const given = await ctx.db.query("homeworks").withIndex("by_lesson", (q2) => q2.eq("lessonId", lesson._id)).first();
+      if (given) continue;
+      rows.push({
+        groupId: group._id,
+        groupName: group.name,
+        lessonNumber: lesson.lessonNumber,
+        endedAt: lessonEndOf(group, lesson),
+        until: homeworkOwedUntil(group, lesson)
+      });
+    }
+    return rows;
+  }
+});
 function cleanHomeworkContent({ title: title2, task, criteria, mode = "files", language, exercises = [], maxCoins }) {
   const cleanTitle = (title2 ?? "").trim();
   const cleanTask = (task ?? "").trim();
@@ -62620,7 +63393,7 @@ async function insertHomework(ctx, { groupId, lesson, teacherId, content, dueAt 
   await ctx.scheduler.runAfter(0, internal.homeworkTelegram.send, { homeworkId });
   return homeworkId;
 }
-var create6 = mutation({
+var create7 = mutation({
   args: {
     token: v.string(),
     groupId: v.id("groups"),
@@ -63021,8 +63794,8 @@ __export(homeworkActions_exports, {
   check: () => check,
   generate: () => generate
 });
-import { Buffer as Buffer3 } from "node:buffer";
-import process2 from "node:process";
+import { Buffer as Buffer4 } from "node:buffer";
+import process3 from "node:process";
 import { GoogleGenAI } from "npm:@google/genai@2.32.0";
 var DEFAULT_MODEL = "gemini-3.6-flash";
 var FALLBACK_MODEL = "gemini-3.5-flash-lite";
@@ -63165,7 +63938,7 @@ var check = internalAction({
   handler: async (ctx, { submissionId }) => {
     const input = await ctx.runQuery(internal.homework.checkInput, { submissionId });
     if (!input) return;
-    const apiKey = process2.env.GEMINI_API_KEY;
+    const apiKey = process3.env.GEMINI_API_KEY;
     if (!apiKey) {
       await ctx.runMutation(internal.homework.checkFailed, {
         submissionId,
@@ -63197,7 +63970,7 @@ ${input.text}` : "No text answer.",
       for (const f of code3 ? [] : input.files) {
         const blob = await ctx.storage.get(f.storageId);
         if (!blob) continue;
-        const data2 = Buffer3.from(await blob.arrayBuffer()).toString("base64");
+        const data2 = Buffer4.from(await blob.arrayBuffer()).toString("base64");
         parts2.push({ inlineData: { mimeType: f.contentType, data: data2 } });
       }
       if (!code3) parts2.push({ text: "</student_work>" });
@@ -63213,7 +63986,7 @@ ${input.text}` : "No text answer.",
       });
       let response;
       try {
-        response = await ask(process2.env.GEMINI_MODEL || DEFAULT_MODEL);
+        response = await ask(process3.env.GEMINI_MODEL || DEFAULT_MODEL);
       } catch (err) {
         const status = Number(err?.status);
         if (!(status === 429 || status >= 500 || !status)) throw err;
@@ -63268,7 +64041,7 @@ var generate = action({
     const cleanTopic = topic2.trim().slice(0, 300);
     if (!cleanTopic) throw new ConvexError("Mavzuni yozing");
     const n = Math.max(1, Math.min(15, Math.round(count)));
-    const apiKey = process2.env.GEMINI_API_KEY;
+    const apiKey = process3.env.GEMINI_API_KEY;
     if (!apiKey) throw new ConvexError("AI hali ulanmagan (GEMINI_API_KEY sozlanmagan)");
     const lang = LANGUAGE_NAMES[language] ?? "plain text";
     const prompt = [
@@ -63293,7 +64066,7 @@ ${cleanTopic}
     let response;
     try {
       try {
-        response = await ask(process2.env.GEMINI_MODEL || DEFAULT_MODEL);
+        response = await ask(process3.env.GEMINI_MODEL || DEFAULT_MODEL);
       } catch (err) {
         const status = Number(err?.status);
         if (!(status === 429 || status >= 500 || !status)) throw err;
@@ -63327,186 +64100,6 @@ __export(homeworkBank_exports, {
   removeTemplate: () => removeTemplate,
   saveTemplate: () => saveTemplate
 });
-
-// src/shared/lib/stats/monthlyGoal.js
-var HOUR_MS = 36e5;
-var LESSON_MAX_COINS = COIN_CATEGORY_LIST.reduce((sum2, c2) => sum2 + c2.max, 0);
-function toTashkent(value) {
-  return new Date(new Date(value).getTime() + MONTHLY_GOAL.TZ_OFFSET_HOURS * HOUR_MS);
-}
-function getMonthKey(value = /* @__PURE__ */ new Date()) {
-  const d = toTashkent(value);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-function getDayKey(value = /* @__PURE__ */ new Date()) {
-  const d = toTashkent(value);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-}
-function getPreviousMonthKey(monthKey) {
-  const [year, month] = monthKey.split("-").map(Number);
-  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
-}
-function isGoalMonth(monthKey) {
-  return monthKey >= MONTHLY_GOAL.START_MONTH;
-}
-function isMonthClosable(monthKey, now = /* @__PURE__ */ new Date()) {
-  const current = getMonthKey(now);
-  if (monthKey >= current) return false;
-  if (monthKey < getPreviousMonthKey(current)) return true;
-  return toTashkent(now).getUTCDate() > MONTHLY_GOAL.CLOSE_GRACE_DAYS;
-}
-var LESSON_WEEKDAYS = { odd: [1, 3, 5], even: [2, 4, 6] };
-function tashkentWeekday(value) {
-  return toTashkent(value).getUTCDay();
-}
-function tashkentDayOfMonth(value) {
-  return toTashkent(value).getUTCDate();
-}
-function inferGroupSchedule(groupLessons) {
-  let odd = 0;
-  let even = 0;
-  groupLessons.forEach((l) => {
-    const day = tashkentWeekday(l.date);
-    if (LESSON_WEEKDAYS.odd.includes(day)) odd += 1;
-    else if (LESSON_WEEKDAYS.even.includes(day)) even += 1;
-  });
-  return even > odd ? "even" : "odd";
-}
-function getGroupSchedule(group, groupLessons = []) {
-  return group?.schedule ?? inferGroupSchedule(groupLessons);
-}
-function lastDayOfMonth(monthKey) {
-  const [year, month] = monthKey.split("-").map(Number);
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
-}
-function countLessonDays(monthKey, schedule, fromDay = 1, toDay = lastDayOfMonth(monthKey)) {
-  const [year, month] = monthKey.split("-").map(Number);
-  const weekdays = LESSON_WEEKDAYS[schedule];
-  let count = 0;
-  for (let day = fromDay; day <= toDay; day += 1) {
-    if (weekdays.includes(new Date(Date.UTC(year, month - 1, day)).getUTCDay())) count += 1;
-  }
-  return count;
-}
-function computeMonthlyProgress({ monthKey, lessons, attendance, coinEntries, groups: groups2 = [], now = /* @__PURE__ */ new Date() }) {
-  const groupById = new Map(groups2.map((g) => [g.id, g]));
-  const lessonsByGroup = /* @__PURE__ */ new Map();
-  lessons.forEach((l) => {
-    if (!lessonsByGroup.has(l.groupId)) lessonsByGroup.set(l.groupId, []);
-    lessonsByGroup.get(l.groupId).push(l);
-  });
-  const scheduleByGroup = new Map([...lessonsByGroup].map(([groupId, list14]) => [groupId, getGroupSchedule(groupById.get(groupId), list14)]));
-  const groupFirstMonth = new Map(
-    [...lessonsByGroup].map(([groupId, list14]) => [groupId, list14.map((l) => getMonthKey(l.date)).sort()[0]])
-  );
-  const monthLessonById = new Map(lessons.filter((l) => getMonthKey(l.date) === monthKey).map((l) => [l.id, l]));
-  const firstLessonDayByGroup = /* @__PURE__ */ new Map();
-  monthLessonById.forEach((l) => {
-    const day = tashkentDayOfMonth(l.date);
-    if (!firstLessonDayByGroup.has(l.groupId) || day < firstLessonDayByGroup.get(l.groupId)) {
-      firstLessonDayByGroup.set(l.groupId, day);
-    }
-  });
-  const lastDay = lastDayOfMonth(monthKey);
-  const currentMonthKey = getMonthKey(now);
-  const today = monthKey === currentMonthKey ? tashkentDayOfMonth(now) : monthKey < currentMonthKey ? lastDay : 0;
-  const progress = /* @__PURE__ */ new Map();
-  const ensure = (studentId) => {
-    if (!progress.has(studentId)) progress.set(studentId, { earned: 0, heldLessons: 0, lastLesson: null, firstDay: 99 });
-    return progress.get(studentId);
-  };
-  attendance.forEach((record2) => {
-    const lesson = monthLessonById.get(record2.lessonId);
-    if (!lesson) return;
-    const p = ensure(record2.studentId);
-    p.heldLessons += 1;
-    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
-    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
-  });
-  coinEntries.forEach((entry) => {
-    const lesson = monthLessonById.get(entry.lessonId);
-    if (!lesson) return;
-    const p = ensure(entry.studentId);
-    p.earned += entry.value;
-    p.firstDay = Math.min(p.firstDay, tashkentDayOfMonth(lesson.date));
-    if (!p.lastLesson || lesson.date > p.lastLesson.date) p.lastLesson = lesson;
-  });
-  const result = /* @__PURE__ */ new Map();
-  progress.forEach(({ earned, heldLessons, lastLesson, firstDay }, studentId) => {
-    if (!lastLesson) return;
-    const groupId = lastLesson.groupId;
-    const groupStartedThisMonth = groupFirstMonth.get(groupId) === monthKey;
-    const fromDay = firstDay > firstLessonDayByGroup.get(groupId) || groupStartedThisMonth ? firstDay : 1;
-    const schedule = scheduleByGroup.get(groupId) ?? "odd";
-    const totalLessons = countLessonDays(monthKey, schedule, fromDay);
-    const elapsedLessons = Math.min(totalLessons, Math.max(heldLessons > 0 ? 1 : 0, countLessonDays(monthKey, schedule, fromDay, today)));
-    result.set(studentId, summarizeProgress(earned, totalLessons, elapsedLessons));
-  });
-  return result;
-}
-function summarizeProgress(earned, totalLessons, elapsedLessons = totalLessons) {
-  const possible = totalLessons * LESSON_MAX_COINS;
-  const percent = possible > 0 ? Math.round(earned / possible * 1e3) / 10 : 0;
-  const goalCoins = Math.ceil(possible * MONTHLY_GOAL.PERCENT / 100);
-  const remainingLessons = Math.max(0, totalLessons - elapsedLessons);
-  const elapsedPossible = elapsedLessons * LESSON_MAX_COINS;
-  const reached = possible > 0 && earned >= goalCoins;
-  const halfCoins = Math.ceil(possible * MONTHLY_GOAL.HALF_PERCENT / 100);
-  const halfReached = reached || possible > 0 && earned >= halfCoins;
-  return {
-    earned,
-    possible,
-    percent,
-    goalCoins,
-    coinsToGoal: Math.max(0, goalCoins - earned),
-    reached,
-    /** At or above `HALF_PERCENT` — if the month closed now, half of its coins would be kept. */
-    halfReached,
-    halfCoins,
-    coinsToHalf: Math.max(0, halfCoins - earned),
-    /** Coins that would burn if the month closed with this result. */
-    burnAmount: getBurnAmount({ earned, reached, halfReached }),
-    totalLessons,
-    elapsedLessons,
-    remainingLessons,
-    pacePercent: elapsedPossible > 0 ? Math.round(earned / elapsedPossible * 1e3) / 10 : 0,
-    /** Even full marks in every remaining lesson can't reach the goal any more. */
-    goalUnreachable: !reached && earned + remainingLessons * LESSON_MAX_COINS < goalCoins,
-    /** …nor the half line. */
-    halfUnreachable: !halfReached && earned + remainingLessons * LESSON_MAX_COINS < halfCoins
-  };
-}
-function getBurnAmount({ earned, reached, halfReached }) {
-  if (reached) return 0;
-  if (halfReached) return Math.floor(earned / 2);
-  return earned;
-}
-
-// src/shared/lib/schedule/index.js
-var OFFSET_MS = MONTHLY_GOAL.TZ_OFFSET_HOURS * 36e5;
-var DAY_MS2 = 864e5;
-function parts(ms) {
-  const d = new Date(ms + OFFSET_MS);
-  return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() };
-}
-function at(p, time = "14:00") {
-  const [hh, mm] = (time || "14:00").split(":").map(Number);
-  return Date.UTC(p.y, p.m, p.d, hh || 0, mm || 0) - OFFSET_MS;
-}
-function lessonStartOn(group, ms = Date.now()) {
-  return at(parts(ms), group?.startTime);
-}
-function nextLessonStart(group, afterMs = Date.now()) {
-  const days = LESSON_WEEKDAYS[group?.schedule];
-  if (!days) return null;
-  for (let i = 1; i <= 7; i += 1) {
-    const p = parts(afterMs + i * DAY_MS2);
-    if (days.includes(p.wd)) return at(p, group.startTime);
-  }
-  return null;
-}
-
-// convex/homeworkBank.js
 var contentArgs = {
   title: v.string(),
   task: v.string(),
@@ -63642,567 +64235,6 @@ async function applyHomeworkPlan(ctx, group, lesson) {
   await ctx.db.delete(plan._id);
   return plan.title;
 }
-
-// convex/homeworkTelegram.js
-var homeworkTelegram_exports = {};
-__export(homeworkTelegram_exports, {
-  handleUpdate: () => handleUpdate,
-  nextReminder: () => nextReminder,
-  picker: () => picker,
-  queueHomeworkReminder: () => queueHomeworkReminder,
-  remind: () => remind,
-  send: () => send2,
-  sheet: () => sheet,
-  subscribe: () => subscribe,
-  subscribers: () => subscribers,
-  unpin: () => unpin,
-  unsubscribe: () => unsubscribe
-});
-
-// convex/lib/homeworkPdf.js
-var TASHKENT_MS = 5 * 36e5;
-var DAYS = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
-var MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
-function whenLabel(ms) {
-  const d = new Date(ms + TASHKENT_MS);
-  return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}, ${DAYS[d.getUTCDay()]}, ${d.toISOString().slice(11, 16)}`;
-}
-var SITE = "https://edu-erp-blush.vercel.app";
-var SITE_LINK = `${SITE}/uy-vazifalari`;
-var PAGE = { w: 595.28, h: 841.89, margin: 48 };
-var WIDTH = PAGE.w - PAGE.margin * 2;
-var BOTTOM = 60;
-function wrapLine(line, font, size, width) {
-  const fits = (s) => font.widthOfTextAtSize(s, size) <= width;
-  const out = [];
-  let current = "";
-  for (const piece of line.match(/\s+|\S+/g) ?? []) {
-    if (fits(current + piece)) {
-      current += piece;
-      continue;
-    }
-    if (current.trim()) out.push(current.trimEnd());
-    current = "";
-    if (!piece.trim()) continue;
-    for (const ch of piece) {
-      if (current && !fits(current + ch)) {
-        out.push(current);
-        current = "";
-      }
-      current += ch;
-    }
-  }
-  if (current.trim() || !out.length) out.push(current.trimEnd());
-  return out;
-}
-function textParts(text) {
-  return text.split(/```[^\n`]*\n?/).map((body, i) => ({ code: i % 2 === 1, body: i % 2 === 1 ? body.trimEnd() : body.trim() })).filter((p) => p.body);
-}
-async function homeworkPdf({ groupName, lessonNumber, title: title2, task, exercises = [], maxCoins, createdAt, dueAt }) {
-  const [{ PDFDocument: PDFDocument2, PDFString: PDFString2, rgb: rgb2 }, fontkitModule, fonts] = await Promise.all([
-    Promise.resolve().then(() => (init_es2(), es_exports)),
-    Promise.resolve().then(() => (init_fontkit_es(), fontkit_es_exports)),
-    Promise.resolve().then(() => (init_pdfFonts(), pdfFonts_exports))
-  ]);
-  const pdf = await PDFDocument2.create();
-  pdf.registerFontkit(fontkitModule.default ?? fontkitModule);
-  const [sans, bold, mono] = await Promise.all([fonts.SANS, fonts.BOLD, fonts.MONO].map((f) => pdf.embedFont(f)));
-  const known = new Set(sans.getCharacterSet());
-  const clean2 = (s) => [...String(s ?? "").normalize("NFC").replace(/\r\n?/g, "\n").replace(/\t/g, "    ")].filter((ch) => ch === "\n" || known.has(ch.codePointAt(0))).join("");
-  const ink = rgb2(0.09, 0.12, 0.2);
-  const muted = rgb2(0.42, 0.46, 0.55);
-  const white = rgb2(1, 1, 1);
-  const blue = rgb2(0.15, 0.39, 0.92);
-  const sky = rgb2(0.8, 0.88, 1);
-  const green = rgb2(0.05, 0.55, 0.35);
-  const red = rgb2(0.86, 0.2, 0.22);
-  const amber = rgb2(0.75, 0.45, 0.02);
-  const line = rgb2(0.89, 0.91, 0.95);
-  const night = rgb2(0.09, 0.12, 0.2);
-  const code3 = rgb2(0.87, 0.91, 0.98);
-  pdf.setTitle(clean2(`${groupName} \u2014 ${title2}`));
-  let page;
-  let y;
-  const newPage = () => {
-    page = pdf.addPage([PAGE.w, PAGE.h]);
-    page.drawRectangle({ x: 0, y: PAGE.h - 6, width: PAGE.w, height: 6, color: blue });
-    y = PAGE.h - PAGE.margin;
-  };
-  const box = (x, top2, w, h, r, options) => page.drawSvgPath(
-    `M${r},0 H${w - r} Q${w},0 ${w},${r} V${h - r} Q${w},${h} ${w - r},${h} H${r} Q0,${h} 0,${h - r} V${r} Q0,0 ${r},0 Z`,
-    { x, y: top2, ...options }
-  );
-  const wrap = (text, font, size, width) => clean2(text).split("\n").flatMap((raw) => wrapLine(raw, font, size, width));
-  const paragraph = (text, indent) => {
-    for (const l of wrap(text, sans, 11, WIDTH - indent)) {
-      if (y - 17 < BOTTOM) newPage();
-      y -= 17;
-      if (l) page.drawText(l, { x: PAGE.margin + indent, y, size: 11, font: sans, color: ink });
-    }
-  };
-  const codeCard = (text, indent) => {
-    const step = 14.5;
-    const pad2 = 11;
-    let rest = wrap(text, mono, 9.5, WIDTH - indent - 28);
-    y -= 8;
-    while (rest.length) {
-      let room = Math.floor((y - BOTTOM - pad2 * 2) / step);
-      if (room < Math.min(2, rest.length)) {
-        newPage();
-        room = Math.floor((y - BOTTOM - pad2 * 2) / step);
-      }
-      const part = rest.slice(0, room);
-      rest = rest.slice(room);
-      const h = part.length * step + pad2 * 2;
-      box(PAGE.margin + indent, y, WIDTH - indent, h, 8, { color: night });
-      part.forEach((l, i) => {
-        if (l) page.drawText(l, { x: PAGE.margin + indent + 14, y: y - pad2 - 10.5 - i * step, size: 9.5, font: mono, color: code3 });
-      });
-      y -= h;
-    }
-    y -= 6;
-  };
-  const body = (text, indent = 0) => {
-    for (const p of textParts(text)) (p.code ? codeCard : paragraph)(p.body, indent);
-  };
-  newPage();
-  const titleLines = wrap(title2, bold, 15, WIDTH - 90);
-  const nameLines = wrap(groupName, bold, 30, WIDTH - 90);
-  const headH = 88 + nameLines.length * 36 + titleLines.length * 21;
-  page.drawRectangle({ x: 0, y: PAGE.h - headH, width: PAGE.w, height: headH, color: blue });
-  page.drawCircle({ x: PAGE.w - 50, y: PAGE.h - 22, size: 62, color: white, opacity: 0.09 });
-  page.drawCircle({ x: PAGE.w - 122, y: PAGE.h - 8, size: 36, color: white, opacity: 0.09 });
-  const tag2 = `UY VAZIFASI  \xB7  ${lessonNumber}-DARS`;
-  box(PAGE.margin, PAGE.h - 34, bold.widthOfTextAtSize(tag2, 9) + 24, 22, 11, { color: white, opacity: 0.18 });
-  page.drawText(tag2, { x: PAGE.margin + 12, y: PAGE.h - 48.5, size: 9, font: bold, color: white });
-  y = PAGE.h - 62;
-  for (const l of nameLines) {
-    y -= 36;
-    page.drawText(l, { x: PAGE.margin, y: y + 5, size: 30, font: bold, color: white });
-  }
-  for (const l of titleLines) {
-    y -= 21;
-    page.drawText(l, { x: PAGE.margin, y, size: 15, font: bold, color: sky });
-  }
-  y = PAGE.h - headH - 20;
-  const card2 = (x, w, color, label, big, small) => {
-    box(x, y, w, 80, 10, { color: white, borderColor: line, borderWidth: 1 });
-    page.drawCircle({ x: x + 18, y: y - 19, size: 3.5, color });
-    page.drawText(label, { x: x + 27, y: y - 22.5, size: 9, font: bold, color });
-    page.drawText(big, { x: x + 14, y: y - 47, size: 19, font: bold, color: ink });
-    page.drawText(small, { x: x + 14, y: y - 65, size: 9, font: sans, color: muted });
-  };
-  const split = (ms) => {
-    const label = whenLabel(ms);
-    return [label.slice(-5), label.slice(0, -7)];
-  };
-  const gap = 10;
-  const cardW = (WIDTH - gap * 2) / 3;
-  card2(PAGE.margin, cardW, green, "BOSHLANISHI", ...split(createdAt));
-  card2(PAGE.margin + cardW + gap, cardW, red, "TUGASHI", ...split(dueAt));
-  card2(PAGE.margin + (cardW + gap) * 2, cardW, amber, "MUKOFOT", `${maxCoins} coin`, "eng ko\u2018pi bilan");
-  y -= 80 + 14;
-  if (task?.trim()) {
-    body(task);
-    y -= 12;
-  }
-  exercises.forEach((e, i) => {
-    if (y - 80 < BOTTOM) newPage();
-    if (i > 0 && y < PAGE.h - PAGE.margin) {
-      page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.w - PAGE.margin, y }, thickness: 1, color: line });
-      y -= 16;
-    } else y -= 4;
-    const n = String(i + 1);
-    box(PAGE.margin, y, 26, 26, 8, { color: blue });
-    page.drawText(n, { x: PAGE.margin + 13 - bold.widthOfTextAtSize(n, 12) / 2, y: y - 17.4, size: 12, font: bold, color: white });
-    body(e.text, 40);
-    y -= 16;
-  });
-  const linkH = 74;
-  if (y - linkH < BOTTOM) newPage();
-  else y = BOTTOM + linkH;
-  box(PAGE.margin, y, WIDTH, linkH, 12, { color: rgb2(0.93, 0.955, 1) });
-  page.drawText("Vazifani saytda topshiring", { x: PAGE.margin + 20, y: y - 32, size: 14, font: bold, color: ink });
-  page.drawText(SITE_LINK.replace("https://", ""), { x: PAGE.margin + 20, y: y - 51, size: 10, font: sans, color: blue });
-  const action2 = "Saytni ochish \u2192";
-  const actionW = bold.widthOfTextAtSize(action2, 11) + 36;
-  const actionX = PAGE.w - PAGE.margin - 20 - actionW;
-  box(actionX, y - 19, actionW, 36, 10, { color: blue });
-  page.drawText(action2, { x: actionX + 18, y: y - 41, size: 11, font: bold, color: white });
-  page.node.addAnnot(
-    pdf.context.register(
-      pdf.context.obj({
-        Type: "Annot",
-        Subtype: "Link",
-        Rect: [PAGE.margin, y - linkH, PAGE.w - PAGE.margin, y],
-        Border: [0, 0, 0],
-        A: { Type: "Action", S: "URI", URI: PDFString2.of(SITE_LINK) }
-      })
-    )
-  );
-  const pages = pdf.getPages();
-  pages.forEach((p, i) => {
-    const label = `${i + 1} / ${pages.length}`;
-    p.drawLine({ start: { x: PAGE.margin, y: 46 }, end: { x: PAGE.w - PAGE.margin, y: 46 }, thickness: 1, color: line });
-    p.drawText(label, { x: PAGE.w - PAGE.margin - sans.widthOfTextAtSize(label, 9), y: 28, size: 9, font: sans, color: muted });
-    p.drawText(clean2(`${groupName} \xB7 ${lessonNumber}-dars uy vazifasi`), { x: PAGE.margin, y: 28, size: 9, font: sans, color: muted });
-  });
-  return await pdf.save();
-}
-
-// convex/lib/pdp.js
-var API = "https://adminapi.pdp.uz/api/";
-var ABSENT_REASON = "sababsiz";
-var PdpError = class extends Error {
-};
-function tokenExpiry(token2) {
-  try {
-    const payload = JSON.parse(atob(token2.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return payload.exp * 1e3;
-  } catch {
-    return 0;
-  }
-}
-function isMine(token2, group) {
-  try {
-    const sub = JSON.parse(atob(token2.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub ?? "";
-    return Boolean(group.mentorId) && sub.includes(group.mentorId);
-  } catch {
-    return false;
-  }
-}
-async function pdp(token2, method, path, body) {
-  const res = await fetch(API + path, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token2}`,
-      "Content-Type": "application/json",
-      "Accept-Language": "uz"
-    },
-    body: body === void 0 ? void 0 : JSON.stringify(body)
-  });
-  const text = await res.text();
-  let json2 = null;
-  try {
-    json2 = text ? JSON.parse(text) : null;
-  } catch {
-  }
-  if (res.status === 401 || res.status === 403) throw new PdpError("PDP tokeni eskirgan \u2014 qayta kirish kerak");
-  if (!res.ok || json2?.success === false) {
-    const msg = json2?.errors?.map((e) => e.errorMsg).join("; ") || json2?.message || `HTTP ${res.status}`;
-    throw new PdpError(`PDP ${method} ${path.split("?")[0]}: ${msg}`);
-  }
-  return json2?.data;
-}
-var lessonsOf = (dashboard2) => (dashboard2?.lessons?.options ?? []).map((l) => ({ ...l, name: String(l.name ?? "").trim() })).sort((a, b) => a.orderIndex - b.orderIndex);
-var TASHKENT_MS2 = 5 * 36e5;
-var WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-var minuteOfDay = (ms) => Math.floor(((ms + TASHKENT_MS2) % 864e5 + 864e5) % 864e5 / 6e4);
-var isPresent = (s) => s === "PARTICIPATED" || s === "DEBTOR_PARTICIPATED";
-var hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
-var esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-async function tg(method, body) {
-  const bot = process.env.TELEGRAM_BOT_TOKEN;
-  if (!bot) return null;
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${bot}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    const json2 = await res.json();
-    if (!json2.ok) console.error("telegram", method, json2.description);
-    return json2.ok ? json2.result : null;
-  } catch (e) {
-    console.error("telegram", method, e);
-    return null;
-  }
-}
-async function tgAs(bot, method, body) {
-  const form = body instanceof FormData;
-  const res = await fetch(`https://api.telegram.org/bot${bot}/${method}`, {
-    method: "POST",
-    ...form ? { body } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
-  });
-  return await res.json();
-}
-var keyboard = (rows) => ({
-  inline_keyboard: rows.filter((r) => r?.length).map((r) => r.map(([text, data2]) => ({ text, callback_data: data2 })))
-});
-async function telegram(html2, buttons) {
-  const chat = process.env.TELEGRAM_CHAT_ID;
-  if (!chat) return null;
-  return tg("sendMessage", {
-    chat_id: chat,
-    text: html2,
-    parse_mode: "HTML",
-    disable_web_page_preview: true,
-    ...buttons ? { reply_markup: keyboard(buttons) } : {}
-  });
-}
-var gid = (id) => id.slice(0, 8);
-var DEFAULT_AUTO_GROUPS = ["P-1", "P-3", "F-6", "F-12", "F-15", "F-16"];
-var baseName = (name5) => name5.replace(/\s*\(.*\)$/, "");
-function lessonLabel(lessons, lesson) {
-  if (!lesson) return "\u2014";
-  const n = lessons.findIndex((l) => l.id === lesson.id) + 1;
-  return `${esc(lesson.name)} <i>(${n}/${lessons.length})</i>`;
-}
-function card({ icon, title: title2, group, time, rows = [], footer }) {
-  const lines = [`${icon} <b>${title2}</b>`, "", `\u{1F465} Guruh: <b>${esc(group)}</b>`, `\u{1F552} Vaqt: ${time}`];
-  for (const [k, val] of rows) lines.push(`${k}: ${val}`);
-  if (footer) lines.push("", footer);
-  return lines.join("\n");
-}
-
-// convex/homeworkTelegram.js
-var LINK_BUTTON = { inline_keyboard: [[{ text: "\u{1F680} Vazifani saytda topshirish", url: SITE_LINK }]] };
-async function isMentorGroup(ctx, group) {
-  const groups2 = await ctx.db.query("groups").withIndex("by_teacher", (q2) => q2.eq("teacherId", group.teacherId)).collect();
-  return groups2.some((g) => g.pdpGroupId);
-}
-async function toHomeworkChat(call) {
-  const bot = process.env.HOMEWORK_BOT_TOKEN;
-  const chat = process.env.HOMEWORK_CHAT_ID;
-  if (!bot || !chat) throw new Error("HOMEWORK_BOT_TOKEN yoki HOMEWORK_CHAT_ID serverda yo\u2018q");
-  try {
-    let res = await call(bot, chat);
-    const movedTo = res.parameters?.migrate_to_chat_id;
-    if (!res.ok && movedTo) res = await call(bot, String(movedTo));
-    if (!res.ok) throw new Error(res.description);
-    return res.result;
-  } catch (e) {
-    throw new Error(String(e?.message ?? e).replace(/bot\d+:[\w-]+/g, "bot\u2026"));
-  }
-}
-async function reportFailure(groupName, problem, e) {
-  const reason = String(e?.message ?? e);
-  console.error("homework telegram", reason);
-  await telegram(`\u274C <b>${esc(groupName)}</b>: ${problem}.
-<code>${esc(reason)}</code>`);
-}
-var sheet = internalQuery({
-  args: { homeworkId: v.id("homeworks") },
-  handler: async (ctx, { homeworkId }) => {
-    const h = await ctx.db.get(homeworkId);
-    if (!h) return null;
-    const group = await ctx.db.get(h.groupId);
-    const lesson = await ctx.db.get(h.lessonId);
-    if (!group || !lesson) return null;
-    if (!await isMentorGroup(ctx, group)) return null;
-    return {
-      groupId: group._id,
-      groupName: group.name,
-      lessonNumber: lesson.lessonNumber,
-      title: h.title,
-      task: h.task,
-      exercises: (h.exercises ?? []).map((e) => ({ text: e.text })),
-      maxCoins: h.maxCoins,
-      createdAt: h.createdAt,
-      dueAt: h.dueAt
-    };
-  }
-});
-function documentForm(chatId, file2, filename, caption) {
-  const form = new FormData();
-  form.append("chat_id", chatId);
-  form.append("caption", caption);
-  form.append("parse_mode", "HTML");
-  form.append("reply_markup", JSON.stringify(LINK_BUTTON));
-  if (typeof file2 === "string") form.append("document", file2);
-  else form.append("document", new Blob([file2], { type: "application/pdf" }), filename);
-  return form;
-}
-var send2 = internalAction({
-  args: { homeworkId: v.id("homeworks") },
-  handler: async (ctx, { homeworkId }) => {
-    const s = await ctx.runQuery(internal.homeworkTelegram.sheet, { homeworkId });
-    if (!s) return;
-    const caption = [
-      `\u{1F4DA} <b>${esc(s.groupName)}</b> guruhiga uyga vazifa berildi!`,
-      `${s.lessonNumber}-dars \xB7 ${esc(s.title)}`,
-      "",
-      `\u{1F7E2} Boshlanishi: <b>${whenLabel(s.createdAt)}</b>`,
-      `\u{1F534} Tugashi: <b>${whenLabel(s.dueAt)}</b>`
-    ].join("\n");
-    const filename = `${s.groupName} ${s.lessonNumber}-dars uy vazifasi.pdf`.replace(/[\\/:*?"<>|]/g, "-");
-    let file2;
-    let message2;
-    try {
-      file2 = await homeworkPdf(s);
-      message2 = await toHomeworkChat((bot2, chat) => tgAs(bot2, "sendDocument", documentForm(chat, file2, filename, caption)));
-    } catch (e) {
-      await reportFailure(s.groupName, "uy vazifasi PDF\u2019i guruh chatiga yuborilmadi", e);
-    }
-    if (message2) {
-      try {
-        await toHomeworkChat(
-          (bot2) => tgAs(bot2, "pinChatMessage", { chat_id: message2.chat.id, message_id: message2.message_id, disable_notification: false })
-        );
-        await ctx.scheduler.runAt(s.dueAt, internal.homeworkTelegram.unpin, {
-          chatId: String(message2.chat.id),
-          messageId: message2.message_id,
-          groupName: s.groupName
-        });
-      } catch (e) {
-        await reportFailure(s.groupName, "uy vazifasi yuborildi, lekin qadalmadi (bot guruhda admin va xabar qadash huquqi bormi?)", e);
-      }
-    }
-    const bot = process.env.HOMEWORK_BOT_TOKEN;
-    if (file2 && bot) await sendToSubscribers(ctx, bot, s, message2?.document?.file_id ?? file2, filename, caption);
-  }
-});
-var unpin = internalAction({
-  args: { chatId: v.string(), messageId: v.number(), groupName: v.string() },
-  handler: async (ctx, { chatId, messageId, groupName }) => {
-    try {
-      await toHomeworkChat((bot) => tgAs(bot, "unpinChatMessage", { chat_id: chatId, message_id: messageId }));
-    } catch (e) {
-      if (/not found/i.test(e.message)) return;
-      await reportFailure(groupName, "muddati o\u2018tgan uy vazifasi guruhda qadalganicha qoldi", e);
-    }
-  }
-});
-async function sendToSubscribers(ctx, bot, s, file2, filename, caption) {
-  const gone = [];
-  let failed = 0;
-  for (const chatId of await ctx.runQuery(internal.homeworkTelegram.subscribers, { groupId: s.groupId })) {
-    try {
-      const post2 = () => tgAs(bot, "sendDocument", documentForm(chatId, file2, filename, caption));
-      let res = await post2();
-      if (res.error_code === 429) {
-        await new Promise((r) => setTimeout(r, Math.min(res.parameters?.retry_after ?? 1, 30) * 1e3));
-        res = await post2();
-      }
-      if (res.ok) file2 = res.result.document?.file_id ?? file2;
-      else if (res.error_code === 403) gone.push(chatId);
-      else failed += 1;
-    } catch {
-      failed += 1;
-    }
-  }
-  if (gone.length) await ctx.runMutation(internal.homeworkTelegram.unsubscribe, { chatIds: gone });
-  if (failed) await reportFailure(s.groupName, "uy vazifasi ayrim o\u2018quvchilarning shaxsiy chatiga yuborilmadi", `${failed} ta chat`);
-}
-var subscribers = internalQuery({
-  args: { groupId: v.id("groups") },
-  handler: async (ctx, { groupId }) => (await ctx.db.query("homeworkSubscribers").withIndex("by_group", (q2) => q2.eq("groupId", groupId)).collect()).map((r) => r.chatId)
-});
-var picker = internalQuery({
-  args: { chatId: v.string() },
-  handler: async (ctx, { chatId }) => {
-    const all = await ctx.db.query("groups").collect();
-    const mentors = new Set(all.filter((g) => g.pdpGroupId && g.teacherId).map((g) => g.teacherId));
-    const row = await ctx.db.query("homeworkSubscribers").withIndex("by_chat", (q2) => q2.eq("chatId", chatId)).first();
-    return all.filter((g) => mentors.has(g.teacherId)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })).map((g) => ({ id: g._id, name: g.name, picked: g._id === row?.groupId }));
-  }
-});
-var subscribe = internalMutation({
-  args: { chatId: v.string(), groupId: v.id("groups") },
-  handler: async (ctx, { chatId, groupId }) => {
-    const row = await ctx.db.query("homeworkSubscribers").withIndex("by_chat", (q2) => q2.eq("chatId", chatId)).first();
-    if (row) await ctx.db.patch(row._id, { groupId });
-    else await ctx.db.insert("homeworkSubscribers", { chatId, groupId, createdAt: Date.now() });
-  }
-});
-var unsubscribe = internalMutation({
-  args: { chatIds: v.array(v.string()) },
-  handler: async (ctx, { chatIds }) => {
-    for (const chatId of chatIds) {
-      const rows = await ctx.db.query("homeworkSubscribers").withIndex("by_chat", (q2) => q2.eq("chatId", chatId)).collect();
-      for (const r of rows) await ctx.db.delete(r._id);
-    }
-  }
-});
-var handleUpdate = internalAction({
-  args: { update: v.any() },
-  handler: async (ctx, { update: update5 }) => {
-    const bot = process.env.HOMEWORK_BOT_TOKEN;
-    const cb = update5.callback_query;
-    const chat = (cb?.message ?? update5.message)?.chat;
-    if (!bot || chat?.type !== "private") return;
-    const chatId = String(chat.id);
-    let groups2 = await ctx.runQuery(internal.homeworkTelegram.picker, { chatId });
-    let toast = "";
-    if (cb?.data === "off") {
-      await ctx.runMutation(internal.homeworkTelegram.unsubscribe, { chatIds: [chatId] });
-      toast = "Xabarlar to\u2018xtatildi";
-    } else if (cb) {
-      const group = groups2.find((g) => `g:${g.id}` === cb.data);
-      if (group) await ctx.runMutation(internal.homeworkTelegram.subscribe, { chatId, groupId: group.id });
-      toast = group ? `${group.name} tanlandi` : "Guruh topilmadi";
-    }
-    if (cb) groups2 = await ctx.runQuery(internal.homeworkTelegram.picker, { chatId });
-    const picked = groups2.find((g) => g.picked);
-    const buttons = groups2.map((g) => [`${g.picked ? "\u2705 " : ""}${g.name}`, `g:${g.id}`]);
-    const rows = [];
-    for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2));
-    if (picked) rows.push([["\u{1F515} Xabarlarni to\u2018xtatish", "off"]]);
-    const screen = {
-      chat_id: chatId,
-      text: picked ? `\u2705 Guruhingiz: <b>${esc(picked.name)}</b>
-
-Yangi uyga vazifa berilganda PDF shu yerga keladi. Guruhingiz boshqa bo\u2018lsa, pastdan tanlang.` : "\u{1F44B} Assalomu alaykum!\n\nQaysi guruhda o\u2018qiysiz? Tanlang \u2014 yangi uyga vazifalar shu yerga keladi.",
-      parse_mode: "HTML",
-      reply_markup: keyboard(rows)
-    };
-    if (cb) {
-      await tgAs(bot, "answerCallbackQuery", { callback_query_id: cb.id, text: toast });
-      await tgAs(bot, "editMessageText", { ...screen, message_id: cb.message.message_id });
-    } else await tgAs(bot, "sendMessage", screen);
-  }
-});
-var HOUR_MS2 = 36e5;
-var TASHKENT_MS3 = 5 * HOUR_MS2;
-var QUIET_FROM = 23;
-var QUIET_UNTIL = 8;
-function outsideQuietHours(ms) {
-  const local = new Date(ms + TASHKENT_MS3);
-  const hour = local.getUTCHours();
-  if (hour < QUIET_FROM && hour >= QUIET_UNTIL) return ms;
-  if (hour >= QUIET_FROM) local.setUTCDate(local.getUTCDate() + 1);
-  return local.setUTCHours(QUIET_UNTIL, 0, 0, 0) - TASHKENT_MS3;
-}
-var lessonTime = (lesson) => new Date(lesson.date).getTime();
-var lessonEnd = (group, lesson) => group.endTime ? lessonStartOn({ startTime: group.endTime }, lessonTime(lesson)) : lessonTime(lesson);
-var remindUntil = (group, lesson) => nextLessonStart(group, lessonTime(lesson)) ?? lessonEnd(group, lesson) + 48 * HOUR_MS2;
-async function queueHomeworkReminder(ctx, group, lesson) {
-  if (!await isMentorGroup(ctx, group)) return;
-  const at2 = outsideQuietHours(Math.max(lessonEnd(group, lesson) + HOUR_MS2, Date.now() + 10 * 6e4));
-  if (at2 < remindUntil(group, lesson)) await ctx.scheduler.runAt(at2, internal.homeworkTelegram.remind, { lessonId: lesson._id });
-}
-var nextReminder = internalMutation({
-  args: { lessonId: v.id("lessons") },
-  handler: async (ctx, { lessonId }) => {
-    const lesson = await ctx.db.get(lessonId);
-    const group = lesson && await ctx.db.get(lesson.groupId);
-    if (!group || Date.now() >= remindUntil(group, lesson)) return null;
-    const given = await ctx.db.query("homeworks").withIndex("by_lesson", (q2) => q2.eq("lessonId", lessonId)).first();
-    if (given) return null;
-    const at2 = outsideQuietHours(Date.now() + HOUR_MS2);
-    if (at2 < remindUntil(group, lesson)) await ctx.scheduler.runAt(at2, internal.homeworkTelegram.remind, { lessonId });
-    return { groupId: group._id, groupName: group.name, lessonNumber: lesson.lessonNumber, endedAt: lessonEnd(group, lesson) };
-  }
-});
-var remind = internalAction({
-  args: { lessonId: v.id("lessons") },
-  handler: async (ctx, { lessonId }) => {
-    const r = await ctx.runMutation(internal.homeworkTelegram.nextReminder, { lessonId });
-    if (!r) return;
-    const text = [
-      `\u26A0\uFE0F ${esc(process.env.HOMEWORK_TAG ?? "")} <b>${esc(r.groupName)}</b> guruhiga uyga vazifa berilmagan!`,
-      "",
-      `\u{1F4D6} ${r.lessonNumber}-dars \xB7 tugagan: <b>${whenLabel(r.endedAt)}</b>`,
-      "Iltimos, shu guruhga uyga vazifa qo\u2018shing."
-    ].join("\n");
-    const button = { inline_keyboard: [[{ text: "\u2795 Uyga vazifa qo\u2018shish", url: `${SITE}/guruhlar/${r.groupId}` }]] };
-    try {
-      await toHomeworkChat((bot, chat) => tgAs(bot, "sendMessage", { chat_id: chat, text, parse_mode: "HTML", reply_markup: button }));
-    } catch (e) {
-      await reportFailure(r.groupName, "uyga vazifa eslatmasi Telegramga yuborilmadi", e);
-    }
-  }
-});
 
 // convex/incidents.js
 var incidents_exports = {};

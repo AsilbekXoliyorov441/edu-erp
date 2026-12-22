@@ -4,12 +4,12 @@ import { internal } from './_generated/api'
 import { v } from 'convex/values'
 import { SITE, SITE_LINK, homeworkPdf, whenLabel } from './lib/homeworkPdf.js'
 import { esc, keyboard, telegram, tgAs } from './lib/pdp.js'
-import { lessonStartOn, nextLessonStart } from '../src/shared/lib/schedule/index.js'
+import { homeworkOwedUntil, lessonEndOf } from '../src/shared/lib/schedule/index.js'
 
 /** New homework goes out as a PDF (`homework.insertHomework` queues `send`): to one Telegram
  * chat, where it stays pinned until it is due, and to the private chats of students who picked the group in the
- * bot (`handleUpdate`). A lesson left without homework gets an hourly reminder in the chat
- * (`remind`). All of it uses its own bot and chat (HOMEWORK_BOT_TOKEN, HOMEWORK_CHAT_ID),
+ * bot (`handleUpdate`). A lesson left without homework is reported every hour to the
+ * mentor alone, in their private chat with the bot (`remind`, HOMEWORK_OWNER_ID). All of it uses its own bot and chat (HOMEWORK_BOT_TOKEN, HOMEWORK_CHAT_ID),
  * apart from the PDP bot; failures are reported to the mentor through the PDP bot. */
 
 /** Under the PDF in the chat: opens the homework page on the site. */
@@ -17,7 +17,7 @@ const LINK_BUTTON = { inline_keyboard: [[{ text: '🚀 Vazifani saytda topshiris
 
 /** The chat belongs to the mentor whose groups are linked to PDP: other teachers' groups are
  * never mentioned in it. */
-async function isMentorGroup(ctx, group) {
+export async function isMentorGroup(ctx, group) {
   const groups = await ctx.db
     .query('groups')
     .withIndex('by_teacher', (q) => q.eq('teacherId', group.teacherId))
@@ -25,13 +25,12 @@ async function isMentorGroup(ctx, group) {
   return groups.some((g) => g.pdpGroupId)
 }
 
-/** Sends to the homework chat with its bot; `call(bot, chatId)` makes the request. Returns the sent
+/** Sends to the homework chat (or `chat`) with the homework bot; `call(bot, chatId)` makes the request. Returns the sent
  * message. Throws an
  * error that is safe to show (a failed fetch carries the URL, and the URL the bot token). */
-async function toHomeworkChat(call) {
+async function toHomeworkChat(call, chat = process.env.HOMEWORK_CHAT_ID) {
   const bot = process.env.HOMEWORK_BOT_TOKEN
-  const chat = process.env.HOMEWORK_CHAT_ID
-  if (!bot || !chat) throw new Error('HOMEWORK_BOT_TOKEN yoki HOMEWORK_CHAT_ID serverda yo‘q')
+  if (!bot || !chat) throw new Error('HOMEWORK_BOT_TOKEN yoki chat ID serverda yo‘q')
   try {
     let res = await call(bot, chat)
     // Telegram gives a chat a new id when it becomes a supergroup.
@@ -280,19 +279,12 @@ function outsideQuietHours(ms) {
   return local.setUTCHours(QUIET_UNTIL, 0, 0, 0) - TASHKENT_MS
 }
 
-const lessonTime = (lesson) => new Date(lesson.date).getTime()
-/** When the lesson ended by the group's timetable (without one: when it was saved). */
-const lessonEnd = (group, lesson) =>
-  group.endTime ? lessonStartOn({ startTime: group.endTime }, lessonTime(lesson)) : lessonTime(lesson)
-/** Reminders stop when the next lesson begins: that one gets its own. */
-const remindUntil = (group, lesson) => nextLessonStart(group, lessonTime(lesson)) ?? lessonEnd(group, lesson) + 48 * HOUR_MS
-
 /** Called by `lessons.saveSession`: first reminder one hour after the lesson's end. A lesson
  * saved later than that still leaves the teacher a few minutes to give the homework. */
 export async function queueHomeworkReminder(ctx, group, lesson) {
   if (!(await isMentorGroup(ctx, group))) return
-  const at = outsideQuietHours(Math.max(lessonEnd(group, lesson) + HOUR_MS, Date.now() + 10 * 60000))
-  if (at < remindUntil(group, lesson)) await ctx.scheduler.runAt(at, internal.homeworkTelegram.remind, { lessonId: lesson._id })
+  const at = outsideQuietHours(Math.max(lessonEndOf(group, lesson) + HOUR_MS, Date.now() + 10 * 60000))
+  if (at < homeworkOwedUntil(group, lesson)) await ctx.scheduler.runAt(at, internal.homeworkTelegram.remind, { lessonId: lesson._id })
 }
 
 /** Null when nothing is owed any more (homework given, lesson deleted, next lesson begun);
@@ -302,15 +294,15 @@ export const nextReminder = internalMutation({
   handler: async (ctx, { lessonId }) => {
     const lesson = await ctx.db.get(lessonId)
     const group = lesson && (await ctx.db.get(lesson.groupId))
-    if (!group || Date.now() >= remindUntil(group, lesson)) return null
+    if (!group || Date.now() >= homeworkOwedUntil(group, lesson)) return null
     const given = await ctx.db
       .query('homeworks')
       .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
       .first()
     if (given) return null
     const at = outsideQuietHours(Date.now() + HOUR_MS)
-    if (at < remindUntil(group, lesson)) await ctx.scheduler.runAt(at, internal.homeworkTelegram.remind, { lessonId })
-    return { groupId: group._id, groupName: group.name, lessonNumber: lesson.lessonNumber, endedAt: lessonEnd(group, lesson) }
+    if (at < homeworkOwedUntil(group, lesson)) await ctx.scheduler.runAt(at, internal.homeworkTelegram.remind, { lessonId })
+    return { groupId: group._id, groupName: group.name, lessonNumber: lesson.lessonNumber, endedAt: lessonEndOf(group, lesson) }
   },
 })
 
@@ -320,14 +312,18 @@ export const remind = internalAction({
     const r = await ctx.runMutation(internal.homeworkTelegram.nextReminder, { lessonId })
     if (!r) return
     const text = [
-      `⚠️ ${esc(process.env.HOMEWORK_TAG ?? '')} <b>${esc(r.groupName)}</b> guruhiga uyga vazifa berilmagan!`,
+      `⚠️ <b>${esc(r.groupName)}</b> guruhiga uyga vazifa berilmagan!`,
       '',
       `📖 ${r.lessonNumber}-dars · tugagan: <b>${whenLabel(r.endedAt)}</b>`,
       'Iltimos, shu guruhga uyga vazifa qo‘shing.',
     ].join('\n')
-    const button = { inline_keyboard: [[{ text: '➕ Uyga vazifa qo‘shish', url: `${SITE}/guruhlar/${r.groupId}` }]] }
+    const button = { inline_keyboard: [[{ text: '➕ Uyga vazifa qo‘shish', url: `${SITE}/guruhlar/${r.groupId}?vazifa=1` }]] }
     try {
-      await toHomeworkChat((bot, chat) => tgAs(bot, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', reply_markup: button }))
+      // `''`, not undefined: without an owner this must fail, never fall back to the group.
+      await toHomeworkChat(
+        (bot, chat) => tgAs(bot, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', reply_markup: button }),
+        process.env.HOMEWORK_OWNER_ID ?? '',
+      )
     } catch (e) {
       await reportFailure(r.groupName, 'uyga vazifa eslatmasi Telegramga yuborilmadi', e)
     }

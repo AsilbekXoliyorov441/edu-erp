@@ -40,6 +40,17 @@ export function nextLessonStart(group, afterMs = Date.now()) {
   return null
 }
 
+/** When a held lesson ended by the group's timetable (without one: when it was saved). */
+export function lessonEndOf(group, lesson) {
+  const saved = new Date(lesson.date).getTime()
+  return group.endTime ? lessonStartOn({ startTime: group.endTime }, saved) : saved
+}
+
+/** Until when homework can still be given for a held lesson: the next lesson's start. */
+export function homeworkOwedUntil(group, lesson) {
+  return nextLessonStart(group, new Date(lesson.date).getTime()) ?? lessonEndOf(group, lesson) + 2 * DAY_MS
+}
+
 /** `datetime-local` input value (browser local time) for a moment. */
 export function toDateTimeLocal(ms) {
   const d = new Date(ms)

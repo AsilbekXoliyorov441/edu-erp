@@ -63655,6 +63655,7 @@ __export(homeworkTelegram_exports, {
   sheet: () => sheet,
   subscribe: () => subscribe,
   subscribers: () => subscribers,
+  unpin: () => unpin,
   unsubscribe: () => unsubscribe
 });
 
@@ -64038,12 +64039,28 @@ var send2 = internalAction({
         await toHomeworkChat(
           (bot2) => tgAs(bot2, "pinChatMessage", { chat_id: message2.chat.id, message_id: message2.message_id, disable_notification: false })
         );
+        await ctx.scheduler.runAt(s.dueAt, internal.homeworkTelegram.unpin, {
+          chatId: String(message2.chat.id),
+          messageId: message2.message_id,
+          groupName: s.groupName
+        });
       } catch (e) {
         await reportFailure(s.groupName, "uy vazifasi yuborildi, lekin qadalmadi (bot guruhda admin va xabar qadash huquqi bormi?)", e);
       }
     }
     const bot = process.env.HOMEWORK_BOT_TOKEN;
     if (file2 && bot) await sendToSubscribers(ctx, bot, s, message2?.document?.file_id ?? file2, filename, caption);
+  }
+});
+var unpin = internalAction({
+  args: { chatId: v.string(), messageId: v.number(), groupName: v.string() },
+  handler: async (ctx, { chatId, messageId, groupName }) => {
+    try {
+      await toHomeworkChat((bot) => tgAs(bot, "unpinChatMessage", { chat_id: chatId, message_id: messageId }));
+    } catch (e) {
+      if (/not found/i.test(e.message)) return;
+      await reportFailure(groupName, "muddati o\u2018tgan uy vazifasi guruhda qadalganicha qoldi", e);
+    }
   }
 });
 async function sendToSubscribers(ctx, bot, s, file2, filename, caption) {

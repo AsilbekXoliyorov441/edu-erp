@@ -7,7 +7,7 @@ import { esc, keyboard, telegram, tgAs } from './lib/pdp.js'
 import { lessonStartOn, nextLessonStart } from '../src/shared/lib/schedule/index.js'
 
 /** New homework goes out as a PDF (`homework.insertHomework` queues `send`): to one Telegram
- * chat, where it is pinned, and to the private chats of students who picked the group in the
+ * chat, where it stays pinned until it is due, and to the private chats of students who picked the group in the
  * bot (`handleUpdate`). A lesson left without homework gets an hourly reminder in the chat
  * (`remind`). All of it uses its own bot and chat (HOMEWORK_BOT_TOKEN, HOMEWORK_CHAT_ID),
  * apart from the PDP bot; failures are reported to the mentor through the PDP bot. */
@@ -116,12 +116,31 @@ export const send = internalAction({
         await toHomeworkChat((bot) =>
           tgAs(bot, 'pinChatMessage', { chat_id: message.chat.id, message_id: message.message_id, disable_notification: false }),
         )
+        await ctx.scheduler.runAt(s.dueAt, internal.homeworkTelegram.unpin, {
+          chatId: String(message.chat.id),
+          messageId: message.message_id,
+          groupName: s.groupName,
+        })
       } catch (e) {
         await reportFailure(s.groupName, 'uy vazifasi yuborildi, lekin qadalmadi (bot guruhda admin va xabar qadash huquqi bormi?)', e)
       }
     }
     const bot = process.env.HOMEWORK_BOT_TOKEN
     if (file && bot) await sendToSubscribers(ctx, bot, s, message?.document?.file_id ?? file, filename, caption)
+  },
+})
+
+/** The deadline has passed: the homework is no longer pinned (the message itself stays). */
+export const unpin = internalAction({
+  args: { chatId: v.string(), messageId: v.number(), groupName: v.string() },
+  handler: async (ctx, { chatId, messageId, groupName }) => {
+    try {
+      await toHomeworkChat((bot) => tgAs(bot, 'unpinChatMessage', { chat_id: chatId, message_id: messageId }))
+    } catch (e) {
+      // Someone already unpinned or deleted it.
+      if (/not found/i.test(e.message)) return
+      await reportFailure(groupName, 'muddati o‘tgan uy vazifasi guruhda qadalganicha qoldi', e)
+    }
   },
 })
 
